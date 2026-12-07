@@ -19,6 +19,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             PruebasPila();
             PruebasIndice();
             PruebasReconstructor();
+            PruebasPedidos();
+            PruebasBuffer();
+            PruebasIntegracion();
 
             Console.WriteLine();
             Console.WriteLine($"Resumen: {_aprobadas} aprobadas, {_fallidas} fallidas, {_aprobadas + _fallidas} en total.");
@@ -477,6 +480,261 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     string[] dos = { "A", "B" };
                     int[] predDos = { -1, 0 };
                     return Unir(rec.ReconstruirCamino(0, 1, predDos, dos));
+                });
+        }
+
+        private static void IrA(Pedido pedido, params EstadoPedido[] pasos)
+        {
+            foreach (EstadoPedido paso in pasos)
+                pedido.CambiarEstado(paso);
+        }
+
+        // ---------- Pedido, cliente y transiciones (RF-15) ----------
+
+        private static void PruebasPedidos()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Pedido, cliente y transiciones de estado ---");
+
+            Cliente cliente = new Cliente("CLI-01", "Cliente de prueba", 44100);
+
+            Verificar("PED-01", "Entrada: pedido nuevo. Estado inicial.",
+                "Registrado", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    return pedido.Estado.ToString();
+                });
+
+            Verificar("PED-02", "Entrada: Registrado → EnCola (transición válida).",
+                "EnCola", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    pedido.CambiarEstado(EstadoPedido.EnCola);
+                    return pedido.Estado.ToString();
+                });
+
+            Verificar("PED-03", "Entrada: Registrado → Entregado (salta estados). Debe rechazarse.",
+                "EXCEPCIÓN InvalidOperationException", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    pedido.CambiarEstado(EstadoPedido.Entregado);
+                    return "sin excepción";
+                });
+
+            Verificar("PED-04", "Entrada: pedido Entregado → Cancelado (estado final). Debe rechazarse.",
+                "EXCEPCIÓN InvalidOperationException", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    IrA(pedido, EstadoPedido.EnCola, EstadoPedido.Asignado, EstadoPedido.EnRuta, EstadoPedido.Entregado);
+                    pedido.CambiarEstado(EstadoPedido.Cancelado);
+                    return "sin excepción";
+                });
+
+            Verificar("PED-05", "Entrada: secuencia completa EnCola → Asignado → EnRuta → Entregado.",
+                "Entregado", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    IrA(pedido, EstadoPedido.EnCola, EstadoPedido.Asignado, EstadoPedido.EnRuta, EstadoPedido.Entregado);
+                    return pedido.Estado.ToString();
+                });
+
+            Verificar("PED-06", "Entrada: cancelar un pedido en EnRuta (cancelación válida desde cualquier estado no final).",
+                "Cancelado", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    IrA(pedido, EstadoPedido.EnCola, EstadoPedido.Asignado, EstadoPedido.EnRuta, EstadoPedido.Cancelado);
+                    return pedido.Estado.ToString();
+                });
+
+            Verificar("PED-07", "Entrada: revertir un pedido Entregado. Debe rechazarse.",
+                "EXCEPCIÓN InvalidOperationException", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    IrA(pedido, EstadoPedido.EnCola, EstadoPedido.Asignado, EstadoPedido.EnRuta, EstadoPedido.Entregado);
+                    pedido.RevertirEstado(EstadoPedido.EnRuta);
+                    return "sin excepción";
+                });
+
+            Verificar("PED-08", "Entrada: EnCola revertido a Registrado.",
+                "Registrado", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente);
+                    IrA(pedido, EstadoPedido.EnCola);
+                    pedido.RevertirEstado(EstadoPedido.Registrado);
+                    return pedido.Estado.ToString();
+                });
+
+            Verificar("PED-09", "Entrada: 50 paquetes agregados al pedido (crecimiento del arreglo dinámico).",
+                "50", () =>
+                {
+                    using Pedido pedido = new Pedido("PED-1", cliente, 2);
+                    for (int i = 0; i < 50; i++)
+                        pedido.AgregarPaquete(Paquete(GuiaIndice(i), NivelUrgencia.Estandar));
+                    return pedido.CantidadPaquetes.ToString();
+                });
+
+            Verificar("PED-10", "Entrada: cliente con código postal 0. Debe rechazarse.",
+                "EXCEPCIÓN ArgumentOutOfRangeException", () =>
+                {
+                    new Cliente("CLI-02", "Cliente inválido", 0);
+                    return "sin excepción";
+                });
+
+            Verificar("PED-11", "Entrada: cliente sin identificador. Debe rechazarse.",
+                "EXCEPCIÓN ArgumentException", () =>
+                {
+                    new Cliente("  ", "Cliente inválido", 44100);
+                    return "sin excepción";
+                });
+        }
+
+        // ---------- Buffer de recepción (arreglo circular) ----------
+
+        private static void PruebasBuffer()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Buffer de recepción circular ---");
+
+            Verificar("BUF-01", "Entrada: capacidad 3, se intentan 4 recepciones. El cuarto debe rechazarse.",
+                "True|True|True|False", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(3);
+                    bool r1 = buffer.Recibir(Paquete("A", NivelUrgencia.Estandar));
+                    bool r2 = buffer.Recibir(Paquete("B", NivelUrgencia.Estandar));
+                    bool r3 = buffer.Recibir(Paquete("C", NivelUrgencia.Estandar));
+                    bool r4 = buffer.Recibir(Paquete("D", NivelUrgencia.Estandar));
+                    return $"{r1}|{r2}|{r3}|{r4}";
+                });
+
+            Verificar("BUF-02", "Entrada: A y B recibidos. Extracción en orden de llegada (FIFO).",
+                "A|B", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(3);
+                    buffer.Recibir(Paquete("A", NivelUrgencia.Estandar));
+                    buffer.Recibir(Paquete("B", NivelUrgencia.Estandar));
+                    string primero = buffer.Extraer().NumeroGuia;
+                    string segundo = buffer.Extraer().NumeroGuia;
+                    return $"{primero}|{segundo}";
+                });
+
+            Verificar("BUF-03", "Entrada: capacidad 2. Recibir A, B; extraer A; recibir C. La posición se reutiliza (wrap-around).",
+                "B|C", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    buffer.Recibir(Paquete("A", NivelUrgencia.Estandar));
+                    buffer.Recibir(Paquete("B", NivelUrgencia.Estandar));
+                    buffer.Extraer();
+                    buffer.Recibir(Paquete("C", NivelUrgencia.Estandar));
+                    string primero = buffer.Extraer().NumeroGuia;
+                    string segundo = buffer.Extraer().NumeroGuia;
+                    return $"{primero}|{segundo}";
+                });
+
+            Verificar("BUF-04", "Entrada: buffer vacío. Extraer debe lanzar excepción controlada.",
+                "EXCEPCIÓN InvalidOperationException", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    buffer.Extraer();
+                    return "sin excepción";
+                });
+
+            Verificar("BUF-05", "Entrada: capacidad 0. Debe rechazarse.",
+                "EXCEPCIÓN ArgumentOutOfRangeException", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(0);
+                    return "sin excepción";
+                });
+
+            Verificar("BUF-06", "Entrada: paquete nulo. Recibir debe lanzar ArgumentNullException.",
+                "EXCEPCIÓN ArgumentNullException", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    buffer.Recibir(null!);
+                    return "sin excepción";
+                });
+
+            Verificar("BUF-07", "Entrada: buffer con 2 paquetes y Dispose. La cantidad queda en 0.",
+                "0", () =>
+                {
+                    BufferRecepcionCircular buffer = new BufferRecepcionCircular(4);
+                    buffer.Recibir(Paquete("A", NivelUrgencia.Estandar));
+                    buffer.Recibir(Paquete("B", NivelUrgencia.Estandar));
+                    buffer.Dispose();
+                    return buffer.Cantidad.ToString();
+                });
+        }
+
+        // ---------- Pruebas de integración entre módulos ----------
+
+        private static void PruebasIntegracion()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Integración entre módulos ---");
+
+            Verificar("INT-01",
+                "Entrada: ENV-1001 Estándar, ENV-1002 Express, ENV-1003 Prioritario. Flujo: indexar, crear pedidos, encolar, " +
+                "desencolar el más urgente, registrar en auditoría, revertir y consultar el índice.",
+                "ENV-1002|EnCola|True", () =>
+                {
+                    Cliente cliente = new Cliente("CLI-01", "Cliente de prueba", 44100);
+                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    PilaAuditoria pila = new PilaAuditoria();
+                    List<Pedido> pedidos = new List<Pedido>();
+
+                    PaqueteEnvio[] lote =
+                    {
+                        Paquete("ENV-1001", NivelUrgencia.Estandar),
+                        Paquete("ENV-1002", NivelUrgencia.Express),
+                        Paquete("ENV-1003", NivelUrgencia.Prioritario)
+                    };
+
+                    foreach (PaqueteEnvio p in lote)
+                    {
+                        indice.Insertar(p);
+                        Pedido pedido = new Pedido("P-" + p.NumeroGuia, cliente);
+                        pedido.CambiarEstado(EstadoPedido.EnCola);
+                        pila.Registrar(Registro(p.NumeroGuia, EstadoPedido.Registrado, EstadoPedido.EnCola));
+                        cola.Encolar(p);
+                        pedidos.Add(pedido);
+                    }
+
+                    PaqueteEnvio extraido = cola.Desencolar();
+                    Pedido pedidoExtraido = pedidos.Find(x => x.IdPedido == "P-" + extraido.NumeroGuia)!;
+                    pedidoExtraido.CambiarEstado(EstadoPedido.Asignado);
+                    pila.Registrar(Registro(extraido.NumeroGuia, EstadoPedido.EnCola, EstadoPedido.Asignado));
+
+                    RegistroAuditoria ultimo = pila.Deshacer();
+                    pedidoExtraido.RevertirEstado(ultimo.EstadoAnterior);
+                    bool encontrado = indice.Buscar(extraido.NumeroGuia, out _) is not null;
+
+                    string resultado = $"{extraido.NumeroGuia}|{pedidoExtraido.Estado}|{encontrado}";
+
+                    foreach (Pedido pedido in pedidos)
+                        pedido.Dispose();
+                    pila.Dispose();
+                    indice.Dispose();
+                    return resultado;
+                });
+
+            Verificar("INT-02",
+                "Entrada: buffer de capacidad 2 con E1 Estándar, X1 Express y P1 Prioritario. P1 se rechaza por buffer lleno; " +
+                "luego el buffer se vacía en la cola de prioridad.",
+                "False|X1 E1", () =>
+                {
+                    BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+
+                    buffer.Recibir(Paquete("E1", NivelUrgencia.Estandar));
+                    buffer.Recibir(Paquete("X1", NivelUrgencia.Express));
+                    bool rechazado = !buffer.Recibir(Paquete("P1", NivelUrgencia.Prioritario));
+
+                    while (!buffer.EstaVacio)
+                        cola.Encolar(buffer.Extraer());
+
+                    string orden = Vaciar(cola);
+                    buffer.Dispose();
+                    return $"{rechazado}|{orden}";
                 });
         }
     }

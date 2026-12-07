@@ -477,7 +477,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     await Task.Run(() =>
                     {
                         ResultadoBenchmarkOrdenamiento[] ord = _bancoPruebas.EjecutarSuiteOrdenamiento(criterio);
-                        ResultadoBenchmarkBusqueda[] bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas);
+                        ResultadoBenchmarkBusqueda[] bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, new TablaHashPaquetes());
                         return (ord, bus);
                     });
 
