@@ -13,11 +13,10 @@
     <Compile Include="ProgramaPruebas.cs" />
 
     <!-- Fuentes del proyecto principal que no dependen de WinForms -->
-    <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Nucleo\**\*.cs"
-             Exclude="..\SISTEMA DE GESTIÓN LOGÍSTICA\Nucleo\Modelos\PilaAuditoria.cs" />
+    <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Nucleo\**\*.cs" />
     <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Estructuras\**\*.cs" />
-    <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Algoritmos\MotorDijkstra.cs" />
-    <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Algoritmos\ReconstructorRutaRecursiva.cs" />
+    <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Algoritmos\**\*.cs" />
+    <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Servicios\**\*.cs" />
   </ItemGroup>
 
 </Project>

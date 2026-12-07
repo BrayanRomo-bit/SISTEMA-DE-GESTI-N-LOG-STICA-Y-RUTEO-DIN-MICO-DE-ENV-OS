@@ -18,13 +18,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Contratos
         /// <summary>Apila un registro de auditoría. O(1).</summary>
         void Registrar(RegistroAuditoria registro);
 
-        /// <summary>
-        /// Retira y devuelve el registro más reciente. El llamador usa
-        /// EstadoAnterior para revertir el pedido. O(1).
-        /// </summary>
+        /// <summary>Retira y devuelve el registro más reciente. O(1).</summary>
         RegistroAuditoria Deshacer();
 
         /// <summary>Devuelve el registro más reciente sin retirarlo. O(1).</summary>
         RegistroAuditoria VerCima();
+
+        /// <summary>Devuelve todos los registros, del más reciente al más antiguo, sin retirarlos. O(n).</summary>
+        RegistroAuditoria[] ObtenerHistorial();
     }
 }

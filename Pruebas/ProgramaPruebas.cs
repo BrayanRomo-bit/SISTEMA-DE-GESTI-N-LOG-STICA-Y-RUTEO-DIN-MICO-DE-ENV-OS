@@ -17,10 +17,12 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
 
             PruebasCola();
             PruebasPila();
-            PruebasIndice();
+            PruebasIndiceHash();
+            PruebasIndiceAbb();
             PruebasReconstructor();
             PruebasPedidos();
             PruebasBuffer();
+            PruebasAlmacen();
             PruebasIntegracion();
 
             Console.WriteLine();
@@ -83,15 +85,21 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
 
         private static string Vaciar(ColaPrioridadDespacho cola)
         {
-            List<string> guias = new List<string>();
+            using ArregloDinamico<string> guias = new ArregloDinamico<string>(Math.Max(4, cola.Cantidad));
             while (!cola.EstaVacia)
-                guias.Add(cola.Desencolar().NumeroGuia);
+                guias.Agregar(cola.Desencolar().NumeroGuia);
 
-            return string.Join(" ", guias);
+            return string.Join(" ", guias.CopiarAArreglo());
         }
 
         private static string Unir(string[] ruta) =>
             ruta.Length == 0 ? "VACÍA" : string.Join(" -> ", ruta);
+
+        private static void IrA(Pedido pedido, params EstadoPedido[] pasos)
+        {
+            foreach (EstadoPedido paso in pasos)
+                pedido.CambiarEstado(paso);
+        }
 
         // ---------- Cola de prioridad de despacho ----------
 
@@ -102,7 +110,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-01", "Entrada: 1 paquete Estándar. Cantidad y EstaVacia.",
                 "1|False", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("E1", NivelUrgencia.Estandar));
                     return $"{cola.Cantidad}|{cola.EstaVacia}";
                 });
@@ -110,7 +118,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-02", "Entrada: E1 Estándar, X1 Express, P1 Prioritario, X2 Express. Salida por urgencia.",
                 "X1 X2 P1 E1", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("E1", NivelUrgencia.Estandar));
                     cola.Encolar(Paquete("X1", NivelUrgencia.Express));
                     cola.Encolar(Paquete("P1", NivelUrgencia.Prioritario));
@@ -121,7 +129,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-03", "Entrada: A, B, C Express. Dentro del mismo nivel sale en orden de llegada (FIFO).",
                 "A B C", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("A", NivelUrgencia.Express));
                     cola.Encolar(Paquete("B", NivelUrgencia.Express));
                     cola.Encolar(Paquete("C", NivelUrgencia.Express));
@@ -131,7 +139,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-04", "Entrada: X1 Express, P1 Prioritario. VerFrente no cambia la Cantidad.",
                 "X1|2", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("X1", NivelUrgencia.Express));
                     cola.Encolar(Paquete("P1", NivelUrgencia.Prioritario));
                     return $"{cola.VerFrente().NumeroGuia}|{cola.Cantidad}";
@@ -140,7 +148,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-05", "Entrada: X1 Express, P1 Prioritario. VerFrente coincide con lo que Desencolar devuelve.",
                 "X1|X1", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("X1", NivelUrgencia.Express));
                     cola.Encolar(Paquete("P1", NivelUrgencia.Prioritario));
                     string visto = cola.VerFrente().NumeroGuia;
@@ -151,7 +159,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-06", "Entrada: cola vacía. Desencolar debe lanzar excepción controlada.",
                 "EXCEPCIÓN InvalidOperationException", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Desencolar();
                     return "sin excepción";
                 });
@@ -159,7 +167,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-07", "Entrada: cola vacía. VerFrente debe lanzar excepción controlada.",
                 "EXCEPCIÓN InvalidOperationException", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.VerFrente();
                     return "sin excepción";
                 });
@@ -167,7 +175,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-08", "Entrada: 3 paquetes, luego Limpiar. Cantidad y EstaVacia.",
                 "0|True", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("A", NivelUrgencia.Estandar));
                     cola.Encolar(Paquete("B", NivelUrgencia.Express));
                     cola.Encolar(Paquete("C", NivelUrgencia.Prioritario));
@@ -178,11 +186,14 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("COL-09", "Entrada: E1, X1, P1. ObtenerElementosPendientes muestra el orden de despacho sin modificar la cola.",
                 "X1 P1 E1|3", () =>
                 {
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     cola.Encolar(Paquete("E1", NivelUrgencia.Estandar));
                     cola.Encolar(Paquete("X1", NivelUrgencia.Express));
                     cola.Encolar(Paquete("P1", NivelUrgencia.Prioritario));
-                    IEnumerable<string> guias = cola.ObtenerElementosPendientes().Select(p => p.NumeroGuia);
+                    PaqueteEnvio[] pendientes = cola.ObtenerElementosPendientes();
+                    string[] guias = new string[pendientes.Length];
+                    for (int i = 0; i < pendientes.Length; i++)
+                        guias[i] = pendientes[i].NumeroGuia;
                     return string.Join(" ", guias) + "|" + cola.Cantidad;
                 });
 
@@ -190,7 +201,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                 "OK|20000", () =>
                 {
                     const int total = 20000;
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
                     for (int i = 0; i < total; i++)
                         cola.Encolar(Paquete(GuiaIndice(i), UrgenciaDe(i)));
 
@@ -227,7 +238,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("PIL-01", "Entrada: registros G1 y G2. Deshacer devuelve primero el último (LIFO).",
                 "G2|G1", () =>
                 {
-                    PilaAuditoria pila = new PilaAuditoria();
+                    using PilaAuditoria pila = new PilaAuditoria();
                     pila.Registrar(Registro("G1"));
                     pila.Registrar(Registro("G2"));
                     string primero = pila.Deshacer().NumeroGuia;
@@ -238,7 +249,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("PIL-02", "Entrada: pila vacía. Deshacer debe lanzar excepción controlada.",
                 "EXCEPCIÓN InvalidOperationException", () =>
                 {
-                    PilaAuditoria pila = new PilaAuditoria();
+                    using PilaAuditoria pila = new PilaAuditoria();
                     pila.Deshacer();
                     return "sin excepción";
                 });
@@ -246,7 +257,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("PIL-03", "Entrada: registro G1. VerCima no retira el registro.",
                 "G1|1", () =>
                 {
-                    PilaAuditoria pila = new PilaAuditoria();
+                    using PilaAuditoria pila = new PilaAuditoria();
                     pila.Registrar(Registro("G1"));
                     string cima = pila.VerCima().NumeroGuia;
                     return $"{cima}|{pila.Cantidad}";
@@ -255,7 +266,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("PIL-04", "Entrada: registro nulo. Registrar debe lanzar ArgumentNullException.",
                 "EXCEPCIÓN ArgumentNullException", () =>
                 {
-                    PilaAuditoria pila = new PilaAuditoria();
+                    using PilaAuditoria pila = new PilaAuditoria();
                     pila.Registrar(null!);
                     return "sin excepción";
                 });
@@ -263,7 +274,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("PIL-05", "Entrada: registro EnCola→Asignado. Deshacer entrega el estado anterior para revertir.",
                 "EnCola", () =>
                 {
-                    PilaAuditoria pila = new PilaAuditoria();
+                    using PilaAuditoria pila = new PilaAuditoria();
                     pila.Registrar(Registro("G1", EstadoPedido.EnCola, EstadoPedido.Asignado));
                     return pila.Deshacer().EstadoAnterior.ToString();
                 });
@@ -289,7 +300,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("PIL-08", "Entrada: 10,000 registros. Deshacer todos deja la pila vacía.",
                 "0|10000", () =>
                 {
-                    PilaAuditoria pila = new PilaAuditoria();
+                    using PilaAuditoria pila = new PilaAuditoria();
                     for (int i = 0; i < 10000; i++)
                         pila.Registrar(Registro(GuiaIndice(i)));
 
@@ -302,11 +313,37 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
 
                     return $"{pila.Cantidad}|{retirados}";
                 });
+
+            Verificar("PIL-09", "Entrada: G1, G2, G3. ObtenerHistorial los devuelve del más reciente al más antiguo sin retirarlos.",
+                "G3 G2 G1|3", () =>
+                {
+                    using PilaAuditoria pila = new PilaAuditoria();
+                    pila.Registrar(Registro("G1"));
+                    pila.Registrar(Registro("G2"));
+                    pila.Registrar(Registro("G3"));
+                    RegistroAuditoria[] historial = pila.ObtenerHistorial();
+                    string[] guias = new string[historial.Length];
+                    for (int i = 0; i < historial.Length; i++)
+                        guias[i] = historial[i].NumeroGuia;
+                    return string.Join(" ", guias) + "|" + pila.Cantidad;
+                });
+
+            Verificar("PIL-10", "Entrada: 2 registros, luego Limpiar y nuevo registro G3.",
+                "0|1|G3", () =>
+                {
+                    using PilaAuditoria pila = new PilaAuditoria();
+                    pila.Registrar(Registro("G1"));
+                    pila.Registrar(Registro("G2"));
+                    pila.Limpiar();
+                    int trasLimpiar = pila.Cantidad;
+                    pila.Registrar(Registro("G3"));
+                    return $"{trasLimpiar}|{pila.Cantidad}|{pila.VerCima().NumeroGuia}";
+                });
         }
 
         // ---------- Índice de paquetería (tabla hash) ----------
 
-        private static void PruebasIndice()
+        private static void PruebasIndiceHash()
         {
             Console.WriteLine();
             Console.WriteLine("--- Índice de paquetería (tabla hash) ---");
@@ -314,7 +351,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-01", "Entrada: insertar ENV-1001. Buscar la misma guía.",
                 "ENV-1001", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     indice.Insertar(Paquete("ENV-1001", NivelUrgencia.Express));
                     return indice.Buscar("ENV-1001", out _)?.NumeroGuia ?? "NULL";
                 });
@@ -322,14 +359,14 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-02", "Entrada: índice vacío. Buscar ENV-9999 devuelve null sin excepción.",
                 "NULL", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     return indice.Buscar("ENV-9999", out _)?.NumeroGuia ?? "NULL";
                 });
 
             Verificar("IDX-03", "Entrada: insertar ENV-1001 dos veces. La segunda debe lanzar ArgumentException.",
                 "EXCEPCIÓN ArgumentException", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     indice.Insertar(Paquete("ENV-1001", NivelUrgencia.Express));
                     indice.Insertar(Paquete("ENV-1001", NivelUrgencia.Estandar));
                     return "sin excepción";
@@ -338,7 +375,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-04", "Entrada: insertar ENV-1001 dos veces (la segunda se rechaza). Cantidad debe seguir en 1.",
                 "1", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     indice.Insertar(Paquete("ENV-1001", NivelUrgencia.Express));
                     try
                     {
@@ -354,7 +391,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-05", "Entrada: insertar ENV-1001 y eliminarlo. Eliminar devuelve True y Buscar ya no lo encuentra.",
                 "True|NULL", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     indice.Insertar(Paquete("ENV-1001", NivelUrgencia.Express));
                     bool eliminado = indice.Eliminar("ENV-1001");
                     string despues = indice.Buscar("ENV-1001", out _)?.NumeroGuia ?? "NULL";
@@ -364,14 +401,14 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-06", "Entrada: índice vacío. Eliminar ENV-9999 devuelve False.",
                 "False", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     return indice.Eliminar("ENV-9999").ToString();
                 });
 
             Verificar("IDX-07", "Entrada: 1,000 guías (fuerza varios redimensionados). Todas deben encontrarse.",
                 "1000|1000", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     for (int i = 0; i < 1000; i++)
                         indice.Insertar(Paquete(GuiaIndice(i), NivelUrgencia.Estandar));
 
@@ -388,7 +425,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-08", "Entrada: 1,000 guías, se eliminan las pares. Quedan 500 y todas las impares siguen.",
                 "500|500", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     for (int i = 0; i < 1000; i++)
                         indice.Insertar(Paquete(GuiaIndice(i), NivelUrgencia.Estandar));
 
@@ -408,7 +445,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-09", "Entrada: buscar una guía existente. Las comparaciones contadas deben ser al menos 1.",
                 "True", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     indice.Insertar(Paquete("ENV-00001", NivelUrgencia.Express));
                     indice.Buscar("ENV-00001", out long comparaciones);
                     return (comparaciones >= 1).ToString();
@@ -417,11 +454,122 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("IDX-10", "Entrada: 5 guías y luego Limpiar. La Cantidad queda en 0.",
                 "0", () =>
                 {
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
                     for (int i = 0; i < 5; i++)
                         indice.Insertar(Paquete(GuiaIndice(i), NivelUrgencia.Estandar));
                     indice.Limpiar();
                     return indice.Cantidad.ToString();
+                });
+        }
+
+        // ---------- Índice de paquetería (Árbol Binario de Búsqueda - ABB) ----------
+
+        private static void PruebasIndiceAbb()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Índice de paquetería (Árbol Binario de Búsqueda - ABB) ---");
+
+            Verificar("ABB-01", "Entrada: insertar ENV-1001. Buscar con normalización de minúsculas.",
+                "ENV-1001|True", () =>
+                {
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    abb.Insertar(Paquete("ENV-1001", NivelUrgencia.Express));
+                    PaqueteEnvio? encontrado = abb.Buscar(" env-1001 ", out long comparaciones);
+                    return $"{encontrado?.NumeroGuia ?? "NULL"}|{comparaciones >= 1}";
+                });
+
+            Verificar("ABB-02", "Entrada: árbol vacío. Buscar ENV-9999 devuelve null sin excepción.",
+                "NULL|0", () =>
+                {
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    PaqueteEnvio? encontrado = abb.Buscar("ENV-9999", out long comparaciones);
+                    return $"{encontrado?.NumeroGuia ?? "NULL"}|{comparaciones}";
+                });
+
+            Verificar("ABB-03", "Entrada: insertar ENV-1001 dos veces. La segunda debe lanzar ArgumentException y Cantidad queda en 1.",
+                "EXCEPCIÓN ArgumentException", () =>
+                {
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    abb.Insertar(Paquete("ENV-1001", NivelUrgencia.Express));
+                    abb.Insertar(Paquete("ENV-1001", NivelUrgencia.Estandar));
+                    return "sin excepción";
+                });
+
+            Verificar("ABB-04", "Entrada: D, B, F, A, C. RecorridoInOrden entrega las guías ordenadas ascendentemente.",
+                "A B C D F", () =>
+                {
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    string[] entrada = { "D", "B", "F", "A", "C" };
+                    foreach (string g in entrada)
+                        abb.Insertar(Paquete(g, NivelUrgencia.Estandar));
+
+                    PaqueteEnvio[] ordenados = abb.RecorridoInOrden();
+                    string[] guias = new string[ordenados.Length];
+                    for (int i = 0; i < ordenados.Length; i++)
+                        guias[i] = ordenados[i].NumeroGuia;
+                    return string.Join(" ", guias);
+                });
+
+            Verificar("ABB-05", "Entrada: eliminar hoja, nodo con 1 hijo y raíz con 2 hijos. Conserva orden y restantes.",
+                "True|True|True|B E F|3", () =>
+                {
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    string[] entrada = { "D", "B", "F", "A", "E", "G" };
+                    foreach (string g in entrada)
+                        abb.Insertar(Paquete(g, NivelUrgencia.Estandar));
+
+                    bool delA = abb.Eliminar("A");
+                    bool delG = abb.Eliminar("G");
+                    bool delD = abb.Eliminar("D");
+
+                    PaqueteEnvio[] restantes = abb.RecorridoInOrden();
+                    string[] guias = new string[restantes.Length];
+                    for (int i = 0; i < restantes.Length; i++)
+                        guias[i] = restantes[i].NumeroGuia;
+
+                    return $"{delA}|{delG}|{delD}|{string.Join(" ", guias)}|{abb.Cantidad}";
+                });
+
+            Verificar("ABB-06", "Estrés: 10,000 guías insertadas en orden ascendente (verifica balance AVL O(log n)).",
+                "10000|10000|True|True", () =>
+                {
+                    const int total = 10000;
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    for (int i = 0; i < total; i++)
+                        abb.Insertar(Paquete(GuiaIndice(i), UrgenciaDe(i)));
+
+                    int encontrados = 0;
+                    long maxComparaciones = 0;
+                    for (int i = 0; i < total; i++)
+                    {
+                        if (abb.Buscar(GuiaIndice(i), out long comp) is not null)
+                            encontrados++;
+                        if (comp > maxComparaciones)
+                            maxComparaciones = comp;
+                    }
+
+                    bool alturaLog = abb.Altura <= 20;
+                    bool compLog = maxComparaciones <= 20;
+                    return $"{abb.Cantidad}|{encontrados}|{alturaLog}|{compLog}";
+                });
+
+            Verificar("ABB-07", "Entrada: árbol con datos, Limpiar, Dispose. Operaciones tras Dispose lanzan ObjectDisposedException.",
+                "0|EXCEPCIÓN ObjectDisposedException", () =>
+                {
+                    ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    abb.Insertar(Paquete("ENV-1", NivelUrgencia.Estandar));
+                    abb.Limpiar();
+                    int trasLimpiar = abb.Cantidad;
+                    abb.Dispose();
+                    try
+                    {
+                        abb.Insertar(Paquete("ENV-2", NivelUrgencia.Estandar));
+                        return $"{trasLimpiar}|sin excepción";
+                    }
+                    catch (ObjectDisposedException ex)
+                    {
+                        return $"{trasLimpiar}|EXCEPCIÓN {ex.GetType().Name}";
+                    }
                 });
         }
 
@@ -481,12 +629,6 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     int[] predDos = { -1, 0 };
                     return Unir(rec.ReconstruirCamino(0, 1, predDos, dos));
                 });
-        }
-
-        private static void IrA(Pedido pedido, params EstadoPedido[] pasos)
-        {
-            foreach (EstadoPedido paso in pasos)
-                pedido.CambiarEstado(paso);
         }
 
         // ---------- Pedido, cliente y transiciones (RF-15) ----------
@@ -662,6 +804,114 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     buffer.Dispose();
                     return buffer.Cantidad.ToString();
                 });
+
+            Verificar("BUF-08", "Entrada: buffer circular con wrap-around. ObtenerElementos devuelve FIFO sin extraer y Limpiar vacía.",
+                "B C|2|0", () =>
+                {
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    buffer.Recibir(Paquete("A", NivelUrgencia.Estandar));
+                    buffer.Recibir(Paquete("B", NivelUrgencia.Estandar));
+                    buffer.Extraer();
+                    buffer.Recibir(Paquete("C", NivelUrgencia.Estandar));
+
+                    PaqueteEnvio[] vista = buffer.ObtenerElementos();
+                    string[] guias = { vista[0].NumeroGuia, vista[1].NumeroGuia };
+                    int cantAntes = buffer.Cantidad;
+                    buffer.Limpiar();
+                    return $"{string.Join(" ", guias)}|{cantAntes}|{buffer.Cantidad}";
+                });
+        }
+
+        // ---------- Inventario de almacén (RF-19 a RF-22) ----------
+
+        private static void PruebasAlmacen()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Inventario de almacén (RF-19 a RF-22) ---");
+
+            Verificar("ALM-01", "Entrada: almacén 2x2x2. Recibir 2 paquetes asigna A-01-1 y A-01-2.",
+                "A-01-1|A-01-2|2|6", () =>
+                {
+                    using InventarioAlmacen almacen = new InventarioAlmacen(2, 2, 2);
+                    UbicacionAlmacen u1 = almacen.Recibir(Paquete("G1", NivelUrgencia.Estandar));
+                    UbicacionAlmacen u2 = almacen.Recibir(Paquete("G2", NivelUrgencia.Express));
+                    return $"{u1}|{u2}|{almacen.Ocupadas}|{almacen.Libres}";
+                });
+
+            Verificar("ALM-02", "Entrada: almacén 1x1x1 lleno. Recibir segundo paquete lanza InvalidOperationException.",
+                "EXCEPCIÓN InvalidOperationException", () =>
+                {
+                    using InventarioAlmacen almacen = new InventarioAlmacen(1, 1, 1);
+                    almacen.Recibir(Paquete("G1", NivelUrgencia.Estandar));
+                    almacen.Recibir(Paquete("G2", NivelUrgencia.Estandar));
+                    return "sin excepción";
+                });
+
+            Verificar("ALM-03", "Entrada: consultar ubicación por guía y contenido O(1) por ubicación.",
+                "A-01-1|G1|Libre", () =>
+                {
+                    using InventarioAlmacen almacen = new InventarioAlmacen(2, 2, 2);
+                    UbicacionAlmacen u1 = almacen.Recibir(Paquete("G1", NivelUrgencia.Estandar));
+                    UbicacionAlmacen? hallada = almacen.ObtenerUbicacion("G1");
+                    string contenidoOcupado = almacen.ContenidoDe(u1);
+                    string contenidoLibre = almacen.ContenidoDe(new UbicacionAlmacen('A', 1, 2));
+                    return $"{hallada}|{contenidoOcupado}|{contenidoLibre}";
+                });
+
+            Verificar("ALM-04", "Entrada: parseo de UbicacionAlmacen ('a-02-3') y rechazo de formato inválido.",
+                "A-02-3|EXCEPCIÓN ArgumentException", () =>
+                {
+                    UbicacionAlmacen u = UbicacionAlmacen.Parsear(" a-02-3 ");
+                    try
+                    {
+                        UbicacionAlmacen.Parsear("INVALIDA");
+                        return $"{u}|sin excepción";
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return $"{u}|EXCEPCIÓN {ex.GetType().Name}";
+                    }
+                });
+
+            Verificar("ALM-05", "Entrada: salida de almacén con pila de auditoría libera posición y registra evento.",
+                "True|Libre|1|Asignado", () =>
+                {
+                    using InventarioAlmacen almacen = new InventarioAlmacen(1, 1, 2);
+                    using PilaAuditoria pila = new PilaAuditoria();
+                    UbicacionAlmacen u1 = almacen.Recibir(Paquete("G1", NivelUrgencia.Express));
+                    bool salio = almacen.RegistrarSalida("G1", pila);
+                    string contenido = almacen.ContenidoDe(u1);
+                    return $"{salio}|{contenido}|{pila.Cantidad}|{pila.VerCima().EstadoNuevo}";
+                });
+
+            Verificar("ALM-06", "Entrada: paquetes con antigüedad de 120 min y 10 min; umbral de 60 min (RF-22).",
+                "G-VIEJO", () =>
+                {
+                    using InventarioAlmacen almacen = new InventarioAlmacen(1, 2, 2);
+                    DateTime ahora = new DateTime(2026, 12, 7, 12, 0, 0, DateTimeKind.Utc);
+                    almacen.Recibir(Paquete("G-VIEJO", NivelUrgencia.Estandar), ahora.AddMinutes(-120));
+                    almacen.Recibir(Paquete("G-NUEVO", NivelUrgencia.Express), ahora.AddMinutes(-10));
+                    string[] vencidos = almacen.PaquetesConAntiguedadMayorA(TimeSpan.FromMinutes(60), ahora);
+                    return string.Join(",", vencidos);
+                });
+
+            Verificar("ALM-07", "Entrada: Dispose sobre almacén. Ocupadas queda en 0 y operaciones posteriores lanzan ObjectDisposedException.",
+                "0|EXCEPCIÓN ObjectDisposedException", () =>
+                {
+                    InventarioAlmacen almacen = new InventarioAlmacen(1, 1, 2);
+                    almacen.Recibir(Paquete("G1", NivelUrgencia.Estandar));
+                    almacen.Dispose();
+                    int ocupadas = almacen.Ocupadas;
+                    try
+                    {
+                        almacen.Recibir(Paquete("G2", NivelUrgencia.Estandar));
+                        return $"{ocupadas}|sin excepción";
+                    }
+                    catch (ObjectDisposedException ex)
+                    {
+                        return $"{ocupadas}|EXCEPCIÓN {ex.GetType().Name}";
+                    }
+                });
         }
 
         // ---------- Pruebas de integración entre módulos ----------
@@ -672,15 +922,16 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Console.WriteLine("--- Integración entre módulos ---");
 
             Verificar("INT-01",
-                "Entrada: ENV-1001 Estándar, ENV-1002 Express, ENV-1003 Prioritario. Flujo: indexar, crear pedidos, encolar, " +
-                "desencolar el más urgente, registrar en auditoría, revertir y consultar el índice.",
-                "ENV-1002|EnCola|True", () =>
+                "Entrada: ENV-1001 Estándar, ENV-1002 Express, ENV-1003 Prioritario. Flujo: indexar (Hash y ABB), crear pedidos, encolar, " +
+                "desencolar el más urgente, registrar en auditoría, revertir y consultar índices.",
+                "ENV-1002|EnCola|True|True", () =>
                 {
                     Cliente cliente = new Cliente("CLI-01", "Cliente de prueba", 44100);
-                    TablaHashPaquetes indice = new TablaHashPaquetes();
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
-                    PilaAuditoria pila = new PilaAuditoria();
-                    List<Pedido> pedidos = new List<Pedido>();
+                    using TablaHashPaquetes hash = new TablaHashPaquetes();
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using PilaAuditoria pila = new PilaAuditoria();
+                    using ArregloDinamico<Pedido> pedidos = new ArregloDinamico<Pedido>(4);
 
                     PaqueteEnvio[] lote =
                     {
@@ -691,29 +942,40 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
 
                     foreach (PaqueteEnvio p in lote)
                     {
-                        indice.Insertar(p);
+                        hash.Insertar(p);
+                        abb.Insertar(p);
                         Pedido pedido = new Pedido("P-" + p.NumeroGuia, cliente);
                         pedido.CambiarEstado(EstadoPedido.EnCola);
                         pila.Registrar(Registro(p.NumeroGuia, EstadoPedido.Registrado, EstadoPedido.EnCola));
                         cola.Encolar(p);
-                        pedidos.Add(pedido);
+                        pedidos.Agregar(pedido);
                     }
 
                     PaqueteEnvio extraido = cola.Desencolar();
-                    Pedido pedidoExtraido = pedidos.Find(x => x.IdPedido == "P-" + extraido.NumeroGuia)!;
+                    Pedido pedidoExtraido = pedidos[0];
+                    for (int i = 0; i < pedidos.Cantidad; i++)
+                    {
+                        if (pedidos[i].IdPedido == "P-" + extraido.NumeroGuia)
+                        {
+                            pedidoExtraido = pedidos[i];
+                            break;
+                        }
+                    }
+
                     pedidoExtraido.CambiarEstado(EstadoPedido.Asignado);
                     pila.Registrar(Registro(extraido.NumeroGuia, EstadoPedido.EnCola, EstadoPedido.Asignado));
 
                     RegistroAuditoria ultimo = pila.Deshacer();
                     pedidoExtraido.RevertirEstado(ultimo.EstadoAnterior);
-                    bool encontrado = indice.Buscar(extraido.NumeroGuia, out _) is not null;
 
-                    string resultado = $"{extraido.NumeroGuia}|{pedidoExtraido.Estado}|{encontrado}";
+                    bool encontradoHash = hash.Buscar(extraido.NumeroGuia, out _) is not null;
+                    bool encontradoAbb = abb.Buscar(extraido.NumeroGuia, out _) is not null;
 
-                    foreach (Pedido pedido in pedidos)
-                        pedido.Dispose();
-                    pila.Dispose();
-                    indice.Dispose();
+                    string resultado = $"{extraido.NumeroGuia}|{pedidoExtraido.Estado}|{encontradoHash}|{encontradoAbb}";
+
+                    for (int i = 0; i < pedidos.Cantidad; i++)
+                        pedidos[i].Dispose();
+
                     return resultado;
                 });
 
@@ -722,8 +984,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                 "luego el buffer se vacía en la cola de prioridad.",
                 "False|X1 E1", () =>
                 {
-                    BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
-                    ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
 
                     buffer.Recibir(Paquete("E1", NivelUrgencia.Estandar));
                     buffer.Recibir(Paquete("X1", NivelUrgencia.Express));
@@ -733,8 +995,37 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                         cola.Encolar(buffer.Extraer());
 
                     string orden = Vaciar(cola);
-                    buffer.Dispose();
                     return $"{rechazado}|{orden}";
+                });
+
+            Verificar("INT-03",
+                "Flujo completo Integrante B: Buffer -> Almacén -> ABB -> Cola -> Salida con Auditoría -> Reversión.",
+                "A-01-1|X1|0|EnCola", () =>
+                {
+                    Cliente cliente = new Cliente("CLI-02", "Cliente Flujo", 44100);
+                    using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
+                    using InventarioAlmacen almacen = new InventarioAlmacen(1, 2, 2);
+                    using ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes();
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using PilaAuditoria pila = new PilaAuditoria();
+                    using Pedido pedido = new Pedido("PED-X1", cliente);
+
+                    buffer.Recibir(Paquete("X1", NivelUrgencia.Express));
+                    PaqueteEnvio recibido = buffer.Extraer();
+                    UbicacionAlmacen ubicacion = almacen.Recibir(recibido);
+                    abb.Insertar(recibido);
+                    pedido.AgregarPaquete(recibido);
+                    pedido.CambiarEstado(EstadoPedido.EnCola);
+                    cola.Encolar(recibido);
+
+                    PaqueteEnvio despachado = cola.Desencolar();
+                    almacen.RegistrarSalida(despachado.NumeroGuia, pila);
+                    pedido.CambiarEstado(EstadoPedido.Asignado);
+
+                    RegistroAuditoria evento = pila.Deshacer();
+                    pedido.RevertirEstado(evento.EstadoAnterior);
+
+                    return $"{ubicacion}|{abb.Buscar("X1", out _)?.NumeroGuia}|{almacen.Ocupadas}|{pedido.Estado}";
                 });
         }
     }

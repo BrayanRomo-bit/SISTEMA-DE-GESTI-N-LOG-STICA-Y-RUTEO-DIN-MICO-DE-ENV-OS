@@ -68,13 +68,19 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
             if (numeroGuia is null) throw new ArgumentNullException(nameof(numeroGuia));
 
             comparaciones = 0;
-            uint hash = CalcularHash(numeroGuia);
+            string clave = numeroGuia.Trim().ToUpperInvariant();
+            if (clave.Length == 0)
+            {
+                return null;
+            }
+
+            uint hash = CalcularHash(clave);
             int indice = IndiceCubeta(hash, _cubetas.Length);
 
             for (NodoIndice? nodo = _cubetas[indice]; nodo is not null; nodo = nodo.Siguiente)
             {
                 comparaciones++;
-                if (nodo.Hash == hash && nodo.Dato is not null && nodo.Dato.NumeroGuia == numeroGuia)
+                if (nodo.Hash == hash && nodo.Dato is not null && nodo.Dato.NumeroGuia == clave)
                     return nodo.Dato;
             }
 
@@ -90,7 +96,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
             ThrowIfDisposed();
             if (numeroGuia is null) throw new ArgumentNullException(nameof(numeroGuia));
 
-            uint hash = CalcularHash(numeroGuia);
+            string clave = numeroGuia.Trim().ToUpperInvariant();
+            if (clave.Length == 0)
+            {
+                return false;
+            }
+
+            uint hash = CalcularHash(clave);
             int indice = IndiceCubeta(hash, _cubetas.Length);
 
             NodoIndice? anterior = null;
@@ -98,7 +110,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
 
             while (actual is not null)
             {
-                if (actual.Hash == hash && actual.Dato is not null && actual.Dato.NumeroGuia == numeroGuia)
+                if (actual.Hash == hash && actual.Dato is not null && actual.Dato.NumeroGuia == clave)
                 {
                     if (anterior is null)
                         _cubetas[indice] = actual.Siguiente;

@@ -69,6 +69,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _proveedorEscenario.CargarRedInicial(_grafoLogistico);
             _proveedorEscenario.CargarFlotaInicial(_gestorFlota);
             _proveedorEscenario.CargarLoteDespachoEjemplo(_colaEntrada);
+            _pilaAuditoria.Limpiar();
             _ultimoResultadoDijkstra = null;
 
             RefrescarVistasRedYFlota();
@@ -172,6 +173,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void RefrescarVistaColaPendiente()
         {
+            grpAgregarPaqueteCola.Text = $"Entrada de Paquetes (pendientes: {_colaEntrada.Cantidad})";
+
             dgvColaPendiente.Rows.Clear();
             PaqueteEnvio[] pendientes = _colaEntrada.ObtenerElementosPendientes();
             for (int i = 0; i < pendientes.Length; i++)
@@ -461,6 +464,20 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             ActualizarBarraEstado("Todos los vehiculos han sido descargados.");
         }
 
+        private void btnHistorialAuditoria_Click(object? sender, EventArgs e)
+        {
+            RegistroAuditoria[] historial = _pilaAuditoria.ObtenerHistorial();
+
+            if (historial.Length == 0)
+            {
+                MessageBox.Show("Todavia no hay operaciones registradas.", "Historial de Auditoria", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using FormHistorialAuditoria ventana = new FormHistorialAuditoria(historial);
+            ventana.ShowDialog(this);
+        }
+
         private async void btnEjecutarBenchmark_Click(object? sender, EventArgs e)
         {
             btnEjecutarBenchmark.Enabled = false;
@@ -477,7 +494,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     await Task.Run(() =>
                     {
                         ResultadoBenchmarkOrdenamiento[] ord = _bancoPruebas.EjecutarSuiteOrdenamiento(criterio);
-                        ResultadoBenchmarkBusqueda[] bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, new TablaHashPaquetes());
+                        using TablaHashPaquetes tablaHash = new TablaHashPaquetes();
+                        ResultadoBenchmarkBusqueda[] bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, tablaHash);
                         return (ord, bus);
                     });
 

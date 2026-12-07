@@ -70,13 +70,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                     "PENDIENTE",
                     "Capacidad insuficiente en toda la flota para el peso o volumen requerido.");
             }
-                        mejorCandidato.CargarPaquete(paquete);
+            mejorCandidato.CargarPaquete(paquete);
             pilaAuditoria?.Registrar(new RegistroAuditoria(
-     TipoOperacionAuditoria.CambioEstado,
-     paquete.NumeroGuia,
-     EstadoPedido.EnCola,
-     EstadoPedido.Asignado,
-     $"Asignado a {mejorCandidato.IdVehiculo} ({paquete.PesoKg:F2} kg)"));
+                TipoOperacionAuditoria.CambioEstado,
+                paquete.NumeroGuia,
+                EstadoPedido.EnCola,
+                EstadoPedido.Asignado,
+                $"Asignado a {mejorCandidato.IdVehiculo} ({paquete.PesoKg:F2} kg)"));
 
             return new ResultadoAsignacion(
                 paquete.NumeroGuia,

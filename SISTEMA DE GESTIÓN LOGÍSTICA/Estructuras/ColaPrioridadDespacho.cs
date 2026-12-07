@@ -100,7 +100,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
         {
             ThrowIfDisposed();
 
-            ColaPrioridadDespacho copia = new ColaPrioridadDespacho();
+            using ColaPrioridadDespacho copia = new ColaPrioridadDespacho();
             copia._monticulo = new Entrada[Math.Max(CapacidadInicial, _cantidad)];
             for (int i = 0; i < _cantidad; i++)
                 copia._monticulo[i] = _monticulo[i];

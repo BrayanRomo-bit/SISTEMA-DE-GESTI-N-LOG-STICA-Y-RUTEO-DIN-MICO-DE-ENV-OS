@@ -6,7 +6,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
 {
     /// <summary>
     /// Pila de auditoría con nodos enlazados propios (LIFO).
-    /// Registrar, Deshacer y VerCima son O(1). Espacio O(n).
+    /// Registrar, Deshacer y VerCima son O(1); ObtenerHistorial es O(n). Espacio O(n).
     /// Al desapilar se desvinculan las referencias del nodo para evitar retención de memoria.
     /// </summary>
     public sealed class PilaAuditoria : IPilaAuditoria
@@ -67,11 +67,41 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
                 ?? throw new InvalidOperationException("Nodo de auditoría sin registro.");
         }
 
+        /// <summary>Devuelve todos los registros, del más reciente al más antiguo, sin retirarlos. O(n).</summary>
+        public RegistroAuditoria[] ObtenerHistorial()
+        {
+            ThrowIfDisposed();
+
+            RegistroAuditoria[] historial = new RegistroAuditoria[_cantidad];
+            int i = 0;
+
+            for (NodoPila? nodo = _cima; nodo is not null; nodo = nodo.Siguiente)
+            {
+                historial[i++] = nodo.Dato
+                    ?? throw new InvalidOperationException("Nodo de auditoría sin registro.");
+            }
+
+            return historial;
+        }
+
+        /// <summary>Desvincula todos los nodos sin marcar la pila como eliminada.</summary>
+        public void Limpiar()
+        {
+            ThrowIfDisposed();
+            LiberarNodos();
+        }
+
         /// <summary>Desvincula todos los nodos y libera los registros.</summary>
         public void Dispose()
         {
             if (_disposed) return;
 
+            LiberarNodos();
+            _disposed = true;
+        }
+
+        private void LiberarNodos()
+        {
             NodoPila? actual = _cima;
             while (actual is not null)
             {
@@ -83,7 +113,6 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
 
             _cima = null;
             _cantidad = 0;
-            _disposed = true;
         }
 
         private void ThrowIfDisposed()

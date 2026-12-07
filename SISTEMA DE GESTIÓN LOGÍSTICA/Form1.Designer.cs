@@ -134,6 +134,7 @@
             colPendDestino = new DataGridViewTextBoxColumn();
             btnDescargarFlota = new Button();
             btnProcesarCola = new Button();
+            btnHistorialAuditoria = new Button();
             lblInfoIntegracion = new Label();
             grpAgregarPaqueteCola = new GroupBox();
             btnCargarLoteDemo = new Button();
@@ -1057,6 +1058,7 @@
             btnCargarLoteDemo.Click += btnCargarLoteDemo_Click;
 
             grpAccionesAsignacion.BackColor = Color.White;
+            grpAccionesAsignacion.Controls.Add(btnHistorialAuditoria);
             grpAccionesAsignacion.Controls.Add(dgvColaPendiente);
             grpAccionesAsignacion.Controls.Add(btnDescargarFlota);
             grpAccionesAsignacion.Controls.Add(btnProcesarCola);
@@ -1096,6 +1098,17 @@
             btnDescargarFlota.UseVisualStyleBackColor = false;
             btnDescargarFlota.Click += btnDescargarFlota_Click;
 
+            btnHistorialAuditoria.BackColor = Color.FromArgb(240, 242, 245);
+            btnHistorialAuditoria.FlatStyle = FlatStyle.Flat;
+            btnHistorialAuditoria.ForeColor = Color.FromArgb(33, 37, 41);
+            btnHistorialAuditoria.Location = new Point(12, 286);
+            btnHistorialAuditoria.Name = "btnHistorialAuditoria";
+            btnHistorialAuditoria.Size = new Size(318, 34);
+            btnHistorialAuditoria.TabIndex = 3;
+            btnHistorialAuditoria.Text = "Ver historial de auditoria";
+            btnHistorialAuditoria.UseVisualStyleBackColor = false;
+            btnHistorialAuditoria.Click += btnHistorialAuditoria_Click;
+
             dgvColaPendiente.AllowUserToAddRows = false;
             dgvColaPendiente.AllowUserToDeleteRows = false;
             dgvColaPendiente.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -1108,7 +1121,7 @@
             dgvColaPendiente.ReadOnly = true;
             dgvColaPendiente.RowHeadersVisible = false;
             dgvColaPendiente.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvColaPendiente.Size = new Size(318, 216);
+            dgvColaPendiente.Size = new Size(318, 174);
             dgvColaPendiente.TabIndex = 2;
 
             colPendGuia.HeaderText = "Guia";
@@ -1627,6 +1640,7 @@
         private Label lblInfoIntegracion;
         private Button btnProcesarCola;
         private Button btnDescargarFlota;
+        private Button btnHistorialAuditoria;
         private DataGridView dgvColaPendiente;
         private DataGridViewTextBoxColumn colPendGuia;
         private DataGridViewTextBoxColumn colPendUrgencia;

@@ -59,6 +59,28 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
             return paquete;
         }
 
+        /// <summary>Devuelve los paquetes en el buffer en orden FIFO sin extraerlos. O(n).</summary>
+        public PaqueteEnvio[] ObtenerElementos()
+        {
+            ThrowIfDisposed();
+            PaqueteEnvio[] elementos = new PaqueteEnvio[_cantidad];
+            for (int i = 0; i < _cantidad; i++)
+            {
+                int posicion = (_cabeza + i) % _ranuras.Length;
+                elementos[i] = _ranuras[posicion]!;
+            }
+            return elementos;
+        }
+
+        /// <summary>Vacía el buffer y libera las referencias a paquetes.</summary>
+        public void Limpiar()
+        {
+            ThrowIfDisposed();
+            Array.Clear(_ranuras, 0, _ranuras.Length);
+            _cabeza = 0;
+            _cantidad = 0;
+        }
+
         public void Dispose()
         {
             if (_disposed) return;
