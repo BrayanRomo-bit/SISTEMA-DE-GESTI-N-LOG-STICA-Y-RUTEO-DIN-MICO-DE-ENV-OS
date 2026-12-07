@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Contratos;
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos;
 
@@ -90,6 +90,28 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
                 throw new InvalidOperationException("La cola de despacho está vacía.");
 
             return _monticulo[0].Paquete;
+        }
+
+        /// <summary>
+        /// Devuelve los paquetes pendientes en orden de despacho sin modificar la cola.
+        /// Trabaja sobre una copia temporal. O(n log n).
+        /// </summary>
+        public PaqueteEnvio[] ObtenerElementosPendientes()
+        {
+            ThrowIfDisposed();
+
+            ColaPrioridadDespacho copia = new ColaPrioridadDespacho();
+            copia._monticulo = new Entrada[Math.Max(CapacidadInicial, _cantidad)];
+            for (int i = 0; i < _cantidad; i++)
+                copia._monticulo[i] = _monticulo[i];
+            copia._cantidad = _cantidad;
+            copia._secuenciaSiguiente = _secuenciaSiguiente;
+
+            PaqueteEnvio[] ordenados = new PaqueteEnvio[_cantidad];
+            for (int i = 0; i < ordenados.Length; i++)
+                ordenados[i] = copia.Desencolar();
+
+            return ordenados;
         }
 
         /// <summary>Vacía la cola y libera todas las referencias a los paquetes.</summary>

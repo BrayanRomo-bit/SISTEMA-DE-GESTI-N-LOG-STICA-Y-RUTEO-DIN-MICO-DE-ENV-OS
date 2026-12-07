@@ -15,7 +15,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private readonly IAlgoritmoRuteo _motorDijkstra;
         private readonly GestorFlotaVehicular _gestorFlota;
         private readonly IAsignadorCarga _asignadorCarga;
-        private readonly AdaptadorColaEntrada _colaEntrada;
+        private readonly ColaPrioridadDespacho _colaEntrada;
+        private readonly PilaAuditoria _pilaAuditoria;
+        private readonly IReconstructorRuta _reconstructorRuta;
         private readonly OrdenadorQuickSort _ordenadorQuickSort;
         private readonly BuscadorSecuencialYBinario _buscador;
         private readonly BancoPruebasRendimiento _bancoPruebas;
@@ -35,7 +37,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _motorDijkstra = new MotorDijkstra();
             _gestorFlota = new GestorFlotaVehicular();
             _asignadorCarga = new AsignadorCargaVehicular(_gestorFlota);
-            _colaEntrada = new AdaptadorColaEntrada();
+            _colaEntrada = new ColaPrioridadDespacho();
+            _pilaAuditoria = new PilaAuditoria();
+            _reconstructorRuta = new ReconstructorRutaRecursiva();
             _ordenadorQuickSort = new OrdenadorQuickSort();
             _buscador = new BuscadorSecuencialYBinario();
             _bancoPruebas = new BancoPruebasRendimiento(_ordenadorQuickSort, _buscador);
@@ -311,7 +315,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 string origen = cmbRutaOrigen.SelectedItem?.ToString() ?? string.Empty;
                 string destino = cmbRutaDestino.SelectedItem?.ToString() ?? string.Empty;
 
-                _ultimoResultadoDijkstra = _motorDijkstra.CalcularRutaOptima(_grafoLogistico, origen, destino);
+                _ultimoResultadoDijkstra = _motorDijkstra.CalcularRutaOptima(_grafoLogistico, origen, destino, _reconstructorRuta);
 
                 dgvTrazaDijkstra.Rows.Clear();
                 for (int i = 0; i < _ultimoResultadoDijkstra.TrazaEjecucion.Length; i++)
@@ -417,7 +421,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     return;
                 }
 
-                ResultadoAsignacion[] resultados = _asignadorCarga.ProcesarColaDespacho(_colaEntrada);
+                ResultadoAsignacion[] resultados = _asignadorCarga.ProcesarColaDespacho(_colaEntrada, _pilaAuditoria);
                 dgvResultadosAsignacion.Rows.Clear();
 
                 int asignados = 0;
@@ -563,6 +567,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _grafoLogistico.Dispose();
             _gestorFlota.Dispose();
             _colaEntrada.Dispose();
+            _pilaAuditoria.Dispose();
         }
     }
 }
