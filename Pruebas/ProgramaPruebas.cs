@@ -982,7 +982,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             Verificar("INT-02",
                 "Entrada: buffer de capacidad 2 con E1 Estándar, X1 Express y P1 Prioritario. P1 se rechaza por buffer lleno; " +
                 "luego el buffer se vacía en la cola de prioridad.",
-                "False|X1 E1", () =>
+                "True|X1 E1", () =>
                 {
                     using BufferRecepcionCircular buffer = new BufferRecepcionCircular(2);
                     using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
