@@ -1,115 +1,179 @@
 # Sistema de Gestión Logística y Ruteo Dinámico de Envíos
 
-Proyecto Integrador — Tecnológico Nacional de México (Informática III Semestre)  
-**Asignaturas evaluadas:** Estructura de Datos (`AED-1026`) y Fundamentos / Ingeniería de Software (`IFE-1015`)
+Aplicación de escritorio en C# (.NET 10, Windows Forms) para administrar envíos, almacén y despacho priorizado, y para calcular la ruta mínima de distribución entre almacenes, centros de acopio y domicilios de entrega.
+
+Proyecto desarrollado para el Proyecto Integrador de Informática III del Tecnológico Nacional de México, con las asignaturas de Estructura de Datos e Ingeniería de Software.
 
 ---
 
-## Alcance de esta contribución (Integrante A)
+## Características
 
-**Rol:** Lead de Arquitectura, Algoritmos de Ruteo & Gestión.
-
-Este repositorio contiene la arquitectura base orientada a objetos (SOLID), los contratos abstractos de integración para el equipo, las estructuras de datos dinámicas implementadas desde cero sin colecciones de caja negra, el modelado del grafo ponderado de distribución, el algoritmo de Dijkstra con traza paso a paso, el integrador de asignación de carga vehicular, el motor de ordenamiento QuickSort y el banco de pruebas empírico de rendimiento (10,000, 50,000 y 100,000 registros).
+- **Red logística y flota:** alta y baja de nodos (almacenes, centros de acopio y domicilios), aristas viales ponderadas por distancia, tiempo y peaje, y registro de unidades vehiculares.
+- **Ruteo óptimo:** cálculo de la ruta mínima con el algoritmo de Dijkstra, mapa de la red con la ruta resaltada, traza tabular iteración por iteración y detección de destinos no alcanzables.
+- **Despacho priorizado:** cola de prioridad que ordena los envíos Express, Prioritario y Estándar, y respeta el orden de llegada dentro de cada nivel.
+- **Asignación de carga:** asignación de paquetes a vehículos según su capacidad de peso y volumen, con bitácora de cada asignación.
+- **Auditoría:** registro de cada operación sobre los pedidos, reversión del último cambio de estado y consulta del historial completo.
+- **Pedidos y transiciones:** ciclo de vida del pedido con reglas de transición válidas.
+- **Control de almacén:** ubicaciones en formato zona-pasillo-nivel, consulta por número de guía, registro de salida y alerta por antigüedad.
+- **Índices de búsqueda:** tabla hash con encadenamiento y árbol AVL para localizar paquetes por número de guía.
+- **Benchmarks:** comparación empírica de QuickSort y de la búsqueda secuencial frente a la binaria, para 10,000, 50,000 y 100,000 registros, con gráficas y exportación a CSV.
 
 ---
 
-## Arquitectura del Software (Paquetes y Capas)
+## Tecnologías
 
-```text
-SISTEMA DE GESTIÓN LOGÍSTICA/
-├── Program.cs                           # Punto de entrada WinForms
-├── Form1.Designer.cs                    # Diseño visual generado para Form [Design]
-├── Form1.cs                             # Controlador de eventos y enlace de datos
-├── Nucleo/
-│   ├── Contratos/                       # Interfaces abstractas (SOLID - DIP / ISP)
-│   │   ├── IGrafoPonderado.cs           # Contrato del grafo logístico ponderado
-│   │   ├── IAlgoritmoRuteo.cs           # Contrato del motor de cálculo de rutas
-│   │   ├── IOrdenadorPaquetes.cs        # Contrato de ordenamiento interno
-│   │   ├── IAsignadorCarga.cs           # Contrato de asignación de carga vehicular
-│   │   ├── IColaPrioridadDespacho.cs    # Punto de integración (Cola de Prioridad - Integrante B)
-│   │   ├── IPilaAuditoria.cs            # Punto de integración (Pila de Auditoría - Integrante B)
-│   │   ├── IIndiceBusquedaPaquetes.cs   # Punto de integración (ABB / Tabla Hash - Integrante B)
-│   │   └── IReconstructorRuta.cs        # Punto de integración (Reconstrucción Recursiva - Integrante B)
-│   └── Modelos/                         # Entidades y TDAs del dominio logístico
-│       ├── NodoDistribucion.cs
-│       ├── AristaVial.cs
-│       ├── VehiculoFlota.cs
-│       ├── PaqueteEnvio.cs
-│       ├── PasoTrazaDijkstra.cs
-│       ├── ResultadoDijkstra.cs
-│       ├── ResultadoAsignacion.cs
-│       ├── ResultadoBenchmarkOrdenamiento.cs
-│       ├── ResultadoBenchmarkBusqueda.cs
-│       ├── TipoNodoLogistico.cs
-│       ├── NivelUrgencia.cs
-│       └── CriterioOrdenamiento.cs
-├── Estructuras/                         # Estructuras dinámicas desde cero (sin cajas negras)
-│   ├── NodoListaDinamica.cs
-│   ├── ListaDinamicaEnlazada.cs         # Lista enlazada con liberación explícita (IDisposable)
-│   ├── ArregloDinamico.cs               # Arreglo redimensionable con limpieza de referencias
-│   ├── ColaMinimaInterna.cs             # Montículo binario mínimo auxiliar para Dijkstra
-│   └── GrafoPonderadoLogistico.cs       # Listas de adyacencia y proyección a matriz de adyacencia
-├── Algoritmos/                          # Algoritmos núcleo del Integrante A
-│   ├── MotorDijkstra.cs                 # Dijkstra O((V + E) log V) con traza tabular
-│   ├── OrdenadorQuickSort.cs            # QuickSort (Hoare + mediana de tres + eliminación de recursión de cola)
-│   └── BuscadorSecuencialYBinario.cs    # Búsqueda secuencial O(n) y binaria ordenada O(log n)
-├── Servicios/                           # Lógica de aplicación e integración
-│   ├── GestorFlotaVehicular.cs
-│   ├── AsignadorCargaVehicular.cs
-│   ├── AdaptadorColaEntrada.cs          # Adaptador temporal de prueba para IColaPrioridadDespacho
-│   ├── BancoPruebasRendimiento.cs       # Generador y cronómetro de 10k, 50k y 100k registros
-│   └── ProveedorEscenarioLogistico.cs   # Escenario inicial reproducible
-└── Visualizacion/                       # Renderizadores GDI+ con liberación de recursos
-    ├── RenderizadorGrafo.cs
-    └── RenderizadorGraficaBenchmark.cs
+- C# sobre .NET 10 (`net10.0-windows`)
+- Windows Forms, con diseño visual en el diseñador de Visual Studio
+- GDI+ para la visualización de la red y de las gráficas
+- Estructuras de datos implementadas desde cero: la lógica de dominio no usa colecciones genéricas de caja negra como `List<T>`, `Dictionary<K,V>` o `PriorityQueue<T,P>`
+
+---
+
+## Requisitos
+
+- Windows 10 u 11 (x64)
+- .NET 10 SDK, o Visual Studio 2022 o superior con la carga de trabajo *Desarrollo de escritorio de .NET*
+
+---
+
+## Instalación
+
+```bash
+git clone https://github.com/BrayanRomo-bit/SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS.git
+cd SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS
 ```
 
 ---
 
-## Principios SOLID y Gestión de Memoria
+## Compilación y ejecución
 
-- **Responsabilidad Única (SRP):** Separación estricta entre estructuras de datos (`Estructuras/`), algoritmos (`Algoritmos/`), servicios de aplicación (`Servicios/`), renderizado gráfico (`Visualizacion/`) y capa de presentación (`Form1.cs` + `Form1.Designer.cs`).
-- **Abierto/Cerrado (OCP) e Inversión de Dependencias (DIP):** `AsignadorCargaVehicular`, `MotorDijkstra` y `BancoPruebasRendimiento` consumen interfaces (`IColaPrioridadDespacho`, `IPilaAuditoria`, `IReconstructorRuta`, `IIndiceBusquedaPaquetes`) para permitir la integración directa de los módulos del Integrante B sin modificar el código existente.
-- **Sin fugas de memoria:** Todas las estructuras dinámicas implementan `IDisposable`, desvinculan explícitamente los punteros/referencias de cada nodo al limpiar (`Siguiente = null; Dato = default!;`), limpian buffers mediante `Array.Clear`, y todos los recursos GDI+ (`Pen`, `Brush`, `Font`) se liberan determinísticamente con bloques `using`.
+Desde la línea de comandos, en la carpeta raíz del repositorio:
 
----
-
-## Complejidad Algorítmica
-
-| Componente | Complejidad Temporal | Complejidad Espacial |
-| :--- | :---: | :---: |
-| Inserción al final en `ListaDinamicaEnlazada<T>` | $O(1)$ | $O(n)$ |
-| Inserción amortizada en `ArregloDinamico<T>` | $O(1)$ amortizado | $O(n)$ |
-| Grafo Ponderado (Listas de Adyacencia) | $O(V + E)$ almacenamiento | $O(V + E)$ |
-| Algoritmo de Dijkstra (`ColaMinimaInterna`) | $O((V + E)\log V)$ | $O(V + E)$ |
-| QuickSort (Hoare + Mediana de Tres) | $O(n \log n)$ promedio | $O(\log n)$ pila |
-| Búsqueda Secuencial vs. Binaria Ordenada | $O(n)$ vs. $O(\log n)$ | $O(1)$ auxiliar |
-
----
-
-## Requisitos e Instrucciones de Compilación y Ejecución
-
-### Requisitos
-- **Sistema Operativo:** Windows 10 / Windows 11 (x64)
-- **SDK:** .NET 10 SDK (o Visual Studio 2022/2026 con carga de trabajo *Desarrollo de escritorio de .NET*)
-
-### Compilación y ejecución desde CLI
 ```powershell
-cd "SISTEMA DE GESTIÓN LOGÍSTICA"
-dotnet build -c Release
+dotnet build "SISTEMA DE GESTIÓN LOGÍSTICA/SISTEMA DE GESTIÓN LOGÍSTICA.csproj" -c Release
 dotnet run --project "SISTEMA DE GESTIÓN LOGÍSTICA/SISTEMA DE GESTIÓN LOGÍSTICA.csproj"
 ```
 
-### Apertura en Visual Studio
-1. Abrir `SISTEMA DE GESTIÓN LOGÍSTICA.slnx`.
-2. Hacer doble clic sobre `Form1.cs` para visualizar y editar la interfaz directamente en el diseñador **Form [Design]**.
-3. Presionar **F5** para compilar y ejecutar.
+Desde Visual Studio, abre `SISTEMA DE GESTIÓN LOGÍSTICA.slnx` y presiona **F5**.
 
 ---
 
-## Módulos disponibles en la interfaz gráfica
+## Uso de la interfaz
 
-1. **Red Logística y Flota:** Alta y baja dinámica de nodos (almacenes centrales, centros de acopio, domicilios), aristas viales ponderadas (distancia, tiempo, peaje) y unidades de flota vehicular.
-2. **Ruteo Óptimo (Dijkstra):** Selección de origen y destino, cálculo de ruta mínima, mapa gráfico resaltado, traza tabular iteración por iteración y prueba de nodo no conexo.
-3. **Asignación de Carga:** Consumo de paquetes desde `IColaPrioridadDespacho` con asignación óptima por capacidad de peso y volumen disponible en vehículos.
-4. **Ordenamiento y Benchmarks:** Ejecución automatizada de QuickSort y contraste de búsqueda secuencial vs. indexada/binaria para **10,000**, **50,000** y **100,000** registros aleatorios, con tabla de tiempos de CPU, gráficas comparativas y exportación a CSV.
+La aplicación tiene cuatro pestañas:
+
+1. **Red Logística y Flota.** Permite agregar y eliminar nodos y aristas, y registrar vehículos. Con **Restaurar Red Base** se carga la red de ejemplo.
+2. **Ruteo Óptimo (Dijkstra).** Se elige el origen y el destino, se presiona **Calcular Ruta Óptima** y se obtiene la ruta, el mapa resaltado y la traza tabular. Con **Agregar Nodo No Conexo** se puede probar el caso de un destino inalcanzable.
+3. **Asignación de Carga.** Se agregan paquetes a la cola de entrada, se carga un lote de demostración con **Cargar Lote Demo** y se procesa la cola con **Asignar Carga**. Los paquetes salen por nivel de urgencia y se asignan a los vehículos según su capacidad. El botón **Ver historial de auditoría** muestra todas las operaciones registradas.
+4. **Ordenamiento y Benchmarks.** Con **Ejecutar Benchmark Completo** se miden QuickSort y la búsqueda para 10,000, 50,000 y 100,000 registros, y **Exportar CSV** guarda los resultados.
+
+---
+
+## Pruebas
+
+La suite de pruebas automatizadas está en la carpeta `Pruebas/`, separada de la aplicación para no tener dos puntos de entrada en el mismo ejecutable.
+
+```powershell
+cd Pruebas
+dotnet run
+```
+
+Cada prueba muestra su entrada, el resultado esperado y el resultado obtenido, y al final indica cuántas pasaron. Son 72 pruebas:
+
+| Grupo | Pruebas |
+| :--- | :---: |
+| Cola de prioridad de despacho | 10 |
+| Pila de auditoría e historial | 10 |
+| Índice de paquetería (tabla hash) | 10 |
+| Índice de paquetería (árbol AVL) | 7 |
+| Pedidos, clientes y transiciones | 11 |
+| Buffer de recepción circular | 8 |
+| Control de almacén | 7 |
+| Reconstructor de ruta | 6 |
+| Integración entre módulos | 3 |
+| **Total** | **72** |
+
+Los casos de borde de QuickSort (arreglos vacíos, de un elemento, ordenados, en orden inverso, con claves repetidas y con 10,000 elementos aleatorios) se verifican con el mismo mecanismo.
+
+---
+
+## Estructura del proyecto
+
+```text
+SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS/
+├── .gitignore
+├── README.md
+├── Pruebas/                              Suite de pruebas de consola (proyecto aparte)
+│   ├── Pruebas.csproj
+│   └── ProgramaPruebas.cs
+└── SISTEMA DE GESTIÓN LOGÍSTICA/         Aplicación principal (WinForms)
+    ├── Program.cs
+    ├── Form1.cs · Form1.Designer.cs · Form1.resx
+    ├── Algoritmos/                       Dijkstra, QuickSort, búsqueda binaria y secuencial, reconstructor de ruta
+    ├── Estructuras/                      Estructuras de datos construidas desde cero
+    │   ├── ListaDinamicaEnlazada.cs · NodoListaDinamica.cs
+    │   ├── ArregloDinamico.cs
+    │   ├── ColaMinimaInterna.cs          Montículo mínimo para Dijkstra
+    │   ├── GrafoPonderadoLogistico.cs    Listas de adyacencia y proyección a matriz
+    │   ├── ColaPrioridadDespacho.cs      Montículo binario de despacho
+    │   ├── PilaAuditoria.cs              Pila de auditoría con reversión
+    │   ├── BufferRecepcionCircular.cs    Buffer de capacidad fija
+    │   ├── TablaHashPaquetes.cs          Índice por tabla hash
+    │   ├── ArbolBinarioBusquedaPaquetes.cs   Índice por árbol AVL
+    │   └── InventarioAlmacen.cs          Malla de ubicaciones del almacén
+    ├── Nucleo/
+    │   ├── Contratos/                    Interfaces (inversión de dependencias)
+    │   └── Modelos/                      Entidades del dominio, pedidos, clientes, transiciones y ubicaciones
+    ├── Servicios/                        Asignación de carga, gestión de flota, banco de pruebas y escenario inicial
+    └── Visualizacion/                    Renderizadores GDI+ y ventana del historial de auditoría
+```
+
+---
+
+## Complejidad de los algoritmos principales
+
+| Operación | Complejidad temporal |
+| :--- | :---: |
+| Grafo ponderado (construcción y recorrido de adyacentes) | $O(V + E)$ |
+| Dijkstra con montículo mínimo | $O((V + E)\log V)$ |
+| QuickSort (promedio) | $O(n \log n)$ |
+| Cola de prioridad: encolar y desencolar | $O(\log n)$ |
+| Cola de prioridad: consultar el frente | $O(1)$ |
+| Pila de auditoría: registrar y deshacer | $O(1)$ |
+| Tabla hash: búsqueda por guía | $O(1)$ promedio |
+| Árbol AVL: búsqueda por guía | $O(\log n)$ |
+| Búsqueda binaria en arreglo ordenado | $O(\log n)$ |
+| Búsqueda secuencial | $O(n)$ |
+
+---
+
+## Resultados empíricos
+
+Mediciones con compilación Release en .NET 10:
+
+- **QuickSort con 100,000 registros por peso:** 64.38 ms. La razón entre comparaciones y $n \log_2 n$ se mantiene entre 1.32 y 1.55 en los tres criterios.
+- **Búsqueda con 500 consultas sobre 100,000 guías:** 236.20 ms con búsqueda secuencial, frente a 0.71 ms con búsqueda binaria. Es una aceleración de 331.7 veces.
+- **Ruta ALM-01 → DOM-02 de la red base:** ALM-01 → ACO-03 → DOM-02, con 560.0 km y 480 minutos estimados.
+
+Los tiempos pueden variar entre equipos, porque el banco de pruebas genera datos aleatorios en cada ejecución.
+
+---
+
+## Limitaciones
+
+- La red de rutas es estática: las distancias y tiempos se cargan manualmente y no se actualizan con tráfico en tiempo real.
+- El algoritmo calcula la ruta mínima entre dos puntos; no optimiza una secuencia de entregas múltiples como un problema de rutas de vehículos.
+- Los datos viven en memoria durante la sesión. No hay persistencia en base de datos.
+
+---
+
+## Pendientes
+
+- Mostrar el inventario de almacén en la interfaz gráfica.
+- Usar el índice de árbol AVL en la interfaz, además de la tabla hash, para comparar ambos en vivo.
+
+---
+
+## Licencia
+
+Proyecto académico. Su uso está limitado al contexto educativo en el que fue desarrollado.
