@@ -110,9 +110,15 @@
             lblRutaOrigen = new Label();
             tabAsignacionCarga = new TabPage();
             grpEstadoVehiculosCarga = new GroupBox();
+            pnlAccionesVehiculo = new Panel();
+            btnAlternarReparacion = new Button();
+            btnRegresarVehiculo = new Button();
+            btnEnviarVehiculoRuta = new Button();
             dgvEstadoCargaFlota = new DataGridView();
             colEstVehId = new DataGridViewTextBoxColumn();
             colEstVehModelo = new DataGridViewTextBoxColumn();
+            colEstVehEstado = new DataGridViewTextBoxColumn();
+            colEstVehUbicacion = new DataGridViewTextBoxColumn();
             colEstVehPeso = new DataGridViewTextBoxColumn();
             colEstVehUsoPeso = new DataGridViewTextBoxColumn();
             colEstVehVol = new DataGridViewTextBoxColumn();
@@ -134,13 +140,17 @@
             colPendDestino = new DataGridViewTextBoxColumn();
             btnDescargarFlota = new Button();
             btnProcesarCola = new Button();
+            btnImportarJson = new Button();
+            btnExportarJson = new Button();
             btnPlanificarViajes = new Button();
             btnHistorialAuditoria = new Button();
-            lblInfoIntegracion = new Label();
+            chkFiltrarPorRuta = new CheckBox();
             grpAgregarPaqueteCola = new GroupBox();
             lblPreviewVolumetrico = new Label();
             btnCargarLoteDemo = new Button();
             btnEncolarPaquete = new Button();
+            cmbPaqOrigen = new ComboBox();
+            lblPaqOrigen = new Label();
             cmbPaqDestino = new ComboBox();
             lblPaqDestino = new Label();
             cmbPaqUrgencia = new ComboBox();
@@ -261,7 +271,7 @@
             lblSubtitulo.Name = "lblSubtitulo";
             lblSubtitulo.Size = new Size(520, 15);
             lblSubtitulo.TabIndex = 1;
-            lblSubtitulo.Text = "Integrante A - Arquitectura, TDAs Dinamicos, Grafo Ponderado, Dijkstra, Asignacion Vehicular y Benchmarks";
+            lblSubtitulo.Text = "Gestion de Red Vial, Flota, Ruteo Dijkstra, Despacho y Analisis de Rendimiento";
 
             barraEstado.BackColor = Color.FromArgb(242, 244, 247);
             barraEstado.Items.AddRange(new ToolStripItem[] { lblEstadoGeneral });
@@ -544,7 +554,7 @@
             grpNuevoVehiculo.Size = new Size(360, 188);
             grpNuevoVehiculo.TabIndex = 2;
             grpNuevoVehiculo.TabStop = false;
-            grpNuevoVehiculo.Text = "Flota Vehicular (Lista Dinamica)";
+            grpNuevoVehiculo.Text = "Flota Vehicular";
 
             lblVehId.AutoSize = true;
             lblVehId.Location = new Point(12, 26);
@@ -686,7 +696,7 @@
             grpTablaAristas.Size = new Size(774, 194);
             grpTablaAristas.TabIndex = 4;
             grpTablaAristas.TabStop = false;
-            grpTablaAristas.Text = "Listas de Adyacencia (Aristas Viales)";
+            grpTablaAristas.Text = "Conexiones Viales";
 
             dgvAristas.AllowUserToAddRows = false;
             dgvAristas.AllowUserToDeleteRows = false;
@@ -943,6 +953,8 @@
             grpAgregarPaqueteCola.Controls.Add(lblPreviewVolumetrico);
             grpAgregarPaqueteCola.Controls.Add(btnCargarLoteDemo);
             grpAgregarPaqueteCola.Controls.Add(btnEncolarPaquete);
+            grpAgregarPaqueteCola.Controls.Add(cmbPaqOrigen);
+            grpAgregarPaqueteCola.Controls.Add(lblPaqOrigen);
             grpAgregarPaqueteCola.Controls.Add(cmbPaqDestino);
             grpAgregarPaqueteCola.Controls.Add(lblPaqDestino);
             grpAgregarPaqueteCola.Controls.Add(cmbPaqUrgencia);
@@ -959,127 +971,139 @@
             grpAgregarPaqueteCola.Controls.Add(lblPaqGuia);
             grpAgregarPaqueteCola.Location = new Point(12, 10);
             grpAgregarPaqueteCola.Name = "grpAgregarPaqueteCola";
-            grpAgregarPaqueteCola.Size = new Size(346, 272);
+            grpAgregarPaqueteCola.Size = new Size(346, 266);
             grpAgregarPaqueteCola.TabIndex = 0;
             grpAgregarPaqueteCola.TabStop = false;
-            grpAgregarPaqueteCola.Text = "Entrada de Paquetes (Cajas y Peso Volumetrico)";
+            grpAgregarPaqueteCola.Text = "Registro de Paquete";
 
             lblPaqGuia.AutoSize = true;
-            lblPaqGuia.Location = new Point(12, 26);
+            lblPaqGuia.Location = new Point(12, 24);
             lblPaqGuia.Name = "lblPaqGuia";
             lblPaqGuia.Size = new Size(34, 15);
             lblPaqGuia.Text = "Guia:";
 
-            txtPaqGuia.Location = new Point(84, 23);
+            txtPaqGuia.Location = new Point(78, 21);
             txtPaqGuia.Name = "txtPaqGuia";
             txtPaqGuia.PlaceholderText = "Ej. ENV-2001";
-            txtPaqGuia.Size = new Size(246, 23);
+            txtPaqGuia.Size = new Size(118, 23);
             txtPaqGuia.TabIndex = 0;
 
+            lblPaqUrgencia.AutoSize = true;
+            lblPaqUrgencia.Location = new Point(200, 24);
+            lblPaqUrgencia.Name = "lblPaqUrgencia";
+            lblPaqUrgencia.Size = new Size(34, 15);
+            lblPaqUrgencia.Text = "Tipo:";
+
+            cmbPaqUrgencia.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPaqUrgencia.Location = new Point(236, 21);
+            cmbPaqUrgencia.Name = "cmbPaqUrgencia";
+            cmbPaqUrgencia.Size = new Size(94, 23);
+            cmbPaqUrgencia.TabIndex = 1;
+            cmbPaqUrgencia.SelectedIndexChanged += PaqueteParametros_Changed;
+
             lblPaqPeso.AutoSize = true;
-            lblPaqPeso.Location = new Point(12, 57);
+            lblPaqPeso.Location = new Point(12, 53);
             lblPaqPeso.Name = "lblPaqPeso";
             lblPaqPeso.Size = new Size(60, 15);
             lblPaqPeso.Text = "Peso (kg):";
 
             numPaqPeso.DecimalPlaces = 1;
-            numPaqPeso.Location = new Point(84, 54);
+            numPaqPeso.Location = new Point(78, 50);
             numPaqPeso.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numPaqPeso.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numPaqPeso.Name = "numPaqPeso";
-            numPaqPeso.Size = new Size(88, 23);
-            numPaqPeso.TabIndex = 1;
+            numPaqPeso.Size = new Size(96, 23);
+            numPaqPeso.TabIndex = 2;
             numPaqPeso.Value = new decimal(new int[] { 150, 0, 0, 0 });
             numPaqPeso.ValueChanged += PaqueteParametros_Changed;
 
             lblPaqCp.AutoSize = true;
-            lblPaqCp.Location = new Point(182, 57);
+            lblPaqCp.Location = new Point(182, 53);
             lblPaqCp.Name = "lblPaqCp";
             lblPaqCp.Size = new Size(32, 15);
             lblPaqCp.Text = "C.P.:";
 
-            numPaqCp.Location = new Point(220, 54);
+            numPaqCp.Location = new Point(220, 50);
             numPaqCp.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             numPaqCp.Minimum = new decimal(new int[] { 1000, 0, 0, 0 });
             numPaqCp.Name = "numPaqCp";
             numPaqCp.Size = new Size(110, 23);
-            numPaqCp.TabIndex = 2;
+            numPaqCp.TabIndex = 3;
             numPaqCp.Value = new decimal(new int[] { 44100, 0, 0, 0 });
 
             lblPaqDimensiones.AutoSize = true;
-            lblPaqDimensiones.Location = new Point(12, 88);
+            lblPaqDimensiones.Location = new Point(12, 82);
             lblPaqDimensiones.Name = "lblPaqDimensiones";
-            lblPaqDimensiones.Size = new Size(68, 15);
+            lblPaqDimensiones.Size = new Size(64, 15);
             lblPaqDimensiones.Text = "L×A×H cm:";
 
-            numPaqLargo.Location = new Point(84, 85);
+            numPaqLargo.Location = new Point(78, 79);
             numPaqLargo.Maximum = new decimal(new int[] { 240, 0, 0, 0 });
             numPaqLargo.Minimum = new decimal(new int[] { 5, 0, 0, 0 });
             numPaqLargo.Name = "numPaqLargo";
-            numPaqLargo.Size = new Size(76, 23);
-            numPaqLargo.TabIndex = 3;
+            numPaqLargo.Size = new Size(78, 23);
+            numPaqLargo.TabIndex = 4;
             numPaqLargo.Value = new decimal(new int[] { 80, 0, 0, 0 });
             numPaqLargo.ValueChanged += PaqueteParametros_Changed;
 
-            numPaqAncho.Location = new Point(168, 85);
+            numPaqAncho.Location = new Point(164, 79);
             numPaqAncho.Maximum = new decimal(new int[] { 240, 0, 0, 0 });
             numPaqAncho.Minimum = new decimal(new int[] { 5, 0, 0, 0 });
             numPaqAncho.Name = "numPaqAncho";
-            numPaqAncho.Size = new Size(76, 23);
-            numPaqAncho.TabIndex = 4;
+            numPaqAncho.Size = new Size(78, 23);
+            numPaqAncho.TabIndex = 5;
             numPaqAncho.Value = new decimal(new int[] { 60, 0, 0, 0 });
             numPaqAncho.ValueChanged += PaqueteParametros_Changed;
 
-            numPaqAlto.Location = new Point(252, 85);
+            numPaqAlto.Location = new Point(250, 79);
             numPaqAlto.Maximum = new decimal(new int[] { 240, 0, 0, 0 });
             numPaqAlto.Minimum = new decimal(new int[] { 5, 0, 0, 0 });
             numPaqAlto.Name = "numPaqAlto";
-            numPaqAlto.Size = new Size(78, 23);
-            numPaqAlto.TabIndex = 5;
+            numPaqAlto.Size = new Size(80, 23);
+            numPaqAlto.TabIndex = 6;
             numPaqAlto.Value = new decimal(new int[] { 60, 0, 0, 0 });
             numPaqAlto.ValueChanged += PaqueteParametros_Changed;
 
-            lblPaqUrgencia.AutoSize = true;
-            lblPaqUrgencia.Location = new Point(12, 119);
-            lblPaqUrgencia.Name = "lblPaqUrgencia";
-            lblPaqUrgencia.Size = new Size(57, 15);
-            lblPaqUrgencia.Text = "Urgencia:";
+            lblPaqOrigen.AutoSize = true;
+            lblPaqOrigen.Location = new Point(12, 111);
+            lblPaqOrigen.Name = "lblPaqOrigen";
+            lblPaqOrigen.Size = new Size(44, 15);
+            lblPaqOrigen.Text = "Origen:";
 
-            cmbPaqUrgencia.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbPaqUrgencia.Location = new Point(84, 116);
-            cmbPaqUrgencia.Name = "cmbPaqUrgencia";
-            cmbPaqUrgencia.Size = new Size(106, 23);
-            cmbPaqUrgencia.TabIndex = 6;
-            cmbPaqUrgencia.SelectedIndexChanged += PaqueteParametros_Changed;
+            cmbPaqOrigen.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPaqOrigen.Location = new Point(78, 108);
+            cmbPaqOrigen.Name = "cmbPaqOrigen";
+            cmbPaqOrigen.Size = new Size(96, 23);
+            cmbPaqOrigen.TabIndex = 7;
 
             lblPaqDestino.AutoSize = true;
-            lblPaqDestino.Location = new Point(198, 119);
+            lblPaqDestino.Location = new Point(182, 111);
             lblPaqDestino.Name = "lblPaqDestino";
-            lblPaqDestino.Size = new Size(36, 15);
-            lblPaqDestino.Text = "Dest:";
+            lblPaqDestino.Size = new Size(50, 15);
+            lblPaqDestino.Text = "Destino:";
 
             cmbPaqDestino.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbPaqDestino.Location = new Point(238, 116);
+            cmbPaqDestino.Location = new Point(236, 108);
             cmbPaqDestino.Name = "cmbPaqDestino";
-            cmbPaqDestino.Size = new Size(92, 23);
-            cmbPaqDestino.TabIndex = 7;
+            cmbPaqDestino.Size = new Size(94, 23);
+            cmbPaqDestino.TabIndex = 8;
 
             lblPreviewVolumetrico.BackColor = Color.FromArgb(245, 246, 248);
             lblPreviewVolumetrico.BorderStyle = BorderStyle.FixedSingle;
             lblPreviewVolumetrico.ForeColor = Color.FromArgb(44, 62, 80);
-            lblPreviewVolumetrico.Location = new Point(12, 148);
+            lblPreviewVolumetrico.Location = new Point(12, 140);
             lblPreviewVolumetrico.Name = "lblPreviewVolumetrico";
             lblPreviewVolumetrico.Padding = new Padding(4, 3, 4, 3);
-            lblPreviewVolumetrico.Size = new Size(318, 44);
-            lblPreviewVolumetrico.Text = "Vol: 0.288 m3 | P.Vol: 57.6 kg\r\nCobro: Peso Real (150.0 kg) | Costo: $4,050.00";
+            lblPreviewVolumetrico.Size = new Size(318, 42);
+            lblPreviewVolumetrico.Text = "Vol: 0.288 m3 | P.Vol: 57.6 kg\r\nCobro: Peso Real (150.0 kg) | Tarifa: $4,050.00";
 
             btnEncolarPaquete.BackColor = Color.FromArgb(52, 73, 94);
             btnEncolarPaquete.FlatStyle = FlatStyle.Flat;
             btnEncolarPaquete.ForeColor = Color.White;
-            btnEncolarPaquete.Location = new Point(12, 224);
+            btnEncolarPaquete.Location = new Point(12, 222);
             btnEncolarPaquete.Name = "btnEncolarPaquete";
-            btnEncolarPaquete.Size = new Size(155, 34);
-            btnEncolarPaquete.TabIndex = 8;
+            btnEncolarPaquete.Size = new Size(155, 32);
+            btnEncolarPaquete.TabIndex = 9;
             btnEncolarPaquete.Text = "Agregar a Cola";
             btnEncolarPaquete.UseVisualStyleBackColor = false;
             btnEncolarPaquete.Click += btnEncolarPaquete_Click;
@@ -1087,10 +1111,10 @@
             btnCargarLoteDemo.BackColor = Color.FromArgb(240, 242, 245);
             btnCargarLoteDemo.FlatStyle = FlatStyle.Flat;
             btnCargarLoteDemo.ForeColor = Color.FromArgb(33, 37, 41);
-            btnCargarLoteDemo.Location = new Point(175, 224);
+            btnCargarLoteDemo.Location = new Point(175, 222);
             btnCargarLoteDemo.Name = "btnCargarLoteDemo";
-            btnCargarLoteDemo.Size = new Size(155, 34);
-            btnCargarLoteDemo.TabIndex = 9;
+            btnCargarLoteDemo.Size = new Size(155, 32);
+            btnCargarLoteDemo.TabIndex = 10;
             btnCargarLoteDemo.Text = "Cargar Lote Demo";
             btnCargarLoteDemo.UseVisualStyleBackColor = false;
             btnCargarLoteDemo.Click += btnCargarLoteDemo_Click;
@@ -1098,30 +1122,36 @@
             grpAccionesAsignacion.BackColor = Color.White;
             grpAccionesAsignacion.Controls.Add(btnPlanificarViajes);
             grpAccionesAsignacion.Controls.Add(btnHistorialAuditoria);
+            grpAccionesAsignacion.Controls.Add(btnImportarJson);
+            grpAccionesAsignacion.Controls.Add(btnExportarJson);
             grpAccionesAsignacion.Controls.Add(dgvColaPendiente);
             grpAccionesAsignacion.Controls.Add(btnDescargarFlota);
             grpAccionesAsignacion.Controls.Add(btnProcesarCola);
-            grpAccionesAsignacion.Controls.Add(lblInfoIntegracion);
-            grpAccionesAsignacion.Location = new Point(12, 288);
+            grpAccionesAsignacion.Controls.Add(chkFiltrarPorRuta);
+            grpAccionesAsignacion.Location = new Point(12, 282);
             grpAccionesAsignacion.Name = "grpAccionesAsignacion";
-            grpAccionesAsignacion.Size = new Size(346, 314);
+            grpAccionesAsignacion.Size = new Size(346, 320);
             grpAccionesAsignacion.TabIndex = 1;
             grpAccionesAsignacion.TabStop = false;
-            grpAccionesAsignacion.Text = "Cola de Entrada y Despacho a Vehiculos";
+            grpAccionesAsignacion.Text = "Cola de Despacho";
 
-            lblInfoIntegracion.ForeColor = Color.FromArgb(90, 98, 106);
-            lblInfoIntegracion.Location = new Point(12, 20);
-            lblInfoIntegracion.Name = "lblInfoIntegracion";
-            lblInfoIntegracion.Size = new Size(322, 32);
-            lblInfoIntegracion.Text = "Flota estandar 3t / 5t / 20t (85% vol. util) y consolidacion multi-viaje sobre ruta Dijkstra.";
+            chkFiltrarPorRuta.AutoSize = true;
+            chkFiltrarPorRuta.Checked = true;
+            chkFiltrarPorRuta.CheckState = CheckState.Checked;
+            chkFiltrarPorRuta.ForeColor = Color.FromArgb(44, 62, 80);
+            chkFiltrarPorRuta.Location = new Point(12, 22);
+            chkFiltrarPorRuta.Name = "chkFiltrarPorRuta";
+            chkFiltrarPorRuta.Size = new Size(276, 19);
+            chkFiltrarPorRuta.TabIndex = 0;
+            chkFiltrarPorRuta.Text = "Filtrar por ruta Dijkstra activa (origen y paradas)";
 
             btnProcesarCola.BackColor = Color.FromArgb(52, 73, 94);
             btnProcesarCola.FlatStyle = FlatStyle.Flat;
             btnProcesarCola.ForeColor = Color.White;
-            btnProcesarCola.Location = new Point(12, 56);
+            btnProcesarCola.Location = new Point(12, 46);
             btnProcesarCola.Name = "btnProcesarCola";
-            btnProcesarCola.Size = new Size(155, 32);
-            btnProcesarCola.TabIndex = 0;
+            btnProcesarCola.Size = new Size(155, 30);
+            btnProcesarCola.TabIndex = 1;
             btnProcesarCola.Text = "Asignar Carga";
             btnProcesarCola.UseVisualStyleBackColor = false;
             btnProcesarCola.Click += btnProcesarCola_Click;
@@ -1129,35 +1159,13 @@
             btnDescargarFlota.BackColor = Color.FromArgb(240, 242, 245);
             btnDescargarFlota.FlatStyle = FlatStyle.Flat;
             btnDescargarFlota.ForeColor = Color.FromArgb(33, 37, 41);
-            btnDescargarFlota.Location = new Point(175, 56);
+            btnDescargarFlota.Location = new Point(175, 46);
             btnDescargarFlota.Name = "btnDescargarFlota";
-            btnDescargarFlota.Size = new Size(155, 32);
-            btnDescargarFlota.TabIndex = 1;
+            btnDescargarFlota.Size = new Size(155, 30);
+            btnDescargarFlota.TabIndex = 2;
             btnDescargarFlota.Text = "Vaciar Vehiculos";
             btnDescargarFlota.UseVisualStyleBackColor = false;
             btnDescargarFlota.Click += btnDescargarFlota_Click;
-
-            btnPlanificarViajes.BackColor = Color.FromArgb(52, 73, 94);
-            btnPlanificarViajes.FlatStyle = FlatStyle.Flat;
-            btnPlanificarViajes.ForeColor = Color.White;
-            btnPlanificarViajes.Location = new Point(12, 268);
-            btnPlanificarViajes.Name = "btnPlanificarViajes";
-            btnPlanificarViajes.Size = new Size(155, 34);
-            btnPlanificarViajes.TabIndex = 3;
-            btnPlanificarViajes.Text = "Planificar Viajes";
-            btnPlanificarViajes.UseVisualStyleBackColor = false;
-            btnPlanificarViajes.Click += btnPlanificarViajes_Click;
-
-            btnHistorialAuditoria.BackColor = Color.FromArgb(240, 242, 245);
-            btnHistorialAuditoria.FlatStyle = FlatStyle.Flat;
-            btnHistorialAuditoria.ForeColor = Color.FromArgb(33, 37, 41);
-            btnHistorialAuditoria.Location = new Point(175, 268);
-            btnHistorialAuditoria.Name = "btnHistorialAuditoria";
-            btnHistorialAuditoria.Size = new Size(155, 34);
-            btnHistorialAuditoria.TabIndex = 4;
-            btnHistorialAuditoria.Text = "Historial Auditoria";
-            btnHistorialAuditoria.UseVisualStyleBackColor = false;
-            btnHistorialAuditoria.Click += btnHistorialAuditoria_Click;
 
             dgvColaPendiente.AllowUserToAddRows = false;
             dgvColaPendiente.AllowUserToDeleteRows = false;
@@ -1166,13 +1174,57 @@
             dgvColaPendiente.BorderStyle = BorderStyle.FixedSingle;
             dgvColaPendiente.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvColaPendiente.Columns.AddRange(new DataGridViewColumn[] { colPendGuia, colPendUrgencia, colPendPeso, colPendDestino });
-            dgvColaPendiente.Location = new Point(12, 96);
+            dgvColaPendiente.Location = new Point(12, 82);
             dgvColaPendiente.Name = "dgvColaPendiente";
             dgvColaPendiente.ReadOnly = true;
             dgvColaPendiente.RowHeadersVisible = false;
             dgvColaPendiente.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvColaPendiente.Size = new Size(318, 164);
-            dgvColaPendiente.TabIndex = 2;
+            dgvColaPendiente.Size = new Size(318, 152);
+            dgvColaPendiente.TabIndex = 3;
+
+            btnImportarJson.BackColor = Color.FromArgb(240, 242, 245);
+            btnImportarJson.FlatStyle = FlatStyle.Flat;
+            btnImportarJson.ForeColor = Color.FromArgb(33, 37, 41);
+            btnImportarJson.Location = new Point(12, 240);
+            btnImportarJson.Name = "btnImportarJson";
+            btnImportarJson.Size = new Size(155, 30);
+            btnImportarJson.TabIndex = 4;
+            btnImportarJson.Text = "Importar JSON";
+            btnImportarJson.UseVisualStyleBackColor = false;
+            btnImportarJson.Click += btnImportarJson_Click;
+
+            btnExportarJson.BackColor = Color.FromArgb(240, 242, 245);
+            btnExportarJson.FlatStyle = FlatStyle.Flat;
+            btnExportarJson.ForeColor = Color.FromArgb(33, 37, 41);
+            btnExportarJson.Location = new Point(175, 240);
+            btnExportarJson.Name = "btnExportarJson";
+            btnExportarJson.Size = new Size(155, 30);
+            btnExportarJson.TabIndex = 5;
+            btnExportarJson.Text = "Exportar JSON";
+            btnExportarJson.UseVisualStyleBackColor = false;
+            btnExportarJson.Click += btnExportarJson_Click;
+
+            btnPlanificarViajes.BackColor = Color.FromArgb(52, 73, 94);
+            btnPlanificarViajes.FlatStyle = FlatStyle.Flat;
+            btnPlanificarViajes.ForeColor = Color.White;
+            btnPlanificarViajes.Location = new Point(12, 276);
+            btnPlanificarViajes.Name = "btnPlanificarViajes";
+            btnPlanificarViajes.Size = new Size(155, 32);
+            btnPlanificarViajes.TabIndex = 6;
+            btnPlanificarViajes.Text = "Planificar Viajes";
+            btnPlanificarViajes.UseVisualStyleBackColor = false;
+            btnPlanificarViajes.Click += btnPlanificarViajes_Click;
+
+            btnHistorialAuditoria.BackColor = Color.FromArgb(240, 242, 245);
+            btnHistorialAuditoria.FlatStyle = FlatStyle.Flat;
+            btnHistorialAuditoria.ForeColor = Color.FromArgb(33, 37, 41);
+            btnHistorialAuditoria.Location = new Point(175, 276);
+            btnHistorialAuditoria.Name = "btnHistorialAuditoria";
+            btnHistorialAuditoria.Size = new Size(155, 32);
+            btnHistorialAuditoria.TabIndex = 7;
+            btnHistorialAuditoria.Text = "Historial Auditoria";
+            btnHistorialAuditoria.UseVisualStyleBackColor = false;
+            btnHistorialAuditoria.Click += btnHistorialAuditoria_Click;
 
             colPendGuia.HeaderText = "Guia";
             colPendGuia.Name = "colPendGuia";
@@ -1186,7 +1238,7 @@
             colPendPeso.Name = "colPendPeso";
             colPendPeso.ReadOnly = true;
 
-            colPendDestino.HeaderText = "Destino";
+            colPendDestino.HeaderText = "Origen -> Destino";
             colPendDestino.Name = "colPendDestino";
             colPendDestino.ReadOnly = true;
 
@@ -1252,12 +1304,56 @@
 
             grpEstadoVehiculosCarga.BackColor = Color.White;
             grpEstadoVehiculosCarga.Controls.Add(dgvEstadoCargaFlota);
+            grpEstadoVehiculosCarga.Controls.Add(pnlAccionesVehiculo);
             grpEstadoVehiculosCarga.Location = new Point(368, 312);
             grpEstadoVehiculosCarga.Name = "grpEstadoVehiculosCarga";
             grpEstadoVehiculosCarga.Size = new Size(790, 290);
             grpEstadoVehiculosCarga.TabIndex = 3;
             grpEstadoVehiculosCarga.TabStop = false;
-            grpEstadoVehiculosCarga.Text = "Capacidad Ocupada por Unidad de Flota";
+            grpEstadoVehiculosCarga.Text = "Estado y Capacidad de la Flota";
+
+            pnlAccionesVehiculo.BackColor = Color.FromArgb(248, 249, 250);
+            pnlAccionesVehiculo.Controls.Add(btnAlternarReparacion);
+            pnlAccionesVehiculo.Controls.Add(btnRegresarVehiculo);
+            pnlAccionesVehiculo.Controls.Add(btnEnviarVehiculoRuta);
+            pnlAccionesVehiculo.Dock = DockStyle.Bottom;
+            pnlAccionesVehiculo.Location = new Point(3, 249);
+            pnlAccionesVehiculo.Name = "pnlAccionesVehiculo";
+            pnlAccionesVehiculo.Size = new Size(784, 38);
+            pnlAccionesVehiculo.TabIndex = 1;
+
+            btnEnviarVehiculoRuta.BackColor = Color.FromArgb(52, 73, 94);
+            btnEnviarVehiculoRuta.FlatStyle = FlatStyle.Flat;
+            btnEnviarVehiculoRuta.ForeColor = Color.White;
+            btnEnviarVehiculoRuta.Location = new Point(8, 5);
+            btnEnviarVehiculoRuta.Name = "btnEnviarVehiculoRuta";
+            btnEnviarVehiculoRuta.Size = new Size(150, 28);
+            btnEnviarVehiculoRuta.TabIndex = 0;
+            btnEnviarVehiculoRuta.Text = "Enviar a Ruta";
+            btnEnviarVehiculoRuta.UseVisualStyleBackColor = false;
+            btnEnviarVehiculoRuta.Click += btnEnviarVehiculoRuta_Click;
+
+            btnRegresarVehiculo.BackColor = Color.FromArgb(240, 242, 245);
+            btnRegresarVehiculo.FlatStyle = FlatStyle.Flat;
+            btnRegresarVehiculo.ForeColor = Color.FromArgb(33, 37, 41);
+            btnRegresarVehiculo.Location = new Point(166, 5);
+            btnRegresarVehiculo.Name = "btnRegresarVehiculo";
+            btnRegresarVehiculo.Size = new Size(165, 28);
+            btnRegresarVehiculo.TabIndex = 1;
+            btnRegresarVehiculo.Text = "Completar / Regresar";
+            btnRegresarVehiculo.UseVisualStyleBackColor = false;
+            btnRegresarVehiculo.Click += btnRegresarVehiculo_Click;
+
+            btnAlternarReparacion.BackColor = Color.FromArgb(240, 242, 245);
+            btnAlternarReparacion.FlatStyle = FlatStyle.Flat;
+            btnAlternarReparacion.ForeColor = Color.FromArgb(33, 37, 41);
+            btnAlternarReparacion.Location = new Point(339, 5);
+            btnAlternarReparacion.Name = "btnAlternarReparacion";
+            btnAlternarReparacion.Size = new Size(165, 28);
+            btnAlternarReparacion.TabIndex = 2;
+            btnAlternarReparacion.Text = "Reparacion / Disp.";
+            btnAlternarReparacion.UseVisualStyleBackColor = false;
+            btnAlternarReparacion.Click += btnAlternarReparacion_Click;
 
             dgvEstadoCargaFlota.AllowUserToAddRows = false;
             dgvEstadoCargaFlota.AllowUserToDeleteRows = false;
@@ -1265,37 +1361,53 @@
             dgvEstadoCargaFlota.BackgroundColor = Color.White;
             dgvEstadoCargaFlota.BorderStyle = BorderStyle.None;
             dgvEstadoCargaFlota.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvEstadoCargaFlota.Columns.AddRange(new DataGridViewColumn[] { colEstVehId, colEstVehModelo, colEstVehPeso, colEstVehUsoPeso, colEstVehVol, colEstVehPaq });
+            dgvEstadoCargaFlota.Columns.AddRange(new DataGridViewColumn[] { colEstVehId, colEstVehModelo, colEstVehEstado, colEstVehUbicacion, colEstVehPeso, colEstVehUsoPeso, colEstVehVol, colEstVehPaq });
             dgvEstadoCargaFlota.Dock = DockStyle.Fill;
             dgvEstadoCargaFlota.Location = new Point(3, 19);
             dgvEstadoCargaFlota.Name = "dgvEstadoCargaFlota";
             dgvEstadoCargaFlota.ReadOnly = true;
             dgvEstadoCargaFlota.RowHeadersVisible = false;
             dgvEstadoCargaFlota.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvEstadoCargaFlota.Size = new Size(784, 268);
+            dgvEstadoCargaFlota.Size = new Size(784, 230);
             dgvEstadoCargaFlota.TabIndex = 0;
 
+            colEstVehId.FillWeight = 9F;
             colEstVehId.HeaderText = "Vehiculo";
             colEstVehId.Name = "colEstVehId";
             colEstVehId.ReadOnly = true;
 
+            colEstVehModelo.FillWeight = 16F;
             colEstVehModelo.HeaderText = "Modelo";
             colEstVehModelo.Name = "colEstVehModelo";
             colEstVehModelo.ReadOnly = true;
 
-            colEstVehPeso.HeaderText = "Peso Actual / Max (kg)";
+            colEstVehEstado.FillWeight = 12F;
+            colEstVehEstado.HeaderText = "Estado";
+            colEstVehEstado.Name = "colEstVehEstado";
+            colEstVehEstado.ReadOnly = true;
+
+            colEstVehUbicacion.FillWeight = 11F;
+            colEstVehUbicacion.HeaderText = "Ubicacion";
+            colEstVehUbicacion.Name = "colEstVehUbicacion";
+            colEstVehUbicacion.ReadOnly = true;
+
+            colEstVehPeso.FillWeight = 16F;
+            colEstVehPeso.HeaderText = "Peso (kg)";
             colEstVehPeso.Name = "colEstVehPeso";
             colEstVehPeso.ReadOnly = true;
 
-            colEstVehUsoPeso.HeaderText = "Uso Peso (%)";
+            colEstVehUsoPeso.FillWeight = 10F;
+            colEstVehUsoPeso.HeaderText = "Uso %";
             colEstVehUsoPeso.Name = "colEstVehUsoPeso";
             colEstVehUsoPeso.ReadOnly = true;
 
-            colEstVehVol.HeaderText = "Vol. Actual / Max (m3)";
+            colEstVehVol.FillWeight = 17F;
+            colEstVehVol.HeaderText = "Vol. Util (m3)";
             colEstVehVol.Name = "colEstVehVol";
             colEstVehVol.ReadOnly = true;
 
-            colEstVehPaq.HeaderText = "Paquetes";
+            colEstVehPaq.FillWeight = 9F;
+            colEstVehPaq.HeaderText = "Cajas";
             colEstVehPaq.Name = "colEstVehPaq";
             colEstVehPaq.ReadOnly = true;
 
@@ -1687,14 +1799,18 @@
         private NumericUpDown numPaqCp;
         private Label lblPaqUrgencia;
         private ComboBox cmbPaqUrgencia;
+        private Label lblPaqOrigen;
+        private ComboBox cmbPaqOrigen;
         private Label lblPaqDestino;
         private ComboBox cmbPaqDestino;
         private Button btnEncolarPaquete;
         private Button btnCargarLoteDemo;
         private GroupBox grpAccionesAsignacion;
-        private Label lblInfoIntegracion;
+        private CheckBox chkFiltrarPorRuta;
         private Button btnProcesarCola;
         private Button btnDescargarFlota;
+        private Button btnImportarJson;
+        private Button btnExportarJson;
         private Button btnPlanificarViajes;
         private Button btnHistorialAuditoria;
         private DataGridView dgvColaPendiente;
@@ -1712,9 +1828,15 @@
         private DataGridViewTextBoxColumn colAsigVehiculo;
         private DataGridViewTextBoxColumn colAsigObs;
         private GroupBox grpEstadoVehiculosCarga;
+        private Panel pnlAccionesVehiculo;
+        private Button btnEnviarVehiculoRuta;
+        private Button btnRegresarVehiculo;
+        private Button btnAlternarReparacion;
         private DataGridView dgvEstadoCargaFlota;
         private DataGridViewTextBoxColumn colEstVehId;
         private DataGridViewTextBoxColumn colEstVehModelo;
+        private DataGridViewTextBoxColumn colEstVehEstado;
+        private DataGridViewTextBoxColumn colEstVehUbicacion;
         private DataGridViewTextBoxColumn colEstVehPeso;
         private DataGridViewTextBoxColumn colEstVehUsoPeso;
         private DataGridViewTextBoxColumn colEstVehVol;

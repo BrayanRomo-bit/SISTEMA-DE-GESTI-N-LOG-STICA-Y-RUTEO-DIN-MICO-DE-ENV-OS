@@ -12,7 +12,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
         private readonly OrdenadorQuickSort _ordenador;
         private readonly BuscadorSecuencialYBinario _buscador;
 
-        public static readonly int[] TamanosOficiales = new[] { 10000, 50000, 100000 };
+        public static int[] TamanosOficiales => ConfiguracionLogistica.Actual.TamanosBenchmark;
 
         public BancoPruebasRendimiento(OrdenadorQuickSort ordenador, BuscadorSecuencialYBinario buscador)
         {

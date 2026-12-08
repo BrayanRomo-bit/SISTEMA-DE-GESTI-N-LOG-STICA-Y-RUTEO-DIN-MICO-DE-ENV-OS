@@ -21,20 +21,24 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             PaqueteEnvio[] paquetes,
             TipoCamionEstandar tipoCamion,
             string rutaOptima,
-            double factorAprovechamientoVolumen = 0.85)
+            double? factorAprovechamientoVolumen = null)
         {
             if (paquetes == null)
             {
                 throw new ArgumentNullException(nameof(paquetes));
             }
-            if (factorAprovechamientoVolumen < 0.50 || factorAprovechamientoVolumen > 1.0)
+
+            ConfiguracionLogistica cfg = ConfiguracionLogistica.Actual;
+            double factor = factorAprovechamientoVolumen ?? cfg.FactorAprovechamientoVolumen;
+            if (factor < cfg.FactorAprovechamientoMinimo || factor > 1.0)
             {
-                throw new ArgumentOutOfRangeException(nameof(factorAprovechamientoVolumen), "El factor de aprovechamiento debe estar entre 0.50 y 1.00.");
+                throw new ArgumentOutOfRangeException(nameof(factorAprovechamientoVolumen), $"El factor de aprovechamiento debe estar entre {cfg.FactorAprovechamientoMinimo:F2} y 1.00.");
             }
 
             EspecificacionCamion spec = EspecificacionCamion.Obtener(tipoCamion);
             double capPeso = spec.CapacidadPesoKg;
-            double capVolUtil = Math.Round(spec.CapacidadVolumenM3 * factorAprovechamientoVolumen, 4);
+            double capVolUtil = Math.Round(spec.CapacidadVolumenM3 * factor, 4);
+            double tol = cfg.ToleranciaCapacidad;
             string rutaTexto = string.IsNullOrWhiteSpace(rutaOptima) ? "Ruta Directa" : rutaOptima.Trim();
 
             using ArregloDinamico<AcumuladorViaje> acumuladores = new ArregloDinamico<AcumuladorViaje>(8);
@@ -55,7 +59,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                     continue;
                 }
 
-                if (p.PesoKg > capPeso + 0.0001 || p.VolumenM3 > capVolUtil + 0.0001)
+                if (p.PesoKg > capPeso + tol || p.VolumenM3 > capVolUtil + tol)
                 {
                     excedentes++;
                     continue;
@@ -65,8 +69,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 if (acumuladores.Cantidad > 0)
                 {
                     AcumuladorViaje actual = acumuladores[acumuladores.Cantidad - 1];
-                    if ((actual.PesoRealKg + p.PesoKg) <= capPeso + 0.0001
-                        && (actual.VolumenM3 + p.VolumenM3) <= capVolUtil + 0.0001)
+                    if ((actual.PesoRealKg + p.PesoKg) <= capPeso + tol
+                        && (actual.VolumenM3 + p.VolumenM3) <= capVolUtil + tol)
                     {
                         destino = actual;
                     }
@@ -127,7 +131,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
 
             return new PlanViajesResultado(
                 spec,
-                factorAprovechamientoVolumen,
+                factor,
                 capVolUtil,
                 rutaTexto,
                 viajes,

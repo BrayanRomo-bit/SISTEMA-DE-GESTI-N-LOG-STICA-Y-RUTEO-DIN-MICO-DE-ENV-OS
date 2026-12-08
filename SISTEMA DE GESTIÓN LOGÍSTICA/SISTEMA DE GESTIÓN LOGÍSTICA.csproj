@@ -10,4 +10,13 @@
 	  
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Update="configuracion_logistica.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="datos_ejemplo_paquetes.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

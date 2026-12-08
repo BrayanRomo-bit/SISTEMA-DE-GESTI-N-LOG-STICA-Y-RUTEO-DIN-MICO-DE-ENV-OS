@@ -28,12 +28,25 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
 
         public static EspecificacionCamion Obtener(TipoCamionEstandar tipo)
         {
-            return tipo switch
+            ConfiguracionCamionJson[] catalogo = ConfiguracionLogistica.Actual.CamionesEstandar;
+            string nombreTipo = tipo.ToString();
+
+            for (int i = 0; i < catalogo.Length; i++)
             {
-                TipoCamionEstandar.Camion3Toneladas => new EspecificacionCamion(tipo, "Camion 3 Toneladas", 3000.0, 18.0),
-                TipoCamionEstandar.Camion5Toneladas => new EspecificacionCamion(tipo, "Camion 5 Toneladas", 5000.0, 30.0),
-                _ => new EspecificacionCamion(TipoCamionEstandar.Trailer20Toneladas, "Trailer 20 Toneladas", 20000.0, 75.0)
-            };
+                ConfiguracionCamionJson item = catalogo[i];
+                if (string.Equals(item.Tipo, nombreTipo, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new EspecificacionCamion(tipo, item.Descripcion, item.CapacidadPesoKg, item.CapacidadVolumenM3);
+                }
+            }
+
+            if (catalogo.Length > 0)
+            {
+                ConfiguracionCamionJson respaldo = catalogo[0];
+                return new EspecificacionCamion(tipo, respaldo.Descripcion, respaldo.CapacidadPesoKg, respaldo.CapacidadVolumenM3);
+            }
+
+            throw new InvalidOperationException($"No existe configuracion para el tipo de camion '{tipo}'.");
         }
 
         public override string ToString()

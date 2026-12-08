@@ -14,14 +14,16 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private readonly IGrafoPonderado _grafoLogistico;
         private readonly IAlgoritmoRuteo _motorDijkstra;
         private readonly GestorFlotaVehicular _gestorFlota;
-        private readonly IAsignadorCarga _asignadorCarga;
+        private readonly AsignadorCargaVehicular _asignadorCarga;
         private readonly ColaPrioridadDespacho _colaEntrada;
+        private readonly TablaHashPaquetes _indiceGuias;
         private readonly PilaAuditoria _pilaAuditoria;
         private readonly IReconstructorRuta _reconstructorRuta;
         private readonly OrdenadorQuickSort _ordenadorQuickSort;
         private readonly BuscadorSecuencialYBinario _buscador;
         private readonly BancoPruebasRendimiento _bancoPruebas;
         private readonly ProveedorEscenarioLogistico _proveedorEscenario;
+        private readonly ServicioPersistenciaJson _servicioJson;
         private readonly RenderizadorGrafo _renderizadorGrafo;
         private readonly RenderizadorGraficaBenchmark _renderizadorBenchmark;
 
@@ -38,12 +40,14 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _gestorFlota = new GestorFlotaVehicular();
             _asignadorCarga = new AsignadorCargaVehicular(_gestorFlota);
             _colaEntrada = new ColaPrioridadDespacho();
+            _indiceGuias = new TablaHashPaquetes();
             _pilaAuditoria = new PilaAuditoria();
             _reconstructorRuta = new ReconstructorRutaRecursiva();
             _ordenadorQuickSort = new OrdenadorQuickSort();
             _buscador = new BuscadorSecuencialYBinario();
             _bancoPruebas = new BancoPruebasRendimiento(_ordenadorQuickSort, _buscador);
             _proveedorEscenario = new ProveedorEscenarioLogistico();
+            _servicioJson = new ServicioPersistenciaJson();
             _renderizadorGrafo = new RenderizadorGrafo();
             _renderizadorBenchmark = new RenderizadorGraficaBenchmark();
 
@@ -69,7 +73,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         {
             _proveedorEscenario.CargarRedInicial(_grafoLogistico);
             _proveedorEscenario.CargarFlotaInicial(_gestorFlota);
-            _proveedorEscenario.CargarLoteDespachoEjemplo(_colaEntrada);
+            _proveedorEscenario.CargarLoteDespachoEjemplo(_colaEntrada, _indiceGuias);
             _pilaAuditoria.Limpiar();
             _ultimoResultadoDijkstra = null;
 
@@ -130,9 +134,11 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 dgvEstadoCargaFlota.Rows.Add(
                     v.IdVehiculo,
                     v.Modelo,
+                    v.Estado.ToString(),
+                    v.IdNodoActual,
                     $"{v.PesoActualKg:F1} / {v.CapacidadPesoKg:F1}",
                     $"{v.PorcentajeUsoPeso:F1}%",
-                    $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenUtilM3:F2} util",
+                    $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenUtilM3:F2}",
                     v.CantidadPaquetes);
             }
 
@@ -146,6 +152,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             ActualizarComboConservandoSeleccion(cmbAristaDestino, idsNodos);
             ActualizarComboConservandoSeleccion(cmbRutaOrigen, idsNodos);
             ActualizarComboConservandoSeleccion(cmbRutaDestino, idsNodos);
+            ActualizarComboConservandoSeleccion(cmbPaqOrigen, idsNodos);
             ActualizarComboConservandoSeleccion(cmbPaqDestino, idsNodos);
 
             pbMapaGrafo.Invalidate();
@@ -174,7 +181,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void RefrescarVistaColaPendiente()
         {
-            grpAgregarPaqueteCola.Text = $"Entrada de Paquetes (pendientes: {_colaEntrada.Cantidad})";
+            grpAgregarPaqueteCola.Text = $"Registro de Paquete (pendientes: {_colaEntrada.Cantidad})";
 
             dgvColaPendiente.Rows.Clear();
             PaqueteEnvio[] pendientes = _colaEntrada.ObtenerElementosPendientes();
@@ -185,7 +192,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     p.NumeroGuia,
                     p.Urgencia.ToString(),
                     p.PesoKg.ToString("F1", CultureInfo.InvariantCulture),
-                    p.IdNodoDestino);
+                    $"{p.IdNodoOrigen} -> {p.IdNodoDestino}");
             }
         }
 
@@ -246,7 +253,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 double distancia = (double)numAristaDistancia.Value;
                 double tiempo = (double)numAristaTiempo.Value;
 
-                AristaVial arista = new AristaVial(origen, destino, distancia, tiempo, Math.Round(distancia * 1.25, 2));
+                AristaVial arista = new AristaVial(origen, destino, distancia, tiempo, Math.Round(distancia * ConfiguracionLogistica.Actual.TarifaPeajePorKm, 2));
                 _grafoLogistico.AgregarArista(arista, chkAristaBidireccional.Checked);
                 RefrescarVistasRedYFlota();
                 ActualizarBarraEstado($"Conexion vial {arista.IdOrigen} -> {arista.IdDestino} registrada.");
@@ -389,50 +396,56 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void ActualizarVistaPreviaVolumetrica()
         {
-            double peso = (double)numPaqPeso.Value;
-            double largo = (double)numPaqLargo.Value;
-            double ancho = (double)numPaqAncho.Value;
-            double alto = (double)numPaqAlto.Value;
             NivelUrgencia urgencia = cmbPaqUrgencia.SelectedItem is NivelUrgencia u ? u : NivelUrgencia.Estandar;
-
-            double volM3 = (largo * ancho * alto) / 1000000.0;
-            double pesoVol = (largo * ancho * alto) / PaqueteEnvio.FactorDivisorVolumetrico;
-            double facturable = Math.Max(peso, pesoVol);
-            string baseCobro = pesoVol > peso ? "Volumetrico" : "Peso Real";
-            double mult = urgencia switch
-            {
-                NivelUrgencia.Express => 1.50,
-                NivelUrgencia.Prioritario => 1.25,
-                _ => 1.00
-            };
-            double costo = facturable * PaqueteEnvio.TarifaBaseMxnPorKg * mult;
+            CotizacionVolumetrica cot = PaqueteEnvio.CalcularCotizacion(
+                (double)numPaqPeso.Value,
+                (double)numPaqLargo.Value,
+                (double)numPaqAncho.Value,
+                (double)numPaqAlto.Value,
+                urgencia);
 
             lblPreviewVolumetrico.Text =
-                $"Vol: {volM3:F3} m3 | P.Vol: {pesoVol:F1} kg (L*A*H/5000)\r\n" +
-                $"Cobro: {baseCobro} ({facturable:F1} kg) | Tarifa: ${costo:N2} MXN";
+                $"Vol: {cot.VolumenM3:F3} m3 | P.Vol: {cot.PesoVolumetricoKg:F1} kg\r\n" +
+                $"Cobro: {cot.BaseCobro} ({cot.PesoFacturableKg:F1} kg) | Tarifa: ${cot.CostoEnvioMxn:N2} MXN";
         }
 
         private void btnEncolarPaquete_Click(object? sender, EventArgs e)
         {
             try
             {
+                string guia = txtPaqGuia.Text.Trim().ToUpperInvariant();
+                if (!string.IsNullOrWhiteSpace(guia) && _indiceGuias.Buscar(guia, out _) != null)
+                {
+                    MessageBox.Show($"La guia '{guia}' ya existe en el sistema.", "Guia Duplicada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
                 NivelUrgencia urgencia = (NivelUrgencia)(cmbPaqUrgencia.SelectedItem ?? NivelUrgencia.Estandar);
-                string destino = cmbPaqDestino.SelectedItem?.ToString() ?? "DOM-01";
+                string origen = cmbPaqOrigen.SelectedItem?.ToString() ?? ConfiguracionLogistica.Actual.NodoOrigenPorDefecto;
+                string destino = cmbPaqDestino.SelectedItem?.ToString() ?? ConfiguracionLogistica.Actual.NodoDestinoPorDefecto;
+
+                if (string.Equals(origen, destino, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("El nodo de origen y el nodo de destino no pueden ser iguales.", "Validacion de Paquete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
                 PaqueteEnvio paquete = new PaqueteEnvio(
-                    txtPaqGuia.Text,
+                    guia,
                     (double)numPaqPeso.Value,
                     (double)numPaqLargo.Value,
                     (double)numPaqAncho.Value,
                     (double)numPaqAlto.Value,
                     (int)numPaqCp.Value,
                     urgencia,
-                    destino);
+                    destino,
+                    origen);
 
+                _indiceGuias.Insertar(paquete);
                 _colaEntrada.Encolar(paquete);
                 txtPaqGuia.Clear();
                 RefrescarVistaColaPendiente();
-                ActualizarBarraEstado($"Paquete '{paquete.NumeroGuia}' encolado ({paquete.BaseCobro}: ${paquete.CostoEnvioMxn:N2} MXN).");
+                ActualizarBarraEstado($"Paquete '{paquete.NumeroGuia}' encolado ({paquete.IdNodoOrigen}->{paquete.IdNodoDestino} | ${paquete.CostoEnvioMxn:N2} MXN).");
             }
             catch (Exception ex)
             {
@@ -442,7 +455,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void btnCargarLoteDemo_Click(object? sender, EventArgs e)
         {
-            _proveedorEscenario.CargarLoteDespachoEjemplo(_colaEntrada);
+            _proveedorEscenario.CargarLoteDespachoEjemplo(_colaEntrada, _indiceGuias);
             RefrescarVistaColaPendiente();
             ActualizarBarraEstado("Lote de ejemplo cargado en la cola de despacho.");
         }
@@ -457,7 +470,21 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     return;
                 }
 
-                ResultadoAsignacion[] resultados = _asignadorCarga.ProcesarColaDespacho(_colaEntrada, _pilaAuditoria);
+                ResultadoAsignacion[] resultados;
+                if (chkFiltrarPorRuta.Checked)
+                {
+                    if (_ultimoResultadoDijkstra == null || !_ultimoResultadoDijkstra.EsAlcanzable)
+                    {
+                        MessageBox.Show("Calcule una ruta alcanzable en la pestana Dijkstra o desmarque el filtro de ruta.", "Filtro de Ruta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    resultados = _asignadorCarga.ProcesarDespachoPorRuta(_colaEntrada, _ultimoResultadoDijkstra, _pilaAuditoria);
+                }
+                else
+                {
+                    resultados = _asignadorCarga.ProcesarColaDespacho(_colaEntrada, _pilaAuditoria);
+                }
+
                 dgvResultadosAsignacion.Rows.Clear();
 
                 int asignados = 0;
@@ -481,11 +508,148 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
                 RefrescarVistaColaPendiente();
                 RefrescarVistasRedYFlota();
-                ActualizarBarraEstado($"Despacho procesado: {asignados} de {resultados.Length} paquetes asignados.");
+                string contexto = chkFiltrarPorRuta.Checked && _ultimoResultadoDijkstra != null
+                    ? $" sobre ruta {_ultimoResultadoDijkstra.ObtenerRutaFormateada()} (retenidos en cola: {_colaEntrada.Cantidad})"
+                    : string.Empty;
+                ActualizarBarraEstado($"Despacho procesado: {asignados} de {resultados.Length} paquetes asignados{contexto}.");
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Error en Asignacion", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnImportarJson_Click(object? sender, EventArgs e)
+        {
+            using OpenFileDialog dialogo = new OpenFileDialog
+            {
+                Filter = "Archivo JSON (*.json)|*.json",
+                Title = "Importar lote de paquetes desde JSON",
+                InitialDirectory = AppContext.BaseDirectory
+            };
+
+            if (dialogo.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            try
+            {
+                ResultadoImportacionPaquetes res = _servicioJson.ImportarPaquetes(
+                    dialogo.FileName,
+                    _colaEntrada,
+                    _indiceGuias,
+                    _grafoLogistico);
+
+                RefrescarVistaColaPendiente();
+                string resumen = $"Leidos: {res.TotalLeidos} | Importados: {res.Importados} | Duplicados omitidos: {res.DuplicadosOmitidos} | Invalidos omitidos: {res.InvalidosOmitidos}";
+                ActualizarBarraEstado($"Importacion JSON completada ({res.Importados} nuevos, {res.DuplicadosOmitidos} duplicados).");
+                MessageBox.Show(resumen, "Importacion JSON", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error al Importar JSON", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnExportarJson_Click(object? sender, EventArgs e)
+        {
+            PaqueteEnvio[] pendientes = _colaEntrada.ObtenerElementosPendientes();
+            if (pendientes.Length == 0)
+            {
+                MessageBox.Show("No hay paquetes en la cola para exportar.", "Exportar JSON", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            ExportarJsonConDialogo("paquetes_pendientes.json", pendientes, "Cola de paquetes");
+        }
+
+        private void ExportarJsonConDialogo<T>(string nombreSugerido, T datos, string descripcion)
+        {
+            using SaveFileDialog dialogo = new SaveFileDialog
+            {
+                Filter = "Archivo JSON (*.json)|*.json",
+                FileName = nombreSugerido,
+                Title = $"Exportar {descripcion} a JSON"
+            };
+
+            if (dialogo.ShowDialog(this) == DialogResult.OK)
+            {
+                _servicioJson.ExportarJson(dialogo.FileName, datos);
+                ActualizarBarraEstado($"{descripcion} exportados a {Path.GetFileName(dialogo.FileName)}.");
+            }
+        }
+
+        private VehiculoFlota? ObtenerVehiculoSeleccionado()
+        {
+            if (dgvEstadoCargaFlota.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Seleccione un vehiculo en la tabla de estado de flota.", "Gestion de Flota", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return null;
+            }
+
+            string id = dgvEstadoCargaFlota.SelectedRows[0].Cells[0].Value?.ToString() ?? string.Empty;
+            return _gestorFlota.BuscarPorId(id);
+        }
+
+        private void btnEnviarVehiculoRuta_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                VehiculoFlota? vehiculo = ObtenerVehiculoSeleccionado();
+                if (vehiculo == null)
+                {
+                    return;
+                }
+
+                vehiculo.EnviarARuta();
+                RefrescarVistasRedYFlota();
+                ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' enviado a ruta ({vehiculo.CantidadPaquetes} cajas).");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Enviar a Ruta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnRegresarVehiculo_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                VehiculoFlota? vehiculo = ObtenerVehiculoSeleccionado();
+                if (vehiculo == null)
+                {
+                    return;
+                }
+
+                vehiculo.CompletarRutaYRegresar(vehiculo.IdNodoBase);
+                RefrescarVistasRedYFlota();
+                ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' completo ruta y regreso disponible a '{vehiculo.IdNodoActual}'.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Completar Ruta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnAlternarReparacion_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                VehiculoFlota? vehiculo = ObtenerVehiculoSeleccionado();
+                if (vehiculo == null)
+                {
+                    return;
+                }
+
+                bool ponerEnReparacion = vehiculo.Estado != EstadoVehiculo.EnReparacion;
+                vehiculo.EstablecerEnReparacion(ponerEnReparacion);
+                RefrescarVistasRedYFlota();
+                ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' cambiado a estado {vehiculo.Estado}.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Estado de Vehiculo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -629,6 +793,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _grafoLogistico.Dispose();
             _gestorFlota.Dispose();
             _colaEntrada.Dispose();
+            _indiceGuias.Dispose();
             _pilaAuditoria.Dispose();
         }
     }

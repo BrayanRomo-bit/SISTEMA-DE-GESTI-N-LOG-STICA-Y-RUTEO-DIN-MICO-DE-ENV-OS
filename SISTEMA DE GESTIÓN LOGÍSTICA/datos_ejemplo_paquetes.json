@@ -1,0 +1,57 @@
+[
+  {
+    "numeroGuia": "ENV-2001",
+    "pesoKg": 280.0,
+    "largoCm": 90.0,
+    "anchoCm": 80.0,
+    "altoCm": 75.0,
+    "codigoPostalDestino": 44100,
+    "urgencia": "Express",
+    "idNodoOrigen": "ALM-01",
+    "idNodoDestino": "DOM-02"
+  },
+  {
+    "numeroGuia": "ENV-2002",
+    "pesoKg": 35.0,
+    "largoCm": 170.0,
+    "anchoCm": 120.0,
+    "altoCm": 100.0,
+    "codigoPostalDestino": 76000,
+    "urgencia": "Express",
+    "idNodoOrigen": "ALM-01",
+    "idNodoDestino": "ACO-03"
+  },
+  {
+    "numeroGuia": "ENV-2003",
+    "pesoKg": 420.0,
+    "largoCm": 110.0,
+    "anchoCm": 95.0,
+    "altoCm": 80.0,
+    "codigoPostalDestino": 37000,
+    "urgencia": "Prioritario",
+    "idNodoOrigen": "ALM-01",
+    "idNodoDestino": "DOM-01"
+  },
+  {
+    "numeroGuia": "ENV-2004",
+    "pesoKg": 190.0,
+    "largoCm": 100.0,
+    "anchoCm": 80.0,
+    "altoCm": 80.0,
+    "codigoPostalDestino": 44100,
+    "urgencia": "Estandar",
+    "idNodoOrigen": "ACO-03",
+    "idNodoDestino": "DOM-02"
+  },
+  {
+    "numeroGuia": "ENV-1001",
+    "pesoKg": 320.0,
+    "largoCm": 80.0,
+    "anchoCm": 70.0,
+    "altoCm": 75.0,
+    "codigoPostalDestino": 37000,
+    "urgencia": "Express",
+    "idNodoOrigen": "ALM-01",
+    "idNodoDestino": "DOM-01"
+  }
+]

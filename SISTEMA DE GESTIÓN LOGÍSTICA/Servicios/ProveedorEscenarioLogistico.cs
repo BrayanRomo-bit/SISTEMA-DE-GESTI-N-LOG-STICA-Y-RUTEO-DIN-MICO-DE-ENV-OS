@@ -43,12 +43,12 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             }
 
             gestorFlota.Limpiar();
-            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-01", "MX-401-A", TipoCamionEstandar.Camion3Toneladas, "ALM-01", 0.85));
-            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-02", "MX-502-B", TipoCamionEstandar.Camion5Toneladas, "ALM-01", 0.85));
-            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-03", "MX-603-C", TipoCamionEstandar.Trailer20Toneladas, "ACO-03", 0.85));
+            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-01", "MX-401-A", TipoCamionEstandar.Camion3Toneladas, "ALM-01"));
+            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-02", "MX-502-B", TipoCamionEstandar.Camion5Toneladas, "ALM-01"));
+            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-03", "MX-603-C", TipoCamionEstandar.Trailer20Toneladas, "ACO-03"));
         }
 
-        public void CargarLoteDespachoEjemplo(IColaPrioridadDespacho cola)
+        public void CargarLoteDespachoEjemplo(IColaPrioridadDespacho cola, IIndiceBusquedaPaquetes? indiceGuias = null)
         {
             if (cola == null)
             {
@@ -56,12 +56,23 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             }
 
             cola.Limpiar();
-            cola.Encolar(new PaqueteEnvio("ENV-1001", 320.0, 80.0, 70.0, 75.0, 37000, NivelUrgencia.Express, "DOM-01"));
-            cola.Encolar(new PaqueteEnvio("ENV-1002", 45.0, 180.0, 120.0, 110.0, 44100, NivelUrgencia.Express, "DOM-02"));
-            cola.Encolar(new PaqueteEnvio("ENV-1003", 540.0, 110.0, 90.0, 85.0, 76000, NivelUrgencia.Prioritario, "ACO-03"));
-            cola.Encolar(new PaqueteEnvio("ENV-1004", 65.0, 200.0, 140.0, 120.0, 91700, NivelUrgencia.Prioritario, "DOM-03"));
-            cola.Encolar(new PaqueteEnvio("ENV-1005", 410.0, 100.0, 100.0, 90.0, 72000, NivelUrgencia.Estandar, "ACO-02"));
-            cola.Encolar(new PaqueteEnvio("ENV-1006", 890.0, 140.0, 120.0, 110.0, 44100, NivelUrgencia.Estandar, "DOM-02"));
+            indiceGuias?.Limpiar();
+
+            PaqueteEnvio[] ejemplo =
+            {
+                new PaqueteEnvio("ENV-1001", 320.0, 80.0, 70.0, 75.0, 37000, NivelUrgencia.Express, "DOM-01", "ALM-01"),
+                new PaqueteEnvio("ENV-1002", 45.0, 180.0, 120.0, 110.0, 44100, NivelUrgencia.Express, "DOM-02", "ALM-01"),
+                new PaqueteEnvio("ENV-1003", 540.0, 110.0, 90.0, 85.0, 76000, NivelUrgencia.Prioritario, "ACO-03", "ALM-01"),
+                new PaqueteEnvio("ENV-1004", 65.0, 200.0, 140.0, 120.0, 91700, NivelUrgencia.Prioritario, "DOM-03", "ALM-01"),
+                new PaqueteEnvio("ENV-1005", 410.0, 100.0, 100.0, 90.0, 72000, NivelUrgencia.Estandar, "ACO-02", "ALM-01"),
+                new PaqueteEnvio("ENV-1006", 890.0, 140.0, 120.0, 110.0, 44100, NivelUrgencia.Estandar, "DOM-02", "ACO-03")
+            };
+
+            for (int i = 0; i < ejemplo.Length; i++)
+            {
+                cola.Encolar(ejemplo[i]);
+                indiceGuias?.Insertar(ejemplo[i]);
+            }
         }
     }
 }

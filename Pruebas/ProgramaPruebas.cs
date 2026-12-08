@@ -30,6 +30,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             PruebasAsignacion();
             PruebasQuickSort();
             PruebasVolumetriaYViajes();
+            PruebasConfiguracionDryYEstados();
 
             Console.WriteLine();
             Console.WriteLine($"Resumen: {_aprobadas} aprobadas, {_fallidas} fallidas, {_aprobadas + _fallidas} en total.");
@@ -1320,6 +1321,128 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     for (int i = 0; i < plan.Viajes.Length; i++)
                         sumaCajas += plan.Viajes[i].CantidadPaquetes;
                     return $"{sumaCajas}|{plan.TotalPaquetesExcedentes}|{plan.Viajes.Length > 10}";
+                });
+        }
+
+        private static void PruebasConfiguracionDryYEstados()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Configuración JSON, DRY, Estados de Vehículo y Filtro por Ruta ---");
+
+            Verificar("DRY-01", "Configuración cargada desde configuracion_logistica.json sin magic numbers.",
+                "5000|3000|0.85", () =>
+                {
+                    string rutaCfg = Path.Combine(AppContext.BaseDirectory, "configuracion_logistica.json");
+                    ConfiguracionLogistica cfg = ConfiguracionLogistica.CargarDesdeArchivo(rutaCfg);
+                    EspecificacionCamion c3 = EspecificacionCamion.Obtener(TipoCamionEstandar.Camion3Toneladas);
+                    return $"{cfg.FactorDivisorVolumetrico:F0}|{c3.CapacidadPesoKg:F0}|{cfg.FactorAprovechamientoVolumen.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}";
+                });
+
+            Verificar("DRY-02", "Importación JSON con deduplicación parcial: inserta solo nuevos y omite repetidos e inválidos.",
+                "2|2|1|4", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    using TablaHashPaquetes indice = new TablaHashPaquetes();
+
+                    PaqueteEnvio p1 = new PaqueteEnvio("DUP-01", 50, 60, 50, 50, 44100, NivelUrgencia.Express, "DOM-02", "ALM-01");
+                    PaqueteEnvio p2 = new PaqueteEnvio("DUP-02", 40, 60, 50, 50, 76000, NivelUrgencia.Estandar, "ACO-03", "ALM-01");
+                    indice.Insertar(p1);
+                    indice.Insertar(p2);
+                    cola.Encolar(p1);
+                    cola.Encolar(p2);
+
+                    PaqueteImportacionDto[] entrada =
+                    {
+                        new PaqueteImportacionDto { NumeroGuia = "DUP-01", PesoKg = 50, LargoCm = 60, AnchoCm = 50, AltoCm = 50, CodigoPostalDestino = 44100, Urgencia = "Express", IdNodoOrigen = "ALM-01", IdNodoDestino = "DOM-02" },
+                        new PaqueteImportacionDto { NumeroGuia = "DUP-02", PesoKg = 40, LargoCm = 60, AnchoCm = 50, AltoCm = 50, CodigoPostalDestino = 76000, Urgencia = "Estandar", IdNodoOrigen = "ALM-01", IdNodoDestino = "ACO-03" },
+                        new PaqueteImportacionDto { NumeroGuia = "NEW-01", PesoKg = 80, LargoCm = 70, AnchoCm = 60, AltoCm = 50, CodigoPostalDestino = 44100, Urgencia = "Express", IdNodoOrigen = "ALM-01", IdNodoDestino = "DOM-02" },
+                        new PaqueteImportacionDto { NumeroGuia = "NEW-02", PesoKg = 90, LargoCm = 80, AnchoCm = 60, AltoCm = 50, CodigoPostalDestino = 37000, Urgencia = "Prioritario", IdNodoOrigen = "ALM-01", IdNodoDestino = "DOM-01" },
+                        new PaqueteImportacionDto { NumeroGuia = "BAD-01", PesoKg = 25, LargoCm = 50, AnchoCm = 50, AltoCm = 50, CodigoPostalDestino = 44100, Urgencia = "Estandar", IdNodoOrigen = "ALM-01", IdNodoDestino = "NO-EXISTE" }
+                    };
+
+                    string rutaTmp = Path.Combine(Path.GetTempPath(), $"test_import_{Guid.NewGuid():N}.json");
+                    try
+                    {
+                        ServicioPersistenciaJson servicio = new ServicioPersistenciaJson();
+                        servicio.ExportarJson(rutaTmp, entrada);
+                        ResultadoImportacionPaquetes res = servicio.ImportarPaquetes(rutaTmp, cola, indice, grafo);
+                        return $"{res.Importados}|{res.DuplicadosOmitidos}|{res.InvalidosOmitidos}|{cola.Cantidad}";
+                    }
+                    finally
+                    {
+                        if (File.Exists(rutaTmp)) File.Delete(rutaTmp);
+                    }
+                });
+
+            Verificar("DRY-03", "ExportarJson<T> e ImportarJson<T> genéricos preservan datos sin duplicar lógica.",
+                "2|ENV-A", () =>
+                {
+                    string rutaTmp = Path.Combine(Path.GetTempPath(), $"test_generic_{Guid.NewGuid():N}.json");
+                    try
+                    {
+                        ServicioPersistenciaJson servicio = new ServicioPersistenciaJson();
+                        string[] guias = { "ENV-A", "ENV-B" };
+                        servicio.ExportarJson(rutaTmp, guias);
+                        string[] leidas = servicio.ImportarJson<string[]>(rutaTmp);
+                        return $"{leidas.Length}|{leidas[0]}";
+                    }
+                    finally
+                    {
+                        if (File.Exists(rutaTmp)) File.Delete(rutaTmp);
+                    }
+                });
+
+            Verificar("DRY-04", "EstadoVehiculo: EnRuta y EnReparacion impiden nuevas cargas hasta volver a Disponible.",
+                "EnRuta|False|Disponible|EnReparacion|False", () =>
+                {
+                    using VehiculoFlota v = VehiculoFlota.CrearDesdeEstandar("V-EST", "MX-901", TipoCamionEstandar.Camion3Toneladas, "ALM-01");
+                    PaqueteEnvio p1 = Paquete("E-1", NivelUrgencia.Express);
+                    v.CargarPaquete(p1);
+                    v.EnviarARuta();
+                    EstadoVehiculo estRuta = v.Estado;
+                    bool cargaEnRuta = v.PuedeCargar(Paquete("E-2", NivelUrgencia.Estandar));
+                    v.CompletarRutaYRegresar("ALM-01");
+                    EstadoVehiculo estRegreso = v.Estado;
+                    v.EstablecerEnReparacion(true);
+                    EstadoVehiculo estRep = v.Estado;
+                    bool cargaEnRep = v.PuedeCargar(Paquete("E-3", NivelUrgencia.Estandar));
+                    return $"{estRuta}|{cargaEnRuta}|{estRegreso}|{estRep}|{cargaEnRep}";
+                });
+
+            Verificar("DRY-05", "Filtro por origen y paradas de ruta Dijkstra: despacha solo paquetes de la ruta y vehículos en ese origen.",
+                "2|2|2|True", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    ProveedorEscenarioLogistico prov = new ProveedorEscenarioLogistico();
+                    prov.CargarRedInicial(grafo);
+                    ResultadoDijkstra ruta = new MotorDijkstra().CalcularRutaOptima(grafo, "ALM-01", "DOM-02", new ReconstructorRutaRecursiva());
+
+                    using GestorFlotaVehicular flota = new GestorFlotaVehicular();
+                    VehiculoFlota vAlm = VehiculoFlota.CrearDesdeEstandar("V-ALM", "MX-1", TipoCamionEstandar.Camion3Toneladas, "ALM-01");
+                    VehiculoFlota vAco = VehiculoFlota.CrearDesdeEstandar("V-ACO", "MX-2", TipoCamionEstandar.Camion5Toneladas, "ACO-03");
+                    flota.RegistrarVehiculo(vAlm);
+                    flota.RegistrarVehiculo(vAco);
+
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    cola.Encolar(new PaqueteEnvio("R-PARADA", 100, 80, 60, 60, 76000, NivelUrgencia.Express, "ACO-03", "ALM-01"));
+                    cola.Encolar(new PaqueteEnvio("R-FINAL", 120, 80, 60, 60, 44100, NivelUrgencia.Express, "DOM-02", "ALM-01"));
+                    cola.Encolar(new PaqueteEnvio("OTRO-DEST", 90, 80, 60, 60, 91700, NivelUrgencia.Express, "DOM-03", "ALM-01"));
+                    cola.Encolar(new PaqueteEnvio("OTRO-ORIG", 90, 80, 60, 60, 44100, NivelUrgencia.Express, "DOM-02", "ACO-03"));
+
+                    AsignadorCargaVehicular asignador = new AsignadorCargaVehicular(flota);
+                    ResultadoAsignacion[] res = asignador.ProcesarDespachoPorRuta(cola, ruta);
+                    bool soloVehiculoOrigen = vAlm.CantidadPaquetes == 2 && vAco.CantidadPaquetes == 0;
+                    return $"{res.Length}|{vAlm.CantidadPaquetes}|{cola.Cantidad}|{soloVehiculoOrigen}";
+                });
+
+            Verificar("DRY-06", "Cotización volumétrica única DRY coincide con la instancia PaqueteEnvio.",
+                "True|True", () =>
+                {
+                    CotizacionVolumetrica cot = PaqueteEnvio.CalcularCotizacion(40.0, 180.0, 120.0, 100.0, NivelUrgencia.Express);
+                    PaqueteEnvio p = new PaqueteEnvio("DRY-COT", 40.0, 180.0, 120.0, 100.0, 44100, NivelUrgencia.Express, "DOM-02");
+                    return $"{Math.Abs(cot.PesoFacturableKg - p.PesoFacturableKg) < 0.001}|{Math.Abs(cot.CostoEnvioMxn - p.CostoEnvioMxn) < 0.01}";
                 });
         }
     }

@@ -19,4 +19,10 @@
     <Compile Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\Servicios\**\*.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\SISTEMA DE GESTIÓN LOGÍSTICA\configuracion_logistica.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

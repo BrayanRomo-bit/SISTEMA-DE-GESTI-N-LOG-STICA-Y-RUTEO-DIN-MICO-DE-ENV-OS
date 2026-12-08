@@ -1,0 +1,39 @@
+{
+  "pesoMaximoPaqueteKg": 1000.0,
+  "dimensionMaximaCm": 240.0,
+  "volumenMaximoPaqueteM3": 13.824,
+  "factorDivisorVolumetrico": 5000.0,
+  "tarifaBaseMxnPorKg": 18.0,
+  "multiplicadorExpress": 1.5,
+  "multiplicadorPrioritario": 1.25,
+  "multiplicadorEstandar": 1.0,
+  "factorAprovechamientoVolumen": 0.85,
+  "factorAprovechamientoMinimo": 0.5,
+  "tarifaPeajePorKm": 1.25,
+  "codigoPostalMinimo": 1000,
+  "codigoPostalMaximo": 99999,
+  "toleranciaCapacidad": 0.0001,
+  "nodoOrigenPorDefecto": "ALM-01",
+  "nodoDestinoPorDefecto": "DOM-01",
+  "tamanosBenchmark": [10000, 50000, 100000],
+  "camionesEstandar": [
+    {
+      "tipo": "Camion3Toneladas",
+      "descripcion": "Camion 3 Toneladas",
+      "capacidadPesoKg": 3000.0,
+      "capacidadVolumenM3": 18.0
+    },
+    {
+      "tipo": "Camion5Toneladas",
+      "descripcion": "Camion 5 Toneladas",
+      "capacidadPesoKg": 5000.0,
+      "capacidadVolumenM3": 30.0
+    },
+    {
+      "tipo": "Trailer20Toneladas",
+      "descripcion": "Trailer 20 Toneladas",
+      "capacidadPesoKg": 20000.0,
+      "capacidadVolumenM3": 75.0
+    }
+  ]
+}
