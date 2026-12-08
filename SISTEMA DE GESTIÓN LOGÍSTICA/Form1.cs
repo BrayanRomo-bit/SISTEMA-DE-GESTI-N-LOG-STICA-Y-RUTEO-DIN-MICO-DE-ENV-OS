@@ -55,6 +55,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         {
             CargarCatalogosCombos();
             RestaurarEscenarioCompleto();
+            ActualizarVistaPreviaVolumetrica();
         }
 
         private void CargarCatalogosCombos()
@@ -131,7 +132,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     v.Modelo,
                     $"{v.PesoActualKg:F1} / {v.CapacidadPesoKg:F1}",
                     $"{v.PorcentajeUsoPeso:F1}%",
-                    $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenM3:F2}",
+                    $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenUtilM3:F2} util",
                     v.CantidadPaquetes);
             }
 
@@ -381,6 +382,36 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _renderizadorGrafo.Dibujar(e.Graphics, pbMapaGrafo.ClientRectangle, _grafoLogistico, _ultimoResultadoDijkstra);
         }
 
+        private void PaqueteParametros_Changed(object? sender, EventArgs e)
+        {
+            ActualizarVistaPreviaVolumetrica();
+        }
+
+        private void ActualizarVistaPreviaVolumetrica()
+        {
+            double peso = (double)numPaqPeso.Value;
+            double largo = (double)numPaqLargo.Value;
+            double ancho = (double)numPaqAncho.Value;
+            double alto = (double)numPaqAlto.Value;
+            NivelUrgencia urgencia = cmbPaqUrgencia.SelectedItem is NivelUrgencia u ? u : NivelUrgencia.Estandar;
+
+            double volM3 = (largo * ancho * alto) / 1000000.0;
+            double pesoVol = (largo * ancho * alto) / PaqueteEnvio.FactorDivisorVolumetrico;
+            double facturable = Math.Max(peso, pesoVol);
+            string baseCobro = pesoVol > peso ? "Volumetrico" : "Peso Real";
+            double mult = urgencia switch
+            {
+                NivelUrgencia.Express => 1.50,
+                NivelUrgencia.Prioritario => 1.25,
+                _ => 1.00
+            };
+            double costo = facturable * PaqueteEnvio.TarifaBaseMxnPorKg * mult;
+
+            lblPreviewVolumetrico.Text =
+                $"Vol: {volM3:F3} m3 | P.Vol: {pesoVol:F1} kg (L*A*H/5000)\r\n" +
+                $"Cobro: {baseCobro} ({facturable:F1} kg) | Tarifa: ${costo:N2} MXN";
+        }
+
         private void btnEncolarPaquete_Click(object? sender, EventArgs e)
         {
             try
@@ -391,7 +422,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 PaqueteEnvio paquete = new PaqueteEnvio(
                     txtPaqGuia.Text,
                     (double)numPaqPeso.Value,
-                    (double)numPaqVolumen.Value,
+                    (double)numPaqLargo.Value,
+                    (double)numPaqAncho.Value,
+                    (double)numPaqAlto.Value,
                     (int)numPaqCp.Value,
                     urgencia,
                     destino);
@@ -399,7 +432,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 _colaEntrada.Encolar(paquete);
                 txtPaqGuia.Clear();
                 RefrescarVistaColaPendiente();
-                ActualizarBarraEstado($"Paquete '{paquete.NumeroGuia}' agregado a cola de entrada.");
+                ActualizarBarraEstado($"Paquete '{paquete.NumeroGuia}' encolado ({paquete.BaseCobro}: ${paquete.CostoEnvioMxn:N2} MXN).");
             }
             catch (Exception ex)
             {
@@ -462,6 +495,17 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             dgvResultadosAsignacion.Rows.Clear();
             RefrescarVistasRedYFlota();
             ActualizarBarraEstado("Todos los vehiculos han sido descargados.");
+        }
+
+        private void btnPlanificarViajes_Click(object? sender, EventArgs e)
+        {
+            PaqueteEnvio[] pendientes = _colaEntrada.ObtenerElementosPendientes();
+            string ruta = _ultimoResultadoDijkstra != null && _ultimoResultadoDijkstra.EsAlcanzable
+                ? $"{_ultimoResultadoDijkstra.ObtenerRutaFormateada()} ({_ultimoResultadoDijkstra.DistanciaTotalKm:F1} km)"
+                : "ALM-01 -> ACO-03 -> DOM-02 (560.0 km)";
+
+            using FormPlanViajes ventana = new FormPlanViajes(pendientes, _bancoPruebas, ruta);
+            ventana.ShowDialog(this);
         }
 
         private void btnHistorialAuditoria_Click(object? sender, EventArgs e)

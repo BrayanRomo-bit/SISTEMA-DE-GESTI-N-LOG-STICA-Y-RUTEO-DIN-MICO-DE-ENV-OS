@@ -12,14 +12,18 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
         public string Placa { get; private set; }
         public double CapacidadPesoKg { get; }
         public double CapacidadVolumenM3 { get; }
+        public double FactorAprovechamientoVolumen { get; }
+        public double CapacidadVolumenUtilM3 => Math.Round(CapacidadVolumenM3 * FactorAprovechamientoVolumen, 3);
         public string IdNodoBase { get; set; }
         public double PesoActualKg { get; private set; }
+        public double PesoVolumetricoActualKg { get; private set; }
         public double VolumenActualM3 { get; private set; }
+        public double CostoTotalCargaMxn { get; private set; }
         public int CantidadPaquetes => _paquetesAsignados.Cantidad;
         public double PesoDisponibleKg => Math.Max(0, CapacidadPesoKg - PesoActualKg);
-        public double VolumenDisponibleM3 => Math.Max(0, CapacidadVolumenM3 - VolumenActualM3);
+        public double VolumenDisponibleM3 => Math.Max(0, CapacidadVolumenUtilM3 - VolumenActualM3);
         public double PorcentajeUsoPeso => CapacidadPesoKg > 0 ? Math.Round((PesoActualKg / CapacidadPesoKg) * 100.0, 1) : 0;
-        public double PorcentajeUsoVolumen => CapacidadVolumenM3 > 0 ? Math.Round((VolumenActualM3 / CapacidadVolumenM3) * 100.0, 1) : 0;
+        public double PorcentajeUsoVolumen => CapacidadVolumenUtilM3 > 0 ? Math.Round((VolumenActualM3 / CapacidadVolumenUtilM3) * 100.0, 1) : 0;
 
         public VehiculoFlota(
             string idVehiculo,
@@ -27,7 +31,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             string placa,
             double capacidadPesoKg,
             double capacidadVolumenM3,
-            string idNodoBase)
+            string idNodoBase,
+            double factorAprovechamientoVolumen = 1.0)
         {
             if (string.IsNullOrWhiteSpace(idVehiculo))
             {
@@ -49,14 +54,37 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             {
                 throw new ArgumentOutOfRangeException(nameof(capacidadVolumenM3), "La capacidad de volumen debe ser positiva.");
             }
+            if (factorAprovechamientoVolumen < 0.50 || factorAprovechamientoVolumen > 1.0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(factorAprovechamientoVolumen), "El factor de aprovechamiento volumetrico debe estar entre 0.50 y 1.00.");
+            }
 
             IdVehiculo = idVehiculo.Trim().ToUpperInvariant();
             Modelo = modelo.Trim();
             Placa = placa.Trim().ToUpperInvariant();
             CapacidadPesoKg = capacidadPesoKg;
             CapacidadVolumenM3 = capacidadVolumenM3;
+            FactorAprovechamientoVolumen = factorAprovechamientoVolumen;
             IdNodoBase = string.IsNullOrWhiteSpace(idNodoBase) ? "ALM-01" : idNodoBase.Trim().ToUpperInvariant();
             _paquetesAsignados = new ListaDinamicaEnlazada<PaqueteEnvio>();
+        }
+
+        public static VehiculoFlota CrearDesdeEstandar(
+            string idVehiculo,
+            string placa,
+            TipoCamionEstandar tipo,
+            string idNodoBase,
+            double factorAprovechamientoVolumen = 0.85)
+        {
+            EspecificacionCamion spec = EspecificacionCamion.Obtener(tipo);
+            return new VehiculoFlota(
+                idVehiculo,
+                spec.Descripcion,
+                placa,
+                spec.CapacidadPesoKg,
+                spec.CapacidadVolumenM3,
+                idNodoBase,
+                factorAprovechamientoVolumen);
         }
 
         public bool PuedeCargar(PaqueteEnvio paquete)
@@ -68,7 +96,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             }
 
             return (PesoActualKg + paquete.PesoKg) <= CapacidadPesoKg + 0.0001
-                && (VolumenActualM3 + paquete.VolumenM3) <= CapacidadVolumenM3 + 0.0001;
+                && (VolumenActualM3 + paquete.VolumenM3) <= CapacidadVolumenUtilM3 + 0.0001;
         }
 
         public void CargarPaquete(PaqueteEnvio paquete)
@@ -81,7 +109,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
 
             _paquetesAsignados.AgregarAlFinal(paquete);
             PesoActualKg = Math.Round(PesoActualKg + paquete.PesoKg, 3);
-            VolumenActualM3 = Math.Round(VolumenActualM3 + paquete.VolumenM3, 3);
+            PesoVolumetricoActualKg = Math.Round(PesoVolumetricoActualKg + paquete.PesoVolumetricoKg, 3);
+            VolumenActualM3 = Math.Round(VolumenActualM3 + paquete.VolumenM3, 4);
+            CostoTotalCargaMxn = Math.Round(CostoTotalCargaMxn + paquete.CostoEnvioMxn, 2);
         }
 
         public PaqueteEnvio[] ObtenerPaquetesAsignados()
@@ -95,7 +125,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             ValidarNoLiberado();
             _paquetesAsignados.Limpiar();
             PesoActualKg = 0;
+            PesoVolumetricoActualKg = 0;
             VolumenActualM3 = 0;
+            CostoTotalCargaMxn = 0;
         }
 
         public void Dispose()
@@ -104,7 +136,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             {
                 _paquetesAsignados.Dispose();
                 PesoActualKg = 0;
+                PesoVolumetricoActualKg = 0;
                 VolumenActualM3 = 0;
+                CostoTotalCargaMxn = 0;
                 _liberado = true;
             }
         }
@@ -119,7 +153,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
 
         public override string ToString()
         {
-            return $"{IdVehiculo} - {Modelo} ({PesoActualKg:F1}/{CapacidadPesoKg:F1} kg)";
+            return $"{IdVehiculo} - {Modelo} ({PesoActualKg:F1}/{CapacidadPesoKg:F1} kg | {VolumenActualM3:F2}/{CapacidadVolumenUtilM3:F2} m3 util)";
         }
     }
 }

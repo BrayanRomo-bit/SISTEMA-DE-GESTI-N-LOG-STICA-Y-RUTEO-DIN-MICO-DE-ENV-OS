@@ -43,9 +43,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             }
 
             gestorFlota.Limpiar();
-            gestorFlota.RegistrarVehiculo(new VehiculoFlota("VEH-01", "Sprinter Express", "MX-401-A", 800.0, 12.0, "ALM-01"));
-            gestorFlota.RegistrarVehiculo(new VehiculoFlota("VEH-02", "Isuzu Elf 400", "MX-502-B", 1500.0, 22.0, "ALM-01"));
-            gestorFlota.RegistrarVehiculo(new VehiculoFlota("VEH-03", "Freightliner M2", "MX-603-C", 3200.0, 40.0, "ACO-03"));
+            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-01", "MX-401-A", TipoCamionEstandar.Camion3Toneladas, "ALM-01", 0.85));
+            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-02", "MX-502-B", TipoCamionEstandar.Camion5Toneladas, "ALM-01", 0.85));
+            gestorFlota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("VEH-03", "MX-603-C", TipoCamionEstandar.Trailer20Toneladas, "ACO-03", 0.85));
         }
 
         public void CargarLoteDespachoEjemplo(IColaPrioridadDespacho cola)
@@ -56,12 +56,12 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             }
 
             cola.Limpiar();
-            cola.Encolar(new PaqueteEnvio("ENV-1001", 120.5, 1.8, 37000, NivelUrgencia.Express, "DOM-01"));
-            cola.Encolar(new PaqueteEnvio("ENV-1002", 450.0, 5.2, 44100, NivelUrgencia.Express, "DOM-02"));
-            cola.Encolar(new PaqueteEnvio("ENV-1003", 210.0, 3.1, 76000, NivelUrgencia.Prioritario, "ACO-03"));
-            cola.Encolar(new PaqueteEnvio("ENV-1004", 680.0, 8.4, 91700, NivelUrgencia.Prioritario, "DOM-03"));
-            cola.Encolar(new PaqueteEnvio("ENV-1005", 340.0, 4.0, 72000, NivelUrgencia.Estandar, "ACO-02"));
-            cola.Encolar(new PaqueteEnvio("ENV-1006", 920.0, 11.5, 44100, NivelUrgencia.Estandar, "DOM-02"));
+            cola.Encolar(new PaqueteEnvio("ENV-1001", 320.0, 80.0, 70.0, 75.0, 37000, NivelUrgencia.Express, "DOM-01"));
+            cola.Encolar(new PaqueteEnvio("ENV-1002", 45.0, 180.0, 120.0, 110.0, 44100, NivelUrgencia.Express, "DOM-02"));
+            cola.Encolar(new PaqueteEnvio("ENV-1003", 540.0, 110.0, 90.0, 85.0, 76000, NivelUrgencia.Prioritario, "ACO-03"));
+            cola.Encolar(new PaqueteEnvio("ENV-1004", 65.0, 200.0, 140.0, 120.0, 91700, NivelUrgencia.Prioritario, "DOM-03"));
+            cola.Encolar(new PaqueteEnvio("ENV-1005", 410.0, 100.0, 100.0, 90.0, 72000, NivelUrgencia.Estandar, "ACO-02"));
+            cola.Encolar(new PaqueteEnvio("ENV-1006", 890.0, 140.0, 120.0, 110.0, 44100, NivelUrgencia.Estandar, "DOM-02"));
         }
     }
 }

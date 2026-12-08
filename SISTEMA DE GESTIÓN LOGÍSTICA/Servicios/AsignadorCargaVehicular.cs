@@ -54,7 +54,11 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                     paquete.VolumenM3,
                     false,
                     "SIN-VEHICULO",
-                    "No existen vehiculos disponibles en la flota.");
+                    "No existen vehiculos disponibles en la flota.",
+                    paquete.PesoVolumetricoKg,
+                    paquete.PesoFacturableKg,
+                    paquete.BaseCobro,
+                    paquete.CostoEnvioMxn);
             }
 
             VehiculoFlota? mejorCandidato = SeleccionarVehiculoOptimo(flota, paquete);
@@ -68,15 +72,20 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                     paquete.VolumenM3,
                     false,
                     "PENDIENTE",
-                    "Capacidad insuficiente en toda la flota para el peso o volumen requerido.");
+                    "Capacidad insuficiente en toda la flota para el peso o volumen requerido.",
+                    paquete.PesoVolumetricoKg,
+                    paquete.PesoFacturableKg,
+                    paquete.BaseCobro,
+                    paquete.CostoEnvioMxn);
             }
+
             mejorCandidato.CargarPaquete(paquete);
             pilaAuditoria?.Registrar(new RegistroAuditoria(
                 TipoOperacionAuditoria.CambioEstado,
                 paquete.NumeroGuia,
                 EstadoPedido.EnCola,
                 EstadoPedido.Asignado,
-                $"Asignado a {mejorCandidato.IdVehiculo} ({paquete.PesoKg:F2} kg)"));
+                $"Asignado a {mejorCandidato.IdVehiculo} ({paquete.PesoKg:F1} kg real / {paquete.PesoVolumetricoKg:F1} kg vol. | ${paquete.CostoEnvioMxn:F2})"));
 
             return new ResultadoAsignacion(
                 paquete.NumeroGuia,
@@ -85,7 +94,11 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 paquete.VolumenM3,
                 true,
                 mejorCandidato.IdVehiculo,
-                $"Asignado correctamente ({mejorCandidato.PorcentajeUsoPeso:F1}% peso usado).");
+                $"Cobro por {paquete.BaseCobro} ({paquete.PesoFacturableKg:F1} kg | ${paquete.CostoEnvioMxn:N2}) - {mejorCandidato.PorcentajeUsoPeso:F1}% peso.",
+                paquete.PesoVolumetricoKg,
+                paquete.PesoFacturableKg,
+                paquete.BaseCobro,
+                paquete.CostoEnvioMxn);
         }
 
         private static VehiculoFlota? SeleccionarVehiculoOptimo(VehiculoFlota[] flota, PaqueteEnvio paquete)

@@ -29,6 +29,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             PruebasDijkstra();
             PruebasAsignacion();
             PruebasQuickSort();
+            PruebasVolumetriaYViajes();
 
             Console.WriteLine();
             Console.WriteLine($"Resumen: {_aprobadas} aprobadas, {_fallidas} fallidas, {_aprobadas + _fallidas} en total.");
@@ -1233,6 +1234,92 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     ordenador.Ordenar(duplicados, CriterioOrdenamiento.Urgencia, out _, out _);
                     bool okUrg = ordenador.EstaOrdenado(duplicados, CriterioOrdenamiento.Urgencia);
                     return $"{okPeso}|{okCp}|{okUrg}";
+                });
+        }
+
+        private static void PruebasVolumetriaYViajes()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Volumetría, restricciones máximas y planificación multi-viaje ---");
+
+            Verificar("VOL-01", "Peso volumétrico (L*A*H/5000): cobra el mayor entre peso real y volumétrico.",
+                "Peso Real|200.0|Volumetrico|300.0", () =>
+                {
+                    PaqueteEnvio pesado = new PaqueteEnvio("P-PES", 200.0, 60.0, 50.0, 50.0, 44100, NivelUrgencia.Estandar, "DOM-01");
+                    PaqueteEnvio voluminoso = new PaqueteEnvio("P-VOL", 20.0, 150.0, 100.0, 100.0, 44100, NivelUrgencia.Estandar, "DOM-01");
+                    return $"{pesado.BaseCobro}|{pesado.PesoFacturableKg.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}|{voluminoso.BaseCobro}|{voluminoso.PesoFacturableKg.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}";
+                });
+
+            Verificar("VOL-02", "Restricciones máximas de paquete rechazan peso > 1000 kg o lado > 240 cm.",
+                "EXCEPCIÓN ArgumentOutOfRangeException|EXCEPCIÓN ArgumentOutOfRangeException", () =>
+                {
+                    string resPeso = "sin excepción";
+                    try
+                    {
+                        _ = new PaqueteEnvio("P-MAX1", 1200.0, 80.0, 80.0, 80.0, 44100, NivelUrgencia.Estandar, "DOM-01");
+                    }
+                    catch (Exception ex)
+                    {
+                        resPeso = "EXCEPCIÓN " + ex.GetType().Name;
+                    }
+
+                    string resDim = "sin excepción";
+                    try
+                    {
+                        _ = new PaqueteEnvio("P-MAX2", 50.0, 260.0, 80.0, 80.0, 44100, NivelUrgencia.Estandar, "DOM-01");
+                    }
+                    catch (Exception ex)
+                    {
+                        resDim = "EXCEPCIÓN " + ex.GetType().Name;
+                    }
+
+                    return $"{resPeso}|{resDim}";
+                });
+
+            Verificar("VOL-03", "Camión estándar 3t aplica 85% de volumen útil (15.3 m3) y limita exceso de volumen.",
+                "3000.0|15.3|False", () =>
+                {
+                    using VehiculoFlota camion3t = VehiculoFlota.CrearDesdeEstandar("V-3T", "MX-300", TipoCamionEstandar.Camion3Toneladas, "ALM-01", 0.85);
+                    camion3t.CargarPaquete(new PaqueteEnvio("C1", 100.0, 200.0, 200.0, 200.0, 44100, NivelUrgencia.Estandar, "DOM-01"));
+                    bool cabeSegundo = camion3t.PuedeCargar(new PaqueteEnvio("C2", 100.0, 200.0, 200.0, 200.0, 44100, NivelUrgencia.Estandar, "DOM-01"));
+                    return $"{camion3t.CapacidadPesoKg.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}|{camion3t.CapacidadVolumenUtilM3.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}|{cabeSegundo}";
+                });
+
+            Verificar("VOL-04", "PlanificadorViajesDespacho reparte lote en múltiples viajes sin exceder camión de 3t.",
+                "2|5|0|True", () =>
+                {
+                    PaqueteEnvio[] lote =
+                    {
+                        new PaqueteEnvio("V1", 900.0, 120.0, 100.0, 100.0, 44100, NivelUrgencia.Express, "DOM-02"),
+                        new PaqueteEnvio("V2", 900.0, 120.0, 100.0, 100.0, 44100, NivelUrgencia.Express, "DOM-02"),
+                        new PaqueteEnvio("V3", 900.0, 120.0, 100.0, 100.0, 44100, NivelUrgencia.Prioritario, "DOM-02"),
+                        new PaqueteEnvio("V4", 900.0, 120.0, 100.0, 100.0, 44100, NivelUrgencia.Prioritario, "DOM-02"),
+                        new PaqueteEnvio("V5", 900.0, 120.0, 100.0, 100.0, 44100, NivelUrgencia.Estandar, "DOM-02")
+                    };
+
+                    PlanificadorViajesDespacho planificador = new PlanificadorViajesDespacho();
+                    PlanViajesResultado plan = planificador.PlanificarLoteHomogeneo(lote, TipoCamionEstandar.Camion3Toneladas, "ALM-01 -> ACO-03 -> DOM-02", 0.85);
+                    bool todosEnLimite = true;
+                    for (int i = 0; i < plan.Viajes.Length; i++)
+                    {
+                        if (plan.Viajes[i].PesoRealTotalKg > 3000.0 || plan.Viajes[i].VolumenTotalM3 > 15.3)
+                            todosEnLimite = false;
+                    }
+
+                    return $"{plan.Viajes.Length}|{plan.TotalPaquetesPlanificados}|{plan.TotalPaquetesExcedentes}|{todosEnLimite}";
+                });
+
+            Verificar("VOL-05", "Escalabilidad multi-viaje: 5,000 cajas sobre camiones homogéneos de 5 toneladas.",
+                "5000|0|True", () =>
+                {
+                    BancoPruebasRendimiento banco = new BancoPruebasRendimiento(new OrdenadorQuickSort(), new BuscadorSecuencialYBinario());
+                    PaqueteEnvio[] lote = banco.GenerarLoteAleatorio(5000, 2026);
+                    PlanificadorViajesDespacho planificador = new PlanificadorViajesDespacho();
+                    PlanViajesResultado plan = planificador.PlanificarLoteHomogeneo(lote, TipoCamionEstandar.Camion5Toneladas, "ALM-01 -> ACO-03 -> DOM-02", 0.85);
+                    int sumaCajas = 0;
+                    for (int i = 0; i < plan.Viajes.Length; i++)
+                        sumaCajas += plan.Viajes[i].CantidadPaquetes;
+                    return $"{sumaCajas}|{plan.TotalPaquetesExcedentes}|{plan.Viajes.Length > 10}";
                 });
         }
     }
