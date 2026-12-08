@@ -218,6 +218,50 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras
             return matriz;
         }
 
+        public void AplicarMatrizAdyacencia(double[,] matrizDistancias, bool esBidireccional = true)
+        {
+            ValidarNoLiberado();
+            if (matrizDistancias == null)
+            {
+                throw new ArgumentNullException(nameof(matrizDistancias));
+            }
+
+            int total = _nodos.Cantidad;
+            if (matrizDistancias.GetLength(0) != total || matrizDistancias.GetLength(1) != total)
+            {
+                throw new ArgumentException($"La matriz de adyacencia debe ser de {total}x{total}.", nameof(matrizDistancias));
+            }
+
+            double tarifaPeaje = ConfiguracionLogistica.Actual.TarifaPeajePorKm;
+
+            for (int i = 0; i < total; i++)
+            {
+                int inicioCol = esBidireccional ? i + 1 : 0;
+                for (int j = inicioCol; j < total; j++)
+                {
+                    if (i == j)
+                    {
+                        continue;
+                    }
+
+                    double dist = matrizDistancias[i, j];
+                    string idOrigen = _nodos[i].Id;
+                    string idDestino = _nodos[j].Id;
+
+                    if (double.IsPositiveInfinity(dist) || double.IsNaN(dist) || dist <= 0)
+                    {
+                        EliminarArista(idOrigen, idDestino, esBidireccional);
+                    }
+                    else
+                    {
+                        double tiempo = Math.Round(dist * 0.9, 1);
+                        double peaje = Math.Round(dist * tarifaPeaje, 2);
+                        AgregarArista(new AristaVial(idOrigen, idDestino, Math.Round(dist, 2), tiempo, peaje), esBidireccional);
+                    }
+                }
+            }
+        }
+
         public void Limpiar()
         {
             for (int i = 0; i < _listasAdyacencia.Cantidad; i++)

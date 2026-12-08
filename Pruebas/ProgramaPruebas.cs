@@ -31,6 +31,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             PruebasQuickSort();
             PruebasVolumetriaYViajes();
             PruebasConfiguracionDryYEstados();
+            PruebasMatrizYPrioridadReparto();
 
             Console.WriteLine();
             Console.WriteLine($"Resumen: {_aprobadas} aprobadas, {_fallidas} fallidas, {_aprobadas + _fallidas} en total.");
@@ -1443,6 +1444,79 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     CotizacionVolumetrica cot = PaqueteEnvio.CalcularCotizacion(40.0, 180.0, 120.0, 100.0, NivelUrgencia.Express);
                     PaqueteEnvio p = new PaqueteEnvio("DRY-COT", 40.0, 180.0, 120.0, 100.0, 44100, NivelUrgencia.Express, "DOM-02");
                     return $"{Math.Abs(cot.PesoFacturableKg - p.PesoFacturableKg) < 0.001}|{Math.Abs(cot.CostoEnvioMxn - p.CostoEnvioMxn) < 0.01}";
+                });
+        }
+
+        private static void PruebasMatrizYPrioridadReparto()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Matriz de Adyacencia Editable y Prioridad de Reparto (Peso/Volumen) ---");
+
+            Verificar("MAT-01", "Modificar peso en matriz de adyacencia (ALM-01 <-> DOM-02 = 200 km) recalcula Dijkstra inmediatamente.",
+                "True|200.0|ALM-01 -> DOM-02", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    double[,] matriz = grafo.ObtenerMatrizAdyacencia();
+                    int idxOrigen = grafo.ObtenerIndiceNodo("ALM-01");
+                    int idxDestino = grafo.ObtenerIndiceNodo("DOM-02");
+                    matriz[idxOrigen, idxDestino] = 200.0;
+                    matriz[idxDestino, idxOrigen] = 200.0;
+                    grafo.AplicarMatrizAdyacencia(matriz, true);
+                    ResultadoDijkstra res = new MotorDijkstra().CalcularRutaOptima(grafo, "ALM-01", "DOM-02", new ReconstructorRutaRecursiva());
+                    return $"{res.EsAlcanzable}|{res.DistanciaTotalKm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}|{res.ObtenerRutaFormateada()}";
+                });
+
+            Verificar("MAT-02", "Desconectar arista en matriz de adyacencia (ACO-03 <-> DOM-02 = ∞) fuerza ruta alterna de Dijkstra.",
+                "True|595.0|ALM-01 -> ACO-01 -> DOM-01 -> DOM-02", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    double[,] matriz = grafo.ObtenerMatrizAdyacencia();
+                    int idxAco3 = grafo.ObtenerIndiceNodo("ACO-03");
+                    int idxDom2 = grafo.ObtenerIndiceNodo("DOM-02");
+                    matriz[idxAco3, idxDom2] = double.PositiveInfinity;
+                    matriz[idxDom2, idxAco3] = double.PositiveInfinity;
+                    grafo.AplicarMatrizAdyacencia(matriz, true);
+                    ResultadoDijkstra res = new MotorDijkstra().CalcularRutaOptima(grafo, "ALM-01", "DOM-02", new ReconstructorRutaRecursiva());
+                    return $"{res.EsAlcanzable}|{res.DistanciaTotalKm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}|{res.ObtenerRutaFormateada()}";
+                });
+
+            Verificar("PRI-01", "Prioridad UrgenciaYMayorPeso y UrgenciaYMayorVolumen ordenan por peso o volumen dentro de la misma urgencia.",
+                "P-PESADO,P-VOL|P-VOL,P-PESADO", () =>
+                {
+                    using GestorFlotaVehicular flota = new GestorFlotaVehicular();
+                    flota.RegistrarVehiculo(VehiculoFlota.CrearDesdeEstandar("V-5T", "MX-500", TipoCamionEstandar.Camion5Toneladas, "ALM-01"));
+                    AsignadorCargaVehicular asignador = new AsignadorCargaVehicular(flota);
+
+                    using ColaPrioridadDespacho colaPeso = new ColaPrioridadDespacho();
+                    colaPeso.Encolar(new PaqueteEnvio("P-VOL", 30.0, 150.0, 120.0, 100.0, 44100, NivelUrgencia.Express, "DOM-02"));
+                    colaPeso.Encolar(new PaqueteEnvio("P-PESADO", 350.0, 60.0, 50.0, 50.0, 44100, NivelUrgencia.Express, "DOM-02"));
+                    ResultadoAsignacion[] resPeso = asignador.ProcesarColaDespacho(colaPeso, PrioridadReparto.UrgenciaYMayorPeso);
+
+                    flota.DescargarTodaLaFlota();
+                    using ColaPrioridadDespacho colaVol = new ColaPrioridadDespacho();
+                    colaVol.Encolar(new PaqueteEnvio("P-PESADO", 350.0, 60.0, 50.0, 50.0, 44100, NivelUrgencia.Express, "DOM-02"));
+                    colaVol.Encolar(new PaqueteEnvio("P-VOL", 30.0, 150.0, 120.0, 100.0, 44100, NivelUrgencia.Express, "DOM-02"));
+                    ResultadoAsignacion[] resVol = asignador.ProcesarColaDespacho(colaVol, PrioridadReparto.UrgenciaYMayorVolumen);
+
+                    return $"{resPeso[0].NumeroGuia},{resPeso[1].NumeroGuia}|{resVol[0].NumeroGuia},{resVol[1].NumeroGuia}";
+                });
+
+            Verificar("PRI-02", "Prioridad PesoYVolumenCombinado prioriza mayor peso facturable y Best-Fit combinado elige el vehículo más ajustado.",
+                "P-GRANDE,P-CHICO|V-CHICO", () =>
+                {
+                    using GestorFlotaVehicular flota = new GestorFlotaVehicular();
+                    flota.RegistrarVehiculo(new VehiculoFlota("V-GRANDE", "Camion 20t", "MX-20", 20000.0, 68.0, "ALM-01"));
+                    flota.RegistrarVehiculo(new VehiculoFlota("V-CHICO", "Camion 3t", "MX-03", 3000.0, 15.3, "ALM-01"));
+                    AsignadorCargaVehicular asignador = new AsignadorCargaVehicular(flota);
+
+                    using ColaPrioridadDespacho cola = new ColaPrioridadDespacho();
+                    cola.Encolar(new PaqueteEnvio("P-CHICO", 50.0, 60.0, 50.0, 50.0, 44100, NivelUrgencia.Express, "DOM-02"));
+                    cola.Encolar(new PaqueteEnvio("P-GRANDE", 40.0, 180.0, 120.0, 120.0, 44100, NivelUrgencia.Estandar, "DOM-02"));
+                    ResultadoAsignacion[] res = asignador.ProcesarColaDespacho(cola, PrioridadReparto.PesoYVolumenCombinado);
+
+                    return $"{res[0].NumeroGuia},{res[1].NumeroGuia}|{res[0].IdVehiculoAsignado}";
                 });
         }
     }

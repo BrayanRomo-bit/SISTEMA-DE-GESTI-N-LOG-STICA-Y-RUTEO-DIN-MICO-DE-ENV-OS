@@ -17,28 +17,42 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             IColaPrioridadDespacho colaPrioridad,
             IPilaAuditoria? pilaAuditoria = null)
         {
+            return ProcesarColaDespacho(colaPrioridad, PrioridadReparto.UrgenciaFifo, pilaAuditoria);
+        }
+
+        public ResultadoAsignacion[] ProcesarColaDespacho(
+            IColaPrioridadDespacho colaPrioridad,
+            PrioridadReparto prioridadReparto,
+            IPilaAuditoria? pilaAuditoria = null)
+        {
             if (colaPrioridad == null)
             {
                 throw new ArgumentNullException(nameof(colaPrioridad));
             }
 
-            using ArregloDinamico<ResultadoAsignacion> resultados = new ArregloDinamico<ResultadoAsignacion>(
-                Math.Max(8, colaPrioridad.Cantidad));
-
+            using ArregloDinamico<PaqueteEnvio> lote = new ArregloDinamico<PaqueteEnvio>(Math.Max(8, colaPrioridad.Cantidad));
             while (!colaPrioridad.EstaVacia)
             {
-                PaqueteEnvio siguiente = colaPrioridad.Desencolar();
-                ResultadoAsignacion resultado = AsignarPaqueteIndividual(siguiente, pilaAuditoria);
-                resultados.Agregar(resultado);
+                lote.Agregar(colaPrioridad.Desencolar());
             }
 
-            return resultados.CopiarAArreglo();
+            PaqueteEnvio[] ordenados = lote.CopiarAArreglo();
+            OrdenarPorPrioridadReparto(ordenados, prioridadReparto);
+
+            ResultadoAsignacion[] resultados = new ResultadoAsignacion[ordenados.Length];
+            for (int i = 0; i < ordenados.Length; i++)
+            {
+                resultados[i] = AsignarPaqueteConFiltro(ordenados[i], null, pilaAuditoria);
+            }
+
+            return resultados;
         }
 
         public ResultadoAsignacion[] ProcesarDespachoPorRuta(
             IColaPrioridadDespacho colaPrioridad,
             ResultadoDijkstra rutaOptima,
-            IPilaAuditoria? pilaAuditoria = null)
+            IPilaAuditoria? pilaAuditoria = null,
+            PrioridadReparto prioridadReparto = PrioridadReparto.UrgenciaFifo)
         {
             if (colaPrioridad == null)
             {
@@ -54,8 +68,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             }
 
             string origenRuta = rutaOptima.IdOrigen.Trim().ToUpperInvariant();
+            using ArregloDinamico<PaqueteEnvio> elegibles = new ArregloDinamico<PaqueteEnvio>(Math.Max(8, colaPrioridad.Cantidad));
             using ArregloDinamico<PaqueteEnvio> retenidos = new ArregloDinamico<PaqueteEnvio>(Math.Max(8, colaPrioridad.Cantidad));
-            using ArregloDinamico<ResultadoAsignacion> resultados = new ArregloDinamico<ResultadoAsignacion>(Math.Max(8, colaPrioridad.Cantidad));
 
             while (!colaPrioridad.EstaVacia)
             {
@@ -63,14 +77,14 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 bool coincideOrigen = string.Equals(paquete.IdNodoOrigen, origenRuta, StringComparison.OrdinalIgnoreCase);
                 bool coincideParadaRuta = PerteneceAParadaDeRuta(paquete.IdNodoDestino, rutaOptima.RutaNodos);
 
-                if (!coincideOrigen || !coincideParadaRuta)
+                if (coincideOrigen && coincideParadaRuta)
+                {
+                    elegibles.Agregar(paquete);
+                }
+                else
                 {
                     retenidos.Agregar(paquete);
-                    continue;
                 }
-
-                ResultadoAsignacion resultado = AsignarPaqueteConFiltro(paquete, origenRuta, pilaAuditoria);
-                resultados.Agregar(resultado);
             }
 
             for (int i = 0; i < retenidos.Cantidad; i++)
@@ -78,7 +92,16 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 colaPrioridad.Encolar(retenidos[i]);
             }
 
-            return resultados.CopiarAArreglo();
+            PaqueteEnvio[] ordenados = elegibles.CopiarAArreglo();
+            OrdenarPorPrioridadReparto(ordenados, prioridadReparto);
+
+            ResultadoAsignacion[] resultados = new ResultadoAsignacion[ordenados.Length];
+            for (int i = 0; i < ordenados.Length; i++)
+            {
+                resultados[i] = AsignarPaqueteConFiltro(ordenados[i], origenRuta, pilaAuditoria);
+            }
+
+            return resultados;
         }
 
         public ResultadoAsignacion AsignarPaqueteIndividual(
@@ -120,7 +143,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 paquete.NumeroGuia,
                 EstadoPedido.EnCola,
                 EstadoPedido.Asignado,
-                $"Asignado a {mejorCandidato.IdVehiculo} @ {mejorCandidato.IdNodoActual} ({paquete.PesoKg:F1} kg / ${paquete.CostoEnvioMxn:F2})"));
+                $"Asignado a {mejorCandidato.IdVehiculo} @ {mejorCandidato.IdNodoActual} ({paquete.PesoKg:F1} kg / {paquete.VolumenM3:F2} m3 | ${paquete.CostoEnvioMxn:F2})"));
 
             return new ResultadoAsignacion(
                 paquete.NumeroGuia,
@@ -129,7 +152,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 paquete.VolumenM3,
                 true,
                 mejorCandidato.IdVehiculo,
-                $"Cobro {paquete.BaseCobro} ({paquete.PesoFacturableKg:F1} kg | ${paquete.CostoEnvioMxn:N2}) - {mejorCandidato.PorcentajeUsoPeso:F1}% peso.",
+                $"Cobro {paquete.BaseCobro} ({paquete.PesoFacturableKg:F1} kg | ${paquete.CostoEnvioMxn:N2}) - Uso {mejorCandidato.PorcentajeUsoPeso:F1}% peso / {mejorCandidato.PorcentajeUsoVolumen:F1}% vol.",
                 paquete.PesoVolumetricoKg,
                 paquete.PesoFacturableKg,
                 paquete.BaseCobro,
@@ -155,6 +178,52 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 paquete.CostoEnvioMxn);
         }
 
+        private static void OrdenarPorPrioridadReparto(PaqueteEnvio[] paquetes, PrioridadReparto prioridad)
+        {
+            if (prioridad == PrioridadReparto.UrgenciaFifo || paquetes.Length < 2)
+            {
+                return;
+            }
+
+            for (int i = 1; i < paquetes.Length; i++)
+            {
+                PaqueteEnvio actual = paquetes[i];
+                int j = i - 1;
+                while (j >= 0 && TieneMayorPrioridad(actual, paquetes[j], prioridad))
+                {
+                    paquetes[j + 1] = paquetes[j];
+                    j--;
+                }
+                paquetes[j + 1] = actual;
+            }
+        }
+
+        private static bool TieneMayorPrioridad(PaqueteEnvio a, PaqueteEnvio b, PrioridadReparto prioridad)
+        {
+            int rangoA = RangoUrgencia(a.Urgencia);
+            int rangoB = RangoUrgencia(b.Urgencia);
+
+            return prioridad switch
+            {
+                PrioridadReparto.UrgenciaYMayorPeso => rangoA != rangoB ? rangoA < rangoB : a.PesoKg > b.PesoKg,
+                PrioridadReparto.UrgenciaYMayorVolumen => rangoA != rangoB ? rangoA < rangoB : a.VolumenM3 > b.VolumenM3,
+                PrioridadReparto.PesoYVolumenCombinado => Math.Abs(a.PesoFacturableKg - b.PesoFacturableKg) > 0.001
+                    ? a.PesoFacturableKg > b.PesoFacturableKg
+                    : rangoA < rangoB,
+                _ => false
+            };
+        }
+
+        private static int RangoUrgencia(NivelUrgencia urgencia)
+        {
+            return urgencia switch
+            {
+                NivelUrgencia.Express => 0,
+                NivelUrgencia.Prioritario => 1,
+                _ => 2
+            };
+        }
+
         private static bool PerteneceAParadaDeRuta(string idDestino, string[] nodosRuta)
         {
             for (int i = 1; i < nodosRuta.Length; i++)
@@ -173,7 +242,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
             string? idNodoOrigenRequerido)
         {
             VehiculoFlota? mejor = null;
-            double menorResiduoPeso = double.PositiveInfinity;
+            double menorResiduoCombinado = double.PositiveInfinity;
 
             for (int i = 0; i < flota.Length; i++)
             {
@@ -192,10 +261,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                     continue;
                 }
 
-                double residuo = candidato.PesoDisponibleKg - paquete.PesoKg;
-                if (residuo < menorResiduoPeso)
+                double residuoPesoNorm = (candidato.PesoDisponibleKg - paquete.PesoKg) / candidato.CapacidadPesoKg;
+                double residuoVolNorm = (candidato.VolumenDisponibleM3 - paquete.VolumenM3) / candidato.CapacidadVolumenUtilM3;
+                double residuoCombinado = residuoPesoNorm + residuoVolNorm;
+
+                if (residuoCombinado < menorResiduoCombinado)
                 {
-                    menorResiduoPeso = residuo;
+                    menorResiduoCombinado = residuoCombinado;
                     mejor = candidato;
                 }
             }

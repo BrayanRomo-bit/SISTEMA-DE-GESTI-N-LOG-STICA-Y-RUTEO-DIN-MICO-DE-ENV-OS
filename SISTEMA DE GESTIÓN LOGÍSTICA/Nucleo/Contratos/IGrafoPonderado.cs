@@ -17,6 +17,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Contratos
         AristaVial[] ObtenerAdyacentesPorIndice(int indice);
         AristaVial[] ObtenerTodasLasAristas();
         double[,] ObtenerMatrizAdyacencia();
+        void AplicarMatrizAdyacencia(double[,] matrizDistancias, bool esBidireccional = true);
         void Limpiar();
     }
 }

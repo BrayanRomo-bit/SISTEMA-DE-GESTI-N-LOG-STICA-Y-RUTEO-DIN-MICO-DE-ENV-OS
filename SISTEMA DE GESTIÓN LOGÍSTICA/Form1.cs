@@ -67,6 +67,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             cmbNodoTipo.DataSource = Enum.GetValues(typeof(TipoNodoLogistico));
             cmbPaqUrgencia.DataSource = Enum.GetValues(typeof(NivelUrgencia));
             cmbCriterioOrden.DataSource = Enum.GetValues(typeof(CriterioOrdenamiento));
+            cmbPrioridadReparto.DataSource = Enum.GetValues(typeof(PrioridadReparto));
         }
 
         private void RestaurarEscenarioCompleto()
@@ -191,7 +192,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 dgvColaPendiente.Rows.Add(
                     p.NumeroGuia,
                     p.Urgencia.ToString(),
-                    p.PesoKg.ToString("F1", CultureInfo.InvariantCulture),
+                    $"{p.PesoKg:F0} kg / {p.VolumenM3:F2} m3",
                     $"{p.IdNodoOrigen} -> {p.IdNodoDestino}");
             }
         }
@@ -317,6 +318,17 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private void btnCalcularRuta_Click(object? sender, EventArgs e)
         {
             EjecutarCalculoDijkstra();
+        }
+
+        private void btnEditarMatriz_Click(object? sender, EventArgs e)
+        {
+            using FormMatrizAdyacencia ventana = new FormMatrizAdyacencia(_grafoLogistico);
+            if (ventana.ShowDialog(this) == DialogResult.OK)
+            {
+                RefrescarVistasRedYFlota();
+                EjecutarCalculoDijkstra();
+                ActualizarBarraEstado("Matriz de adyacencia actualizada y ruta recalculada.");
+            }
         }
 
         private void EjecutarCalculoDijkstra()
@@ -470,6 +482,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     return;
                 }
 
+                PrioridadReparto prioridad = (PrioridadReparto)(cmbPrioridadReparto.SelectedItem ?? PrioridadReparto.UrgenciaFifo);
+
                 ResultadoAsignacion[] resultados;
                 if (chkFiltrarPorRuta.Checked)
                 {
@@ -478,11 +492,11 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                         MessageBox.Show("Calcule una ruta alcanzable en la pestana Dijkstra o desmarque el filtro de ruta.", "Filtro de Ruta", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
-                    resultados = _asignadorCarga.ProcesarDespachoPorRuta(_colaEntrada, _ultimoResultadoDijkstra, _pilaAuditoria);
+                    resultados = _asignadorCarga.ProcesarDespachoPorRuta(_colaEntrada, _ultimoResultadoDijkstra, _pilaAuditoria, prioridad);
                 }
                 else
                 {
-                    resultados = _asignadorCarga.ProcesarColaDespacho(_colaEntrada, _pilaAuditoria);
+                    resultados = _asignadorCarga.ProcesarColaDespacho(_colaEntrada, prioridad, _pilaAuditoria);
                 }
 
                 dgvResultadosAsignacion.Rows.Clear();

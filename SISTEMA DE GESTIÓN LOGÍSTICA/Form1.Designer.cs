@@ -103,6 +103,7 @@
             grpControlDijkstra = new GroupBox();
             lblResumenRuta = new Label();
             btnProbarNodoAislado = new Button();
+            btnEditarMatriz = new Button();
             btnCalcularRuta = new Button();
             cmbRutaDestino = new ComboBox();
             lblRutaDestino = new Label();
@@ -144,6 +145,8 @@
             btnExportarJson = new Button();
             btnPlanificarViajes = new Button();
             btnHistorialAuditoria = new Button();
+            cmbPrioridadReparto = new ComboBox();
+            lblPrioridadReparto = new Label();
             chkFiltrarPorRuta = new CheckBox();
             grpAgregarPaqueteCola = new GroupBox();
             lblPreviewVolumetrico = new Label();
@@ -802,6 +805,7 @@
 
             grpControlDijkstra.BackColor = Color.White;
             grpControlDijkstra.Controls.Add(lblResumenRuta);
+            grpControlDijkstra.Controls.Add(btnEditarMatriz);
             grpControlDijkstra.Controls.Add(btnProbarNodoAislado);
             grpControlDijkstra.Controls.Add(btnCalcularRuta);
             grpControlDijkstra.Controls.Add(cmbRutaDestino);
@@ -860,6 +864,17 @@
             btnProbarNodoAislado.Text = "Agregar Nodo No Conexo";
             btnProbarNodoAislado.UseVisualStyleBackColor = false;
             btnProbarNodoAislado.Click += btnProbarNodoAislado_Click;
+
+            btnEditarMatriz.BackColor = Color.FromArgb(240, 242, 245);
+            btnEditarMatriz.FlatStyle = FlatStyle.Flat;
+            btnEditarMatriz.ForeColor = Color.FromArgb(33, 37, 41);
+            btnEditarMatriz.Location = new Point(923, 19);
+            btnEditarMatriz.Name = "btnEditarMatriz";
+            btnEditarMatriz.Size = new Size(208, 30);
+            btnEditarMatriz.TabIndex = 4;
+            btnEditarMatriz.Text = "Editar Matriz Adyacencia";
+            btnEditarMatriz.UseVisualStyleBackColor = false;
+            btnEditarMatriz.Click += btnEditarMatriz_Click;
 
             lblResumenRuta.AutoSize = true;
             lblResumenRuta.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
@@ -1127,6 +1142,8 @@
             grpAccionesAsignacion.Controls.Add(dgvColaPendiente);
             grpAccionesAsignacion.Controls.Add(btnDescargarFlota);
             grpAccionesAsignacion.Controls.Add(btnProcesarCola);
+            grpAccionesAsignacion.Controls.Add(cmbPrioridadReparto);
+            grpAccionesAsignacion.Controls.Add(lblPrioridadReparto);
             grpAccionesAsignacion.Controls.Add(chkFiltrarPorRuta);
             grpAccionesAsignacion.Location = new Point(12, 282);
             grpAccionesAsignacion.Name = "grpAccionesAsignacion";
@@ -1139,19 +1156,31 @@
             chkFiltrarPorRuta.Checked = true;
             chkFiltrarPorRuta.CheckState = CheckState.Checked;
             chkFiltrarPorRuta.ForeColor = Color.FromArgb(44, 62, 80);
-            chkFiltrarPorRuta.Location = new Point(12, 22);
+            chkFiltrarPorRuta.Location = new Point(12, 18);
             chkFiltrarPorRuta.Name = "chkFiltrarPorRuta";
             chkFiltrarPorRuta.Size = new Size(276, 19);
             chkFiltrarPorRuta.TabIndex = 0;
             chkFiltrarPorRuta.Text = "Filtrar por ruta Dijkstra activa (origen y paradas)";
 
+            lblPrioridadReparto.AutoSize = true;
+            lblPrioridadReparto.Location = new Point(12, 43);
+            lblPrioridadReparto.Name = "lblPrioridadReparto";
+            lblPrioridadReparto.Size = new Size(58, 15);
+            lblPrioridadReparto.Text = "Prioridad:";
+
+            cmbPrioridadReparto.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPrioridadReparto.Location = new Point(78, 40);
+            cmbPrioridadReparto.Name = "cmbPrioridadReparto";
+            cmbPrioridadReparto.Size = new Size(252, 23);
+            cmbPrioridadReparto.TabIndex = 1;
+
             btnProcesarCola.BackColor = Color.FromArgb(52, 73, 94);
             btnProcesarCola.FlatStyle = FlatStyle.Flat;
             btnProcesarCola.ForeColor = Color.White;
-            btnProcesarCola.Location = new Point(12, 46);
+            btnProcesarCola.Location = new Point(12, 68);
             btnProcesarCola.Name = "btnProcesarCola";
-            btnProcesarCola.Size = new Size(155, 30);
-            btnProcesarCola.TabIndex = 1;
+            btnProcesarCola.Size = new Size(155, 28);
+            btnProcesarCola.TabIndex = 2;
             btnProcesarCola.Text = "Asignar Carga";
             btnProcesarCola.UseVisualStyleBackColor = false;
             btnProcesarCola.Click += btnProcesarCola_Click;
@@ -1159,10 +1188,10 @@
             btnDescargarFlota.BackColor = Color.FromArgb(240, 242, 245);
             btnDescargarFlota.FlatStyle = FlatStyle.Flat;
             btnDescargarFlota.ForeColor = Color.FromArgb(33, 37, 41);
-            btnDescargarFlota.Location = new Point(175, 46);
+            btnDescargarFlota.Location = new Point(175, 68);
             btnDescargarFlota.Name = "btnDescargarFlota";
-            btnDescargarFlota.Size = new Size(155, 30);
-            btnDescargarFlota.TabIndex = 2;
+            btnDescargarFlota.Size = new Size(155, 28);
+            btnDescargarFlota.TabIndex = 3;
             btnDescargarFlota.Text = "Vaciar Vehiculos";
             btnDescargarFlota.UseVisualStyleBackColor = false;
             btnDescargarFlota.Click += btnDescargarFlota_Click;
@@ -1174,13 +1203,13 @@
             dgvColaPendiente.BorderStyle = BorderStyle.FixedSingle;
             dgvColaPendiente.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvColaPendiente.Columns.AddRange(new DataGridViewColumn[] { colPendGuia, colPendUrgencia, colPendPeso, colPendDestino });
-            dgvColaPendiente.Location = new Point(12, 82);
+            dgvColaPendiente.Location = new Point(12, 102);
             dgvColaPendiente.Name = "dgvColaPendiente";
             dgvColaPendiente.ReadOnly = true;
             dgvColaPendiente.RowHeadersVisible = false;
             dgvColaPendiente.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvColaPendiente.Size = new Size(318, 152);
-            dgvColaPendiente.TabIndex = 3;
+            dgvColaPendiente.Size = new Size(318, 132);
+            dgvColaPendiente.TabIndex = 4;
 
             btnImportarJson.BackColor = Color.FromArgb(240, 242, 245);
             btnImportarJson.FlatStyle = FlatStyle.Flat;
@@ -1234,7 +1263,7 @@
             colPendUrgencia.Name = "colPendUrgencia";
             colPendUrgencia.ReadOnly = true;
 
-            colPendPeso.HeaderText = "Peso kg";
+            colPendPeso.HeaderText = "Peso / Vol";
             colPendPeso.Name = "colPendPeso";
             colPendPeso.ReadOnly = true;
 
@@ -1774,6 +1803,7 @@
         private ComboBox cmbRutaDestino;
         private Button btnCalcularRuta;
         private Button btnProbarNodoAislado;
+        private Button btnEditarMatriz;
         private Label lblResumenRuta;
         private GroupBox grpMapaRed;
         private PictureBox pbMapaGrafo;
@@ -1807,6 +1837,8 @@
         private Button btnCargarLoteDemo;
         private GroupBox grpAccionesAsignacion;
         private CheckBox chkFiltrarPorRuta;
+        private Label lblPrioridadReparto;
+        private ComboBox cmbPrioridadReparto;
         private Button btnProcesarCola;
         private Button btnDescargarFlota;
         private Button btnImportarJson;

@@ -124,7 +124,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             Brush brochaTexto,
             Brush brochaSecundaria)
         {
-            g.DrawString("Busqueda: Secuencial O(n) vs Indexada/Binaria O(log n) en ms", fuenteTitulo, brochaTexto, rect.X + 4, rect.Y + 2);
+            string metodo = datos.Length > 0 ? datos[0].MetodoComparado : "Indexada";
+            g.DrawString($"Busqueda: Secuencial O(n) vs {metodo} (ms)", fuenteTitulo, brochaTexto, rect.X + 4, rect.Y + 2);
 
             if (datos.Length == 0)
             {
