@@ -1,6 +1,7 @@
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Algoritmos;
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras;
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos;
+using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios;
 
 namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
 {
@@ -12,7 +13,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
         private static int Main()
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
-            Console.WriteLine("=== Suite de pruebas: Integrante B ===");
+            Console.WriteLine("=== Suite unificada de pruebas del proyecto integrado ===");
             Console.WriteLine();
 
             PruebasCola();
@@ -24,6 +25,10 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
             PruebasBuffer();
             PruebasAlmacen();
             PruebasIntegracion();
+            PruebasGrafo();
+            PruebasDijkstra();
+            PruebasAsignacion();
+            PruebasQuickSort();
 
             Console.WriteLine();
             Console.WriteLine($"Resumen: {_aprobadas} aprobadas, {_fallidas} fallidas, {_aprobadas + _fallidas} en total.");
@@ -1026,6 +1031,208 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
                     pedido.RevertirEstado(evento.EstadoAnterior);
 
                     return $"{ubicacion}|{abb.Buscar("X1", out _)?.NumeroGuia}|{almacen.Ocupadas}|{pedido.Estado}";
+                });
+        }
+
+        private static void PruebasGrafo()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Grafo ponderado logístico ---");
+
+            Verificar("GRA-01", "Rechazo de lazo y peso negativo o cero en arista vial.",
+                "EXCEPCIÓN ArgumentException|EXCEPCIÓN ArgumentOutOfRangeException", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    grafo.AgregarNodo(new NodoDistribucion("A", "Nodo A", TipoNodoLogistico.AlmacenCentral, 11000, 0.1f, 0.1f));
+                    grafo.AgregarNodo(new NodoDistribucion("B", "Nodo B", TipoNodoLogistico.CentroAcopio, 20000, 0.5f, 0.5f));
+
+                    string resLazo = "sin excepción";
+                    try
+                    {
+                        grafo.AgregarArista(new AristaVial("A", "A", 10, 10, 0), true);
+                    }
+                    catch (Exception ex)
+                    {
+                        resLazo = "EXCEPCIÓN " + ex.GetType().Name;
+                    }
+
+                    string resPeso = "sin excepción";
+                    try
+                    {
+                        grafo.AgregarArista(new AristaVial("A", "B", -5, 10, 0), true);
+                    }
+                    catch (Exception ex)
+                    {
+                        resPeso = "EXCEPCIÓN " + ex.GetType().Name;
+                    }
+
+                    return $"{resLazo}|{resPeso}";
+                });
+
+            Verificar("GRA-02", "EliminarNodo purga aristas incidentes y Dispose bloquea operaciones posteriores.",
+                "True|1|0|EXCEPCIÓN ObjectDisposedException", () =>
+                {
+                    GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    grafo.AgregarNodo(new NodoDistribucion("A", "Nodo A", TipoNodoLogistico.AlmacenCentral, 11000, 0.1f, 0.1f));
+                    grafo.AgregarNodo(new NodoDistribucion("B", "Nodo B", TipoNodoLogistico.DomicilioEntrega, 44100, 0.5f, 0.5f));
+                    grafo.AgregarArista(new AristaVial("A", "B", 100, 60, 10), true);
+                    bool eliminado = grafo.EliminarNodo("B");
+                    int nodos = grafo.CantidadNodos;
+                    int aristas = grafo.CantidadAristas;
+                    grafo.Dispose();
+
+                    try
+                    {
+                        grafo.ObtenerTodosLosNodos();
+                        return $"{eliminado}|{nodos}|{aristas}|sin excepción";
+                    }
+                    catch (ObjectDisposedException ex)
+                    {
+                        return $"{eliminado}|{nodos}|{aristas}|EXCEPCIÓN {ex.GetType().Name}";
+                    }
+                });
+        }
+
+        private static void PruebasDijkstra()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Motor Dijkstra ---");
+
+            Verificar("DIJ-01", "Ruta óptima ALM-01 -> DOM-02 sobre red base (7 nodos, 11 aristas).",
+                "True|560.0|ALM-01 -> ACO-03 -> DOM-02", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    ResultadoDijkstra res = new MotorDijkstra().CalcularRutaOptima(grafo, "ALM-01", "DOM-02", new ReconstructorRutaRecursiva());
+                    return $"{res.EsAlcanzable}|{res.DistanciaTotalKm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}|{res.ObtenerRutaFormateada()}";
+                });
+
+            Verificar("DIJ-02", "Grafo no conexo con nodo aislado DOM-ISL retorna destino inalcanzable.",
+                "False|True", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    grafo.AgregarNodo(new NodoDistribucion("DOM-ISL", "Zona Aislada", TipoNodoLogistico.DomicilioEntrega, 23000, 0.2f, 0.8f));
+                    ResultadoDijkstra res = new MotorDijkstra().CalcularRutaOptima(grafo, "ALM-01", "DOM-ISL", new ReconstructorRutaRecursiva());
+                    return $"{res.EsAlcanzable}|{double.IsPositiveInfinity(res.DistanciaTotalKm)}";
+                });
+
+            Verificar("DIJ-03", "Grafo vacío lanza InvalidOperationException y nodo inexistente KeyNotFoundException.",
+                "EXCEPCIÓN InvalidOperationException|EXCEPCIÓN KeyNotFoundException", () =>
+                {
+                    MotorDijkstra motor = new MotorDijkstra();
+                    string resVacio = "sin excepción";
+                    using (GrafoPonderadoLogistico vacio = new GrafoPonderadoLogistico())
+                    {
+                        try
+                        {
+                            motor.CalcularRutaOptima(vacio, "A", "B");
+                        }
+                        catch (Exception ex)
+                        {
+                            resVacio = "EXCEPCIÓN " + ex.GetType().Name;
+                        }
+                    }
+
+                    string resInexistente = "sin excepción";
+                    using (GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico())
+                    {
+                        grafo.AgregarNodo(new NodoDistribucion("A", "Nodo A", TipoNodoLogistico.AlmacenCentral, 11000, 0.1f, 0.1f));
+                        try
+                        {
+                            motor.CalcularRutaOptima(grafo, "A", "NO-EXISTE");
+                        }
+                        catch (Exception ex)
+                        {
+                            resInexistente = "EXCEPCIÓN " + ex.GetType().Name;
+                        }
+                    }
+
+                    return $"{resVacio}|{resInexistente}";
+                });
+        }
+
+        private static void PruebasAsignacion()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Asignación de carga vehicular ---");
+
+            Verificar("ASI-01", "Paquete excedente de peso/volumen es rechazado sin corromper la carga previa.",
+                "True|False|PENDIENTE|1|80.0", () =>
+                {
+                    using GestorFlotaVehicular flota = new GestorFlotaVehicular();
+                    flota.RegistrarVehiculo(new VehiculoFlota("V1", "Van", "ABC-123", 100.0, 2.0, "ALM-01"));
+                    AsignadorCargaVehicular asignador = new AsignadorCargaVehicular(flota);
+                    ResultadoAsignacion r1 = asignador.AsignarPaqueteIndividual(new PaqueteEnvio("P-OK", 80.0, 1.5, 44100, NivelUrgencia.Express, "DOM-01"));
+                    ResultadoAsignacion r2 = asignador.AsignarPaqueteIndividual(new PaqueteEnvio("P-EX", 30.0, 0.5, 44100, NivelUrgencia.Estandar, "DOM-01"));
+                    VehiculoFlota? v1 = flota.BuscarPorId("V1");
+                    return $"{r1.Asignado}|{r2.Asignado}|{r2.IdVehiculoAsignado}|{v1?.CantidadPaquetes}|{v1?.PesoActualKg.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}";
+                });
+
+            Verificar("ASI-02", "Flota vacía rechaza paquete con SIN-VEHICULO sin registrar evento en auditoría.",
+                "False|SIN-VEHICULO|True", () =>
+                {
+                    using GestorFlotaVehicular flota = new GestorFlotaVehicular();
+                    using PilaAuditoria pila = new PilaAuditoria();
+                    AsignadorCargaVehicular asignador = new AsignadorCargaVehicular(flota);
+                    ResultadoAsignacion res = asignador.AsignarPaqueteIndividual(new PaqueteEnvio("P-1", 10.0, 0.5, 11000, NivelUrgencia.Express, "DOM-01"), pila);
+                    return $"{res.Asignado}|{res.IdVehiculoAsignado}|{pila.EstaVacia}";
+                });
+        }
+
+        private static void PruebasQuickSort()
+        {
+            Console.WriteLine();
+            Console.WriteLine("--- Ordenamiento QuickSort ---");
+
+            Verificar("QKS-01", "QuickSort sobre arreglo vacío (0 elementos).",
+                "True|0", () =>
+                {
+                    OrdenadorQuickSort ordenador = new OrdenadorQuickSort();
+                    PaqueteEnvio[] vacio = Array.Empty<PaqueteEnvio>();
+                    ordenador.Ordenar(vacio, CriterioOrdenamiento.PesoKg, out long comp, out _);
+                    return $"{ordenador.EstaOrdenado(vacio, CriterioOrdenamiento.PesoKg)}|{comp}";
+                });
+
+            Verificar("QKS-02", "QuickSort sobre arreglo de 1 elemento.",
+                "True|0", () =>
+                {
+                    OrdenadorQuickSort ordenador = new OrdenadorQuickSort();
+                    PaqueteEnvio[] uno = { Paquete("U-1", NivelUrgencia.Express) };
+                    ordenador.Ordenar(uno, CriterioOrdenamiento.PesoKg, out long comp, out _);
+                    return $"{ordenador.EstaOrdenado(uno, CriterioOrdenamiento.PesoKg)}|{comp}";
+                });
+
+            Verificar("QKS-03", "QuickSort sobre 500 elementos en orden inverso por PesoKg y CodigoPostal.",
+                "True|1.0|500.0|True", () =>
+                {
+                    OrdenadorQuickSort ordenador = new OrdenadorQuickSort();
+                    PaqueteEnvio[] inverso = new PaqueteEnvio[500];
+                    for (int i = 0; i < 500; i++)
+                        inverso[i] = new PaqueteEnvio($"INV-{i:D3}", 500.0 - i, 0.5, 50000 - i, NivelUrgencia.Estandar, "DOM-01");
+                    ordenador.Ordenar(inverso, CriterioOrdenamiento.PesoKg, out _, out _);
+                    bool okPeso = ordenador.EstaOrdenado(inverso, CriterioOrdenamiento.PesoKg);
+                    string minP = inverso[0].PesoKg.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+                    string maxP = inverso[499].PesoKg.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+                    ordenador.Ordenar(inverso, CriterioOrdenamiento.CodigoPostal, out _, out _);
+                    bool okCp = ordenador.EstaOrdenado(inverso, CriterioOrdenamiento.CodigoPostal);
+                    return $"{okPeso}|{minP}|{maxP}|{okCp}";
+                });
+
+            Verificar("QKS-04", "QuickSort sobre 500 elementos con 100% claves duplicadas (PesoKg, CodigoPostal y Urgencia).",
+                "True|True|True", () =>
+                {
+                    OrdenadorQuickSort ordenador = new OrdenadorQuickSort();
+                    PaqueteEnvio[] duplicados = new PaqueteEnvio[500];
+                    for (int i = 0; i < 500; i++)
+                        duplicados[i] = new PaqueteEnvio($"DUP-{i:D3}", 15.0, 0.4, 44100, NivelUrgencia.Prioritario, "DOM-01");
+                    ordenador.Ordenar(duplicados, CriterioOrdenamiento.PesoKg, out _, out _);
+                    bool okPeso = ordenador.EstaOrdenado(duplicados, CriterioOrdenamiento.PesoKg);
+                    ordenador.Ordenar(duplicados, CriterioOrdenamiento.CodigoPostal, out _, out _);
+                    bool okCp = ordenador.EstaOrdenado(duplicados, CriterioOrdenamiento.CodigoPostal);
+                    ordenador.Ordenar(duplicados, CriterioOrdenamiento.Urgencia, out _, out _);
+                    bool okUrg = ordenador.EstaOrdenado(duplicados, CriterioOrdenamiento.Urgencia);
+                    return $"{okPeso}|{okCp}|{okUrg}";
                 });
         }
     }
