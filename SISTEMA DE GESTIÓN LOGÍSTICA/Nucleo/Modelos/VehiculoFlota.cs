@@ -5,6 +5,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
     public sealed class VehiculoFlota : IDisposable
     {
         private readonly ListaDinamicaEnlazada<PaqueteEnvio> _paquetesAsignados;
+        private readonly ListaDinamicaEnlazada<string> _rastroVertices;
+        private string[] _rutaVertices;
+        private int _indicePasoActual;
         private bool _liberado;
 
         public string IdVehiculo { get; }
@@ -18,6 +21,10 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
         public string IdNodoActual { get; private set; }
         public EstadoVehiculo Estado { get; private set; }
         public bool EstaDisponible => Estado == EstadoVehiculo.Disponible;
+        public string[] RutaVertices => (string[])_rutaVertices.Clone();
+        public int IndicePasoActual => _indicePasoActual;
+        public bool TieneRutaActiva => Estado == EstadoVehiculo.EnRuta && _rutaVertices.Length > 0;
+        public bool PuedeAvanzarVertice => TieneRutaActiva && _indicePasoActual >= 0 && _indicePasoActual < _rutaVertices.Length - 1;
         public double PesoActualKg { get; private set; }
         public double PesoVolumetricoActualKg { get; private set; }
         public double VolumenActualM3 { get; private set; }
@@ -74,6 +81,10 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             IdNodoActual = IdNodoBase;
             Estado = EstadoVehiculo.Disponible;
             _paquetesAsignados = new ListaDinamicaEnlazada<PaqueteEnvio>();
+            _rastroVertices = new ListaDinamicaEnlazada<string>();
+            _rastroVertices.AgregarAlFinal(IdNodoActual);
+            _rutaVertices = Array.Empty<string>();
+            _indicePasoActual = -1;
         }
 
         public static VehiculoFlota CrearDesdeEstandar(
@@ -131,7 +142,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             CostoTotalCargaMxn = Math.Round(CostoTotalCargaMxn + paquete.CostoEnvioMxn, 2);
         }
 
-        public void EnviarARuta()
+        public void EnviarARuta(string[]? rutaVertices = null)
         {
             ValidarNoLiberado();
             if (Estado != EstadoVehiculo.Disponible)
@@ -143,7 +154,75 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
                 throw new InvalidOperationException($"El vehiculo '{IdVehiculo}' no tiene paquetes asignados para despachar.");
             }
 
+            if (rutaVertices != null && rutaVertices.Length > 0)
+            {
+                string[] limpia = new string[rutaVertices.Length];
+                for (int i = 0; i < rutaVertices.Length; i++)
+                {
+                    limpia[i] = rutaVertices[i].Trim().ToUpperInvariant();
+                }
+                _rutaVertices = limpia;
+                _indicePasoActual = 0;
+                IdNodoActual = _rutaVertices[0];
+            }
+            else
+            {
+                _rutaVertices = new[] { IdNodoActual };
+                _indicePasoActual = 0;
+            }
+
+            _rastroVertices.Limpiar();
+            _rastroVertices.AgregarAlFinal(IdNodoActual);
             Estado = EstadoVehiculo.EnRuta;
+        }
+
+        public bool AvanzarSiguienteVertice()
+        {
+            ValidarNoLiberado();
+            if (!PuedeAvanzarVertice)
+            {
+                return false;
+            }
+
+            _indicePasoActual++;
+            IdNodoActual = _rutaVertices[_indicePasoActual];
+            _rastroVertices.AgregarAlFinal(IdNodoActual);
+            return true;
+        }
+
+        public string[] ObtenerRastroVertices()
+        {
+            ValidarNoLiberado();
+            return _rastroVertices.CopiarAArreglo();
+        }
+
+        public string ObtenerRutaFormateada()
+        {
+            ValidarNoLiberado();
+            if (_rutaVertices.Length == 0)
+            {
+                return "Sin ruta";
+            }
+
+            string[] partes = new string[_rutaVertices.Length];
+            for (int i = 0; i < _rutaVertices.Length; i++)
+            {
+                partes[i] = i == _indicePasoActual && Estado == EstadoVehiculo.EnRuta
+                    ? $"[{_rutaVertices[i]}]"
+                    : _rutaVertices[i];
+            }
+
+            string ruta = string.Join(" -> ", partes);
+            return Estado == EstadoVehiculo.EnRuta
+                ? $"{ruta} ({_indicePasoActual + 1}/{_rutaVertices.Length})"
+                : ruta;
+        }
+
+        public string ObtenerRastroFormateado()
+        {
+            ValidarNoLiberado();
+            string[] rastro = _rastroVertices.CopiarAArreglo();
+            return rastro.Length == 0 ? IdNodoActual : string.Join(" -> ", rastro);
         }
 
         public void CompletarRutaYRegresar(string? nuevoNodoActual = null)
@@ -159,6 +238,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             {
                 IdNodoActual = nuevoNodoActual.Trim().ToUpperInvariant();
             }
+            _rutaVertices = Array.Empty<string>();
+            _indicePasoActual = -1;
             Estado = EstadoVehiculo.Disponible;
         }
 
@@ -209,6 +290,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             if (!_liberado)
             {
                 _paquetesAsignados.Dispose();
+                _rastroVertices.Dispose();
+                _rutaVertices = Array.Empty<string>();
+                _indicePasoActual = -1;
                 PesoActualKg = 0;
                 PesoVolumetricoActualKg = 0;
                 VolumenActualM3 = 0;

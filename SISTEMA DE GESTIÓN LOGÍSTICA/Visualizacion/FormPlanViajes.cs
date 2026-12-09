@@ -71,14 +71,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
                     $"{v.PorcentajeUsoPeso:F1}%",
                     $"{v.PorcentajeUsoVolumenUtil:F1}%",
                     v.FactorLimitante,
-                    $"${v.CostoTotalMxn:N2}",
                     v.ResumenGuias);
             }
 
             lblResumenPlan.Text =
                 $"Ruta: {plan.RutaOptima} | Camion: {plan.CamionBase.Descripcion} (Max {plan.CamionBase.CapacidadPesoKg:N0} kg / {plan.CapacidadVolumenUtilM3:F2} m3 util al {plan.FactorAprovechamientoVolumen * 100:F0}%)\r\n" +
                 $"Viajes necesarios: {plan.Viajes.Length:N0} | Cajas planificadas: {plan.TotalPaquetesPlanificados:N0} (Excedentes: {plan.TotalPaquetesExcedentes}) | " +
-                $"Peso Real: {plan.PesoRealAcumuladoKg:N1} kg | P. Vol: {plan.PesoVolumetricoAcumuladoKg:N1} kg | Facturable: {plan.PesoFacturableAcumuladoKg:N1} kg | Total: ${plan.CostoTotalEnviosMxn:N2} MXN";
+                $"Peso Real: {plan.PesoRealAcumuladoKg:N1} kg | P. Vol: {plan.PesoVolumetricoAcumuladoKg:N1} kg | Facturable: {plan.PesoFacturableAcumuladoKg:N1} kg";
         }
     }
 }

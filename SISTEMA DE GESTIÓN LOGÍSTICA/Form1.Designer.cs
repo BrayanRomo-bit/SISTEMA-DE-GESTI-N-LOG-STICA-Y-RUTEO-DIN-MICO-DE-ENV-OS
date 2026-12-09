@@ -43,7 +43,6 @@
             colAriDestino = new DataGridViewTextBoxColumn();
             colAriDistancia = new DataGridViewTextBoxColumn();
             colAriTiempo = new DataGridViewTextBoxColumn();
-            colAriPeaje = new DataGridViewTextBoxColumn();
             grpTablaNodos = new GroupBox();
             dgvNodos = new DataGridView();
             colNodoId = new DataGridViewTextBoxColumn();
@@ -114,6 +113,8 @@
             pnlAccionesVehiculo = new Panel();
             btnAlternarReparacion = new Button();
             btnRegresarVehiculo = new Button();
+            btnAvanzarVertice = new Button();
+            chkAutoPaso = new CheckBox();
             btnEnviarVehiculoRuta = new Button();
             dgvEstadoCargaFlota = new DataGridView();
             colEstVehId = new DataGridViewTextBoxColumn();
@@ -124,6 +125,19 @@
             colEstVehUsoPeso = new DataGridViewTextBoxColumn();
             colEstVehVol = new DataGridViewTextBoxColumn();
             colEstVehPaq = new DataGridViewTextBoxColumn();
+            colEstVehRuta = new DataGridViewTextBoxColumn();
+            colEstVehRastro = new DataGridViewTextBoxColumn();
+            pnlEdicionGrafo = new Panel();
+            lblEditVerticeSel = new Label();
+            txtEditNodoNombre = new TextBox();
+            cmbEditNodoTipo = new ComboBox();
+            btnGuardarVertice = new Button();
+            lblEditConectarCon = new Label();
+            cmbEditDestino = new ComboBox();
+            numEditDistancia = new NumericUpDown();
+            chkEditBidireccional = new CheckBox();
+            btnConectarVertice = new Button();
+            btnDesconectarVertice = new Button();
             grpResultadosAsignacion = new GroupBox();
             dgvResultadosAsignacion = new DataGridView();
             colAsigGuia = new DataGridViewTextBoxColumn();
@@ -222,6 +236,8 @@
             grpTrazaDijkstra.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvTrazaDijkstra).BeginInit();
             grpMapaRed.SuspendLayout();
+            pnlEdicionGrafo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numEditDistancia).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pbMapaGrafo).BeginInit();
             grpControlDijkstra.SuspendLayout();
             tabAsignacionCarga.SuspendLayout();
@@ -707,7 +723,7 @@
             dgvAristas.BackgroundColor = Color.White;
             dgvAristas.BorderStyle = BorderStyle.None;
             dgvAristas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvAristas.Columns.AddRange(new DataGridViewColumn[] { colAriOrigen, colAriDestino, colAriDistancia, colAriTiempo, colAriPeaje });
+            dgvAristas.Columns.AddRange(new DataGridViewColumn[] { colAriOrigen, colAriDestino, colAriDistancia, colAriTiempo });
             dgvAristas.Dock = DockStyle.Fill;
             dgvAristas.Location = new Point(3, 19);
             dgvAristas.MultiSelect = false;
@@ -733,10 +749,6 @@
             colAriTiempo.HeaderText = "Tiempo (min)";
             colAriTiempo.Name = "colAriTiempo";
             colAriTiempo.ReadOnly = true;
-
-            colAriPeaje.HeaderText = "Peaje (MXN)";
-            colAriPeaje.Name = "colAriPeaje";
-            colAriPeaje.ReadOnly = true;
 
             grpTablaFlota.BackColor = Color.White;
             grpTablaFlota.Controls.Add(dgvFlota);
@@ -886,21 +898,127 @@
 
             grpMapaRed.BackColor = Color.White;
             grpMapaRed.Controls.Add(pbMapaGrafo);
+            grpMapaRed.Controls.Add(pnlEdicionGrafo);
             grpMapaRed.Location = new Point(12, 98);
             grpMapaRed.Name = "grpMapaRed";
             grpMapaRed.Size = new Size(610, 504);
             grpMapaRed.TabIndex = 1;
             grpMapaRed.TabStop = false;
-            grpMapaRed.Text = "Topologia del Grafo Ponderado y Ruta Resaltada";
+            grpMapaRed.Text = "Topologia del Grafo (Clic en vertice para editar / Shift+Clic para destino)";
 
             pbMapaGrafo.BackColor = Color.White;
             pbMapaGrafo.Dock = DockStyle.Fill;
             pbMapaGrafo.Location = new Point(3, 19);
             pbMapaGrafo.Name = "pbMapaGrafo";
-            pbMapaGrafo.Size = new Size(604, 482);
+            pbMapaGrafo.Size = new Size(604, 404);
             pbMapaGrafo.TabIndex = 0;
             pbMapaGrafo.TabStop = false;
             pbMapaGrafo.Paint += pbMapaGrafo_Paint;
+            pbMapaGrafo.MouseClick += pbMapaGrafo_MouseClick;
+            pbMapaGrafo.MouseMove += pbMapaGrafo_MouseMove;
+
+            pnlEdicionGrafo.BackColor = Color.FromArgb(248, 249, 250);
+            pnlEdicionGrafo.BorderStyle = BorderStyle.FixedSingle;
+            pnlEdicionGrafo.Controls.Add(btnDesconectarVertice);
+            pnlEdicionGrafo.Controls.Add(btnConectarVertice);
+            pnlEdicionGrafo.Controls.Add(chkEditBidireccional);
+            pnlEdicionGrafo.Controls.Add(numEditDistancia);
+            pnlEdicionGrafo.Controls.Add(cmbEditDestino);
+            pnlEdicionGrafo.Controls.Add(lblEditConectarCon);
+            pnlEdicionGrafo.Controls.Add(btnGuardarVertice);
+            pnlEdicionGrafo.Controls.Add(cmbEditNodoTipo);
+            pnlEdicionGrafo.Controls.Add(txtEditNodoNombre);
+            pnlEdicionGrafo.Controls.Add(lblEditVerticeSel);
+            pnlEdicionGrafo.Dock = DockStyle.Bottom;
+            pnlEdicionGrafo.Location = new Point(3, 423);
+            pnlEdicionGrafo.Name = "pnlEdicionGrafo";
+            pnlEdicionGrafo.Size = new Size(604, 78);
+            pnlEdicionGrafo.TabIndex = 1;
+
+            lblEditVerticeSel.AutoSize = true;
+            lblEditVerticeSel.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
+            lblEditVerticeSel.ForeColor = Color.FromArgb(37, 99, 235);
+            lblEditVerticeSel.Location = new Point(8, 10);
+            lblEditVerticeSel.Name = "lblEditVerticeSel";
+            lblEditVerticeSel.Size = new Size(140, 15);
+            lblEditVerticeSel.Text = "Vertice: (clic en grafo)";
+
+            txtEditNodoNombre.Location = new Point(156, 7);
+            txtEditNodoNombre.Name = "txtEditNodoNombre";
+            txtEditNodoNombre.PlaceholderText = "Nombre del vertice";
+            txtEditNodoNombre.Size = new Size(185, 23);
+            txtEditNodoNombre.TabIndex = 0;
+
+            cmbEditNodoTipo.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbEditNodoTipo.Location = new Point(347, 7);
+            cmbEditNodoTipo.Name = "cmbEditNodoTipo";
+            cmbEditNodoTipo.Size = new Size(140, 23);
+            cmbEditNodoTipo.TabIndex = 1;
+
+            btnGuardarVertice.BackColor = Color.FromArgb(52, 73, 94);
+            btnGuardarVertice.FlatStyle = FlatStyle.Flat;
+            btnGuardarVertice.ForeColor = Color.White;
+            btnGuardarVertice.Location = new Point(494, 6);
+            btnGuardarVertice.Name = "btnGuardarVertice";
+            btnGuardarVertice.Size = new Size(100, 25);
+            btnGuardarVertice.TabIndex = 2;
+            btnGuardarVertice.Text = "Guardar";
+            btnGuardarVertice.UseVisualStyleBackColor = false;
+            btnGuardarVertice.Click += btnGuardarVertice_Click;
+
+            lblEditConectarCon.AutoSize = true;
+            lblEditConectarCon.Location = new Point(8, 44);
+            lblEditConectarCon.Name = "lblEditConectarCon";
+            lblEditConectarCon.Size = new Size(65, 15);
+            lblEditConectarCon.Text = "Conexion:";
+
+            cmbEditDestino.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbEditDestino.Location = new Point(76, 41);
+            cmbEditDestino.Name = "cmbEditDestino";
+            cmbEditDestino.Size = new Size(105, 23);
+            cmbEditDestino.TabIndex = 3;
+            cmbEditDestino.SelectedIndexChanged += cmbEditDestino_SelectedIndexChanged;
+
+            numEditDistancia.DecimalPlaces = 1;
+            numEditDistancia.Location = new Point(187, 41);
+            numEditDistancia.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
+            numEditDistancia.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numEditDistancia.Name = "numEditDistancia";
+            numEditDistancia.Size = new Size(72, 23);
+            numEditDistancia.TabIndex = 4;
+            numEditDistancia.Value = new decimal(new int[] { 100, 0, 0, 0 });
+
+            chkEditBidireccional.AutoSize = true;
+            chkEditBidireccional.Checked = true;
+            chkEditBidireccional.CheckState = CheckState.Checked;
+            chkEditBidireccional.Location = new Point(265, 44);
+            chkEditBidireccional.Name = "chkEditBidireccional";
+            chkEditBidireccional.Size = new Size(62, 19);
+            chkEditBidireccional.TabIndex = 5;
+            chkEditBidireccional.Text = "Bidir.";
+            chkEditBidireccional.UseVisualStyleBackColor = true;
+
+            btnConectarVertice.BackColor = Color.FromArgb(22, 160, 133);
+            btnConectarVertice.FlatStyle = FlatStyle.Flat;
+            btnConectarVertice.ForeColor = Color.White;
+            btnConectarVertice.Location = new Point(334, 40);
+            btnConectarVertice.Name = "btnConectarVertice";
+            btnConectarVertice.Size = new Size(135, 25);
+            btnConectarVertice.TabIndex = 6;
+            btnConectarVertice.Text = "Conectar / Editar";
+            btnConectarVertice.UseVisualStyleBackColor = false;
+            btnConectarVertice.Click += btnConectarVertice_Click;
+
+            btnDesconectarVertice.BackColor = Color.FromArgb(240, 242, 245);
+            btnDesconectarVertice.FlatStyle = FlatStyle.Flat;
+            btnDesconectarVertice.ForeColor = Color.FromArgb(180, 40, 40);
+            btnDesconectarVertice.Location = new Point(475, 40);
+            btnDesconectarVertice.Name = "btnDesconectarVertice";
+            btnDesconectarVertice.Size = new Size(119, 25);
+            btnDesconectarVertice.TabIndex = 7;
+            btnDesconectarVertice.Text = "Desconectar";
+            btnDesconectarVertice.UseVisualStyleBackColor = false;
+            btnDesconectarVertice.Click += btnDesconectarVertice_Click;
 
             grpTrazaDijkstra.BackColor = Color.White;
             grpTrazaDijkstra.Controls.Add(dgvTrazaDijkstra);
@@ -1342,6 +1460,8 @@
             grpEstadoVehiculosCarga.Text = "Estado y Capacidad de la Flota";
 
             pnlAccionesVehiculo.BackColor = Color.FromArgb(248, 249, 250);
+            pnlAccionesVehiculo.Controls.Add(chkAutoPaso);
+            pnlAccionesVehiculo.Controls.Add(btnAvanzarVertice);
             pnlAccionesVehiculo.Controls.Add(btnAlternarReparacion);
             pnlAccionesVehiculo.Controls.Add(btnRegresarVehiculo);
             pnlAccionesVehiculo.Controls.Add(btnEnviarVehiculoRuta);
@@ -1356,19 +1476,30 @@
             btnEnviarVehiculoRuta.ForeColor = Color.White;
             btnEnviarVehiculoRuta.Location = new Point(8, 5);
             btnEnviarVehiculoRuta.Name = "btnEnviarVehiculoRuta";
-            btnEnviarVehiculoRuta.Size = new Size(150, 28);
+            btnEnviarVehiculoRuta.Size = new Size(125, 28);
             btnEnviarVehiculoRuta.TabIndex = 0;
             btnEnviarVehiculoRuta.Text = "Enviar a Ruta";
             btnEnviarVehiculoRuta.UseVisualStyleBackColor = false;
             btnEnviarVehiculoRuta.Click += btnEnviarVehiculoRuta_Click;
 
+            btnAvanzarVertice.BackColor = Color.FromArgb(22, 160, 133);
+            btnAvanzarVertice.FlatStyle = FlatStyle.Flat;
+            btnAvanzarVertice.ForeColor = Color.White;
+            btnAvanzarVertice.Location = new Point(139, 5);
+            btnAvanzarVertice.Name = "btnAvanzarVertice";
+            btnAvanzarVertice.Size = new Size(135, 28);
+            btnAvanzarVertice.TabIndex = 1;
+            btnAvanzarVertice.Text = "Avanzar Vertice";
+            btnAvanzarVertice.UseVisualStyleBackColor = false;
+            btnAvanzarVertice.Click += btnAvanzarVertice_Click;
+
             btnRegresarVehiculo.BackColor = Color.FromArgb(240, 242, 245);
             btnRegresarVehiculo.FlatStyle = FlatStyle.Flat;
             btnRegresarVehiculo.ForeColor = Color.FromArgb(33, 37, 41);
-            btnRegresarVehiculo.Location = new Point(166, 5);
+            btnRegresarVehiculo.Location = new Point(280, 5);
             btnRegresarVehiculo.Name = "btnRegresarVehiculo";
-            btnRegresarVehiculo.Size = new Size(165, 28);
-            btnRegresarVehiculo.TabIndex = 1;
+            btnRegresarVehiculo.Size = new Size(150, 28);
+            btnRegresarVehiculo.TabIndex = 2;
             btnRegresarVehiculo.Text = "Completar / Regresar";
             btnRegresarVehiculo.UseVisualStyleBackColor = false;
             btnRegresarVehiculo.Click += btnRegresarVehiculo_Click;
@@ -1376,13 +1507,22 @@
             btnAlternarReparacion.BackColor = Color.FromArgb(240, 242, 245);
             btnAlternarReparacion.FlatStyle = FlatStyle.Flat;
             btnAlternarReparacion.ForeColor = Color.FromArgb(33, 37, 41);
-            btnAlternarReparacion.Location = new Point(339, 5);
+            btnAlternarReparacion.Location = new Point(436, 5);
             btnAlternarReparacion.Name = "btnAlternarReparacion";
-            btnAlternarReparacion.Size = new Size(165, 28);
-            btnAlternarReparacion.TabIndex = 2;
+            btnAlternarReparacion.Size = new Size(140, 28);
+            btnAlternarReparacion.TabIndex = 3;
             btnAlternarReparacion.Text = "Reparacion / Disp.";
             btnAlternarReparacion.UseVisualStyleBackColor = false;
             btnAlternarReparacion.Click += btnAlternarReparacion_Click;
+
+            chkAutoPaso.AutoSize = true;
+            chkAutoPaso.Location = new Point(586, 10);
+            chkAutoPaso.Name = "chkAutoPaso";
+            chkAutoPaso.Size = new Size(128, 19);
+            chkAutoPaso.TabIndex = 4;
+            chkAutoPaso.Text = "Auto Paso (1s)";
+            chkAutoPaso.UseVisualStyleBackColor = true;
+            chkAutoPaso.CheckedChanged += chkAutoPaso_CheckedChanged;
 
             dgvEstadoCargaFlota.AllowUserToAddRows = false;
             dgvEstadoCargaFlota.AllowUserToDeleteRows = false;
@@ -1390,7 +1530,7 @@
             dgvEstadoCargaFlota.BackgroundColor = Color.White;
             dgvEstadoCargaFlota.BorderStyle = BorderStyle.None;
             dgvEstadoCargaFlota.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvEstadoCargaFlota.Columns.AddRange(new DataGridViewColumn[] { colEstVehId, colEstVehModelo, colEstVehEstado, colEstVehUbicacion, colEstVehPeso, colEstVehUsoPeso, colEstVehVol, colEstVehPaq });
+            dgvEstadoCargaFlota.Columns.AddRange(new DataGridViewColumn[] { colEstVehId, colEstVehModelo, colEstVehEstado, colEstVehUbicacion, colEstVehPeso, colEstVehUsoPeso, colEstVehVol, colEstVehPaq, colEstVehRuta, colEstVehRastro });
             dgvEstadoCargaFlota.Dock = DockStyle.Fill;
             dgvEstadoCargaFlota.Location = new Point(3, 19);
             dgvEstadoCargaFlota.Name = "dgvEstadoCargaFlota";
@@ -1435,10 +1575,20 @@
             colEstVehVol.Name = "colEstVehVol";
             colEstVehVol.ReadOnly = true;
 
-            colEstVehPaq.FillWeight = 9F;
+            colEstVehPaq.FillWeight = 6F;
             colEstVehPaq.HeaderText = "Cajas";
             colEstVehPaq.Name = "colEstVehPaq";
             colEstVehPaq.ReadOnly = true;
+
+            colEstVehRuta.FillWeight = 22F;
+            colEstVehRuta.HeaderText = "Ruta (Vertices)";
+            colEstVehRuta.Name = "colEstVehRuta";
+            colEstVehRuta.ReadOnly = true;
+
+            colEstVehRastro.FillWeight = 20F;
+            colEstVehRastro.HeaderText = "Rastro por Vertice";
+            colEstVehRastro.Name = "colEstVehRastro";
+            colEstVehRastro.ReadOnly = true;
 
             tabBenchmarks.BackColor = Color.FromArgb(245, 246, 248);
             tabBenchmarks.Controls.Add(grpGraficaRendimiento);
@@ -1693,6 +1843,9 @@
             grpTrazaDijkstra.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvTrazaDijkstra).EndInit();
             grpMapaRed.ResumeLayout(false);
+            pnlEdicionGrafo.ResumeLayout(false);
+            pnlEdicionGrafo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numEditDistancia).EndInit();
             ((System.ComponentModel.ISupportInitialize)pbMapaGrafo).EndInit();
             grpControlDijkstra.ResumeLayout(false);
             grpControlDijkstra.PerformLayout();
@@ -1785,7 +1938,6 @@
         private DataGridViewTextBoxColumn colAriDestino;
         private DataGridViewTextBoxColumn colAriDistancia;
         private DataGridViewTextBoxColumn colAriTiempo;
-        private DataGridViewTextBoxColumn colAriPeaje;
         private GroupBox grpTablaFlota;
         private DataGridView dgvFlota;
         private DataGridViewTextBoxColumn colFlotaId;
@@ -1873,6 +2025,21 @@
         private DataGridViewTextBoxColumn colEstVehUsoPeso;
         private DataGridViewTextBoxColumn colEstVehVol;
         private DataGridViewTextBoxColumn colEstVehPaq;
+        private Panel pnlEdicionGrafo;
+        private Label lblEditVerticeSel;
+        private TextBox txtEditNodoNombre;
+        private ComboBox cmbEditNodoTipo;
+        private Button btnGuardarVertice;
+        private Label lblEditConectarCon;
+        private ComboBox cmbEditDestino;
+        private NumericUpDown numEditDistancia;
+        private CheckBox chkEditBidireccional;
+        private Button btnConectarVertice;
+        private Button btnDesconectarVertice;
+        private Button btnAvanzarVertice;
+        private CheckBox chkAutoPaso;
+        private DataGridViewTextBoxColumn colEstVehRuta;
+        private DataGridViewTextBoxColumn colEstVehRastro;
         private TabPage tabBenchmarks;
         private GroupBox grpControlBenchmark;
         private Label lblCriterioOrden;

@@ -30,6 +30,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private ResultadoDijkstra? _ultimoResultadoDijkstra;
         private ResultadoBenchmarkOrdenamiento[] _ultimosResultadosOrdenamiento;
         private ResultadoBenchmarkBusqueda[] _ultimosResultadosBusqueda;
+        private string? _idNodoSeleccionadoGrafo;
+        private string? _idNodoDestinoEdicionGrafo;
+        private readonly System.Windows.Forms.Timer _timerAutoPaso;
 
         public Form1()
         {
@@ -53,6 +56,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
             _ultimosResultadosOrdenamiento = Array.Empty<ResultadoBenchmarkOrdenamiento>();
             _ultimosResultadosBusqueda = Array.Empty<ResultadoBenchmarkBusqueda>();
+            _timerAutoPaso = new System.Windows.Forms.Timer { Interval = 1000 };
+            _timerAutoPaso.Tick += TimerAutoPaso_Tick;
         }
 
         private void Form1_Load(object? sender, EventArgs e)
@@ -65,6 +70,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private void CargarCatalogosCombos()
         {
             cmbNodoTipo.DataSource = Enum.GetValues(typeof(TipoNodoLogistico));
+            cmbEditNodoTipo.DataSource = Enum.GetValues(typeof(TipoNodoLogistico));
             cmbPaqUrgencia.DataSource = Enum.GetValues(typeof(NivelUrgencia));
             cmbCriterioOrden.DataSource = Enum.GetValues(typeof(CriterioOrdenamiento));
             cmbPrioridadReparto.DataSource = Enum.GetValues(typeof(PrioridadReparto));
@@ -114,8 +120,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     a.IdOrigen,
                     a.IdDestino,
                     a.DistanciaKm.ToString("F1", CultureInfo.InvariantCulture),
-                    a.TiempoEstimadoMin.ToString("F1", CultureInfo.InvariantCulture),
-                    a.CostoPeaje.ToString("F2", CultureInfo.InvariantCulture));
+                    a.TiempoEstimadoMin.ToString("F1", CultureInfo.InvariantCulture));
             }
 
             dgvFlota.Rows.Clear();
@@ -140,7 +145,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     $"{v.PesoActualKg:F1} / {v.CapacidadPesoKg:F1}",
                     $"{v.PorcentajeUsoPeso:F1}%",
                     $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenUtilM3:F2}",
-                    v.CantidadPaquetes);
+                    v.CantidadPaquetes,
+                    v.ObtenerRutaFormateada(),
+                    v.ObtenerRastroFormateado());
             }
 
             string[] idsNodos = new string[nodos.Length];
@@ -155,6 +162,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             ActualizarComboConservandoSeleccion(cmbRutaDestino, idsNodos);
             ActualizarComboConservandoSeleccion(cmbPaqOrigen, idsNodos);
             ActualizarComboConservandoSeleccion(cmbPaqDestino, idsNodos);
+            ActualizarPanelEdicionGrafo();
 
             pbMapaGrafo.Invalidate();
         }
@@ -398,7 +406,207 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void pbMapaGrafo_Paint(object? sender, PaintEventArgs e)
         {
-            _renderizadorGrafo.Dibujar(e.Graphics, pbMapaGrafo.ClientRectangle, _grafoLogistico, _ultimoResultadoDijkstra);
+            _renderizadorGrafo.Dibujar(
+                e.Graphics,
+                pbMapaGrafo.ClientRectangle,
+                _grafoLogistico,
+                _ultimoResultadoDijkstra,
+                _gestorFlota.ObtenerFlota(),
+                _idNodoSeleccionadoGrafo,
+                _idNodoDestinoEdicionGrafo);
+        }
+
+        private void pbMapaGrafo_MouseMove(object? sender, MouseEventArgs e)
+        {
+            NodoDistribucion? nodo = _renderizadorGrafo.ObtenerNodoEnPunto(pbMapaGrafo.ClientRectangle, _grafoLogistico, e.Location);
+            pbMapaGrafo.Cursor = nodo != null ? Cursors.Hand : Cursors.Default;
+        }
+
+        private void pbMapaGrafo_MouseClick(object? sender, MouseEventArgs e)
+        {
+            NodoDistribucion? nodo = _renderizadorGrafo.ObtenerNodoEnPunto(pbMapaGrafo.ClientRectangle, _grafoLogistico, e.Location);
+            if (nodo == null)
+            {
+                return;
+            }
+
+            bool esDestinoSecundario = (e.Button == MouseButtons.Right || ModifierKeys.HasFlag(Keys.Shift))
+                                       && !string.IsNullOrWhiteSpace(_idNodoSeleccionadoGrafo)
+                                       && !string.Equals(_idNodoSeleccionadoGrafo, nodo.Id, StringComparison.OrdinalIgnoreCase);
+
+            if (esDestinoSecundario)
+            {
+                _idNodoDestinoEdicionGrafo = nodo.Id;
+                if (cmbEditDestino.Items.Contains(nodo.Id))
+                {
+                    cmbEditDestino.SelectedItem = nodo.Id;
+                }
+                pbMapaGrafo.Invalidate();
+                ActualizarBarraEstado($"Destino de conexion seleccionado: {_idNodoSeleccionadoGrafo} -> {nodo.Id}.");
+                return;
+            }
+
+            _idNodoSeleccionadoGrafo = nodo.Id;
+            _idNodoDestinoEdicionGrafo = null;
+            ActualizarPanelEdicionGrafo();
+            pbMapaGrafo.Invalidate();
+            ActualizarBarraEstado($"Vertice '{nodo.Id}' ({nodo.Nombre}) seleccionado para editar.");
+        }
+
+        private void ActualizarPanelEdicionGrafo()
+        {
+            NodoDistribucion? nodoSel = string.IsNullOrWhiteSpace(_idNodoSeleccionadoGrafo)
+                ? null
+                : _grafoLogistico.BuscarNodo(_idNodoSeleccionadoGrafo);
+
+            bool haySeleccion = nodoSel != null;
+            txtEditNodoNombre.Enabled = haySeleccion;
+            cmbEditNodoTipo.Enabled = haySeleccion;
+            btnGuardarVertice.Enabled = haySeleccion;
+            cmbEditDestino.Enabled = haySeleccion;
+            numEditDistancia.Enabled = haySeleccion;
+            chkEditBidireccional.Enabled = haySeleccion;
+            btnConectarVertice.Enabled = haySeleccion;
+            btnDesconectarVertice.Enabled = haySeleccion;
+
+            if (!haySeleccion || nodoSel == null)
+            {
+                _idNodoSeleccionadoGrafo = null;
+                _idNodoDestinoEdicionGrafo = null;
+                lblEditVerticeSel.Text = "Vertice: (clic en grafo)";
+                txtEditNodoNombre.Clear();
+                cmbEditDestino.Items.Clear();
+                return;
+            }
+
+            lblEditVerticeSel.Text = $"Vertice: {nodoSel.Id}";
+            txtEditNodoNombre.Text = nodoSel.Nombre;
+            cmbEditNodoTipo.SelectedItem = nodoSel.Tipo;
+
+            NodoDistribucion[] todos = _grafoLogistico.ObtenerTodosLosNodos();
+            string[] otros = Array.FindAll(Array.ConvertAll(todos, n => n.Id), id => !string.Equals(id, nodoSel.Id, StringComparison.OrdinalIgnoreCase));
+            ActualizarComboConservandoSeleccion(cmbEditDestino, otros);
+            SincronizarDistanciaConexionSeleccionada();
+        }
+
+        private void cmbEditDestino_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            _idNodoDestinoEdicionGrafo = cmbEditDestino.SelectedItem?.ToString();
+            SincronizarDistanciaConexionSeleccionada();
+            pbMapaGrafo.Invalidate();
+        }
+
+        private void SincronizarDistanciaConexionSeleccionada()
+        {
+            if (string.IsNullOrWhiteSpace(_idNodoSeleccionadoGrafo))
+            {
+                return;
+            }
+
+            string? destino = cmbEditDestino.SelectedItem?.ToString();
+            if (string.IsNullOrWhiteSpace(destino))
+            {
+                return;
+            }
+
+            int idxOrigen = _grafoLogistico.ObtenerIndiceNodo(_idNodoSeleccionadoGrafo);
+            if (idxOrigen < 0)
+            {
+                return;
+            }
+
+            AristaVial[] adyacentes = _grafoLogistico.ObtenerAdyacentesPorIndice(idxOrigen);
+            for (int i = 0; i < adyacentes.Length; i++)
+            {
+                if (string.Equals(adyacentes[i].IdDestino, destino, StringComparison.OrdinalIgnoreCase))
+                {
+                    decimal val = (decimal)adyacentes[i].DistanciaKm;
+                    numEditDistancia.Value = Math.Clamp(val, numEditDistancia.Minimum, numEditDistancia.Maximum);
+                    return;
+                }
+            }
+        }
+
+        private void btnGuardarVertice_Click(object? sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_idNodoSeleccionadoGrafo))
+            {
+                return;
+            }
+
+            NodoDistribucion? nodo = _grafoLogistico.BuscarNodo(_idNodoSeleccionadoGrafo);
+            if (nodo == null)
+            {
+                return;
+            }
+
+            try
+            {
+                TipoNodoLogistico tipo = cmbEditNodoTipo.SelectedItem is TipoNodoLogistico t ? t : nodo.Tipo;
+                nodo.ActualizarDatos(txtEditNodoNombre.Text, tipo, nodo.CodigoPostal);
+                RefrescarVistasRedYFlota();
+                ActualizarBarraEstado($"Vertice '{nodo.Id}' actualizado.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Editar Vertice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnConectarVertice_Click(object? sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_idNodoSeleccionadoGrafo))
+            {
+                return;
+            }
+
+            string? destino = cmbEditDestino.SelectedItem?.ToString();
+            if (string.IsNullOrWhiteSpace(destino))
+            {
+                MessageBox.Show("Seleccione un vertice destino para conectar.", "Conexion de Vertices", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                double distancia = (double)numEditDistancia.Value;
+                double tiempo = Math.Round(distancia * 1.15, 1);
+                AristaVial arista = new AristaVial(_idNodoSeleccionadoGrafo, destino, distancia, tiempo);
+                _grafoLogistico.AgregarArista(arista, chkEditBidireccional.Checked);
+                RefrescarVistasRedYFlota();
+                EjecutarCalculoDijkstra();
+                ActualizarBarraEstado($"Conexion {_idNodoSeleccionadoGrafo} -> {destino} ({distancia:F1} km) guardada.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Conexion de Vertices", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnDesconectarVertice_Click(object? sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_idNodoSeleccionadoGrafo))
+            {
+                return;
+            }
+
+            string? destino = cmbEditDestino.SelectedItem?.ToString();
+            if (string.IsNullOrWhiteSpace(destino))
+            {
+                return;
+            }
+
+            if (_grafoLogistico.EliminarArista(_idNodoSeleccionadoGrafo, destino, chkEditBidireccional.Checked))
+            {
+                _ultimoResultadoDijkstra = null;
+                RefrescarVistasRedYFlota();
+                EjecutarCalculoDijkstra();
+                ActualizarBarraEstado($"Conexion {_idNodoSeleccionadoGrafo} -> {destino} eliminada.");
+            }
+            else
+            {
+                MessageBox.Show($"No existe conexion directa de {_idNodoSeleccionadoGrafo} a {destino}.", "Desconectar Vertices", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         private void PaqueteParametros_Changed(object? sender, EventArgs e)
@@ -418,7 +626,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
             lblPreviewVolumetrico.Text =
                 $"Vol: {cot.VolumenM3:F3} m3 | P.Vol: {cot.PesoVolumetricoKg:F1} kg\r\n" +
-                $"Cobro: {cot.BaseCobro} ({cot.PesoFacturableKg:F1} kg) | Tarifa: ${cot.CostoEnvioMxn:N2} MXN";
+                $"Base: {cot.BaseCobro} ({cot.PesoFacturableKg:F1} kg)";
         }
 
         private void btnEncolarPaquete_Click(object? sender, EventArgs e)
@@ -457,7 +665,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 _colaEntrada.Encolar(paquete);
                 txtPaqGuia.Clear();
                 RefrescarVistaColaPendiente();
-                ActualizarBarraEstado($"Paquete '{paquete.NumeroGuia}' encolado ({paquete.IdNodoOrigen}->{paquete.IdNodoDestino} | ${paquete.CostoEnvioMxn:N2} MXN).");
+                ActualizarBarraEstado($"Paquete '{paquete.NumeroGuia}' encolado ({paquete.IdNodoOrigen}->{paquete.IdNodoDestino}).");
             }
             catch (Exception ex)
             {
@@ -616,13 +824,131 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     return;
                 }
 
-                vehiculo.EnviarARuta();
+                string[] rutaVertices = ConstruirRutaVerticesCamion(vehiculo);
+                vehiculo.EnviarARuta(rutaVertices);
+                _pilaAuditoria.Registrar(new RegistroAuditoria(
+                    TipoOperacionAuditoria.CambioEstado,
+                    vehiculo.IdVehiculo,
+                    EstadoPedido.Asignado,
+                    EstadoPedido.EnRuta,
+                    $"Salida a ruta por vertices: {string.Join(" -> ", rutaVertices)}"));
                 RefrescarVistasRedYFlota();
-                ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' enviado a ruta ({vehiculo.CantidadPaquetes} cajas).");
+                ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' enviado a ruta: {string.Join(" -> ", rutaVertices)}.");
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Enviar a Ruta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private string[] ConstruirRutaVerticesCamion(VehiculoFlota vehiculo)
+        {
+            List<string> rutaCompleta = new List<string> { vehiculo.IdNodoActual };
+            string cursor = vehiculo.IdNodoActual;
+
+            PaqueteEnvio[] paquetes = vehiculo.ObtenerPaquetesAsignados();
+            List<string> destinosUnicos = new List<string>();
+            for (int i = 0; i < paquetes.Length; i++)
+            {
+                string dest = paquetes[i].IdNodoDestino;
+                if (!string.IsNullOrWhiteSpace(dest) &&
+                    !destinosUnicos.Exists(d => string.Equals(d, dest, StringComparison.OrdinalIgnoreCase)))
+                {
+                    destinosUnicos.Add(dest);
+                }
+            }
+
+            for (int i = 0; i < destinosUnicos.Count; i++)
+            {
+                string dest = destinosUnicos[i];
+                if (string.Equals(cursor, dest, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    ResultadoDijkstra tramo = _motorDijkstra.CalcularRutaOptima(_grafoLogistico, cursor, dest, _reconstructorRuta);
+                    if (tramo.EsAlcanzable && tramo.RutaNodos.Length > 1)
+                    {
+                        for (int k = 1; k < tramo.RutaNodos.Length; k++)
+                        {
+                            rutaCompleta.Add(tramo.RutaNodos[k]);
+                        }
+                        cursor = dest;
+                    }
+                }
+                catch
+                {
+                    // Si un destino no existe en el grafo, continuamos con los demas
+                }
+            }
+
+            if (rutaCompleta.Count == 1 && _ultimoResultadoDijkstra != null && _ultimoResultadoDijkstra.EsAlcanzable && _ultimoResultadoDijkstra.RutaNodos.Length > 1)
+            {
+                return _ultimoResultadoDijkstra.RutaNodos;
+            }
+
+            return rutaCompleta.ToArray();
+        }
+
+        private void btnAvanzarVertice_Click(object? sender, EventArgs e)
+        {
+            VehiculoFlota? vehiculo = ObtenerVehiculoSeleccionado();
+            if (vehiculo == null)
+            {
+                return;
+            }
+
+            if (vehiculo.Estado != EstadoVehiculo.EnRuta)
+            {
+                MessageBox.Show($"El vehiculo '{vehiculo.IdVehiculo}' debe estar EnRuta para avanzar por vertices.", "Avanzar Vertice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (vehiculo.AvanzarSiguienteVertice())
+            {
+                _pilaAuditoria.Registrar(new RegistroAuditoria(
+                    TipoOperacionAuditoria.CambioEstado,
+                    vehiculo.IdVehiculo,
+                    EstadoPedido.EnRuta,
+                    EstadoPedido.EnRuta,
+                    $"Avance a vertice {vehiculo.IdNodoActual} | Rastro: {vehiculo.ObtenerRastroFormateado()}"));
+                RefrescarVistasRedYFlota();
+                ActualizarBarraEstado($"'{vehiculo.IdVehiculo}' avanzo a '{vehiculo.IdNodoActual}' | Rastro: {vehiculo.ObtenerRastroFormateado()}");
+            }
+            else
+            {
+                MessageBox.Show($"'{vehiculo.IdVehiculo}' ya llego al ultimo vertice de su ruta ({vehiculo.IdNodoActual}).", "Ruta Completada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void chkAutoPaso_CheckedChanged(object? sender, EventArgs e)
+        {
+            _timerAutoPaso.Enabled = chkAutoPaso.Checked;
+        }
+
+        private void TimerAutoPaso_Tick(object? sender, EventArgs e)
+        {
+            VehiculoFlota[] flota = _gestorFlota.ObtenerFlota();
+            bool huboAvance = false;
+
+            for (int i = 0; i < flota.Length; i++)
+            {
+                VehiculoFlota v = flota[i];
+                if (v.PuedeAvanzarVertice && v.AvanzarSiguienteVertice())
+                {
+                    huboAvance = true;
+                }
+            }
+
+            if (huboAvance)
+            {
+                RefrescarVistasRedYFlota();
+            }
+            else
+            {
+                chkAutoPaso.Checked = false;
             }
         }
 
@@ -804,6 +1130,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void LiberarRecursosDominio()
         {
+            _timerAutoPaso.Stop();
+            _timerAutoPaso.Dispose();
             _grafoLogistico.Dispose();
             _gestorFlota.Dispose();
             _colaEntrada.Dispose();

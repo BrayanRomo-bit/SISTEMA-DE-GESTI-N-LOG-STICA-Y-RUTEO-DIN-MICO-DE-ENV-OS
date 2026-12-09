@@ -143,7 +143,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 paquete.NumeroGuia,
                 EstadoPedido.EnCola,
                 EstadoPedido.Asignado,
-                $"Asignado a {mejorCandidato.IdVehiculo} @ {mejorCandidato.IdNodoActual} ({paquete.PesoKg:F1} kg / {paquete.VolumenM3:F2} m3 | ${paquete.CostoEnvioMxn:F2})"));
+                $"Asignado a {mejorCandidato.IdVehiculo} @ {mejorCandidato.IdNodoActual} ({paquete.PesoKg:F1} kg / {paquete.VolumenM3:F2} m3)"));
 
             return new ResultadoAsignacion(
                 paquete.NumeroGuia,
@@ -152,7 +152,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 paquete.VolumenM3,
                 true,
                 mejorCandidato.IdVehiculo,
-                $"Cobro {paquete.BaseCobro} ({paquete.PesoFacturableKg:F1} kg | ${paquete.CostoEnvioMxn:N2}) - Uso {mejorCandidato.PorcentajeUsoPeso:F1}% peso / {mejorCandidato.PorcentajeUsoVolumen:F1}% vol.",
+                $"Base {paquete.BaseCobro} ({paquete.PesoFacturableKg:F1} kg) - Uso {mejorCandidato.PorcentajeUsoPeso:F1}% peso / {mejorCandidato.PorcentajeUsoVolumen:F1}% vol.",
                 paquete.PesoVolumetricoKg,
                 paquete.PesoFacturableKg,
                 paquete.BaseCobro,

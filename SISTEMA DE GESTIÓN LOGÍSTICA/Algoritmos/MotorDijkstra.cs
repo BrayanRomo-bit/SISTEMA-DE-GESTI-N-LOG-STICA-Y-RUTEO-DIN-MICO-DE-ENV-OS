@@ -9,10 +9,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Algoritmos
 {
     public sealed class MotorDijkstra : IAlgoritmoRuteo
     {
-        public ResultadoDijkstra CalcularRutaOptima(
-            IGrafoPonderado grafo,
-            string idOrigen,
-            string idDestino,
+        public ResultadoDijkstra CalcularRutaOptima(IGrafoPonderado grafo, string idOrigen, string idDestino,
             IReconstructorRuta? reconstructorExterno = null)
         {
             if (grafo == null)

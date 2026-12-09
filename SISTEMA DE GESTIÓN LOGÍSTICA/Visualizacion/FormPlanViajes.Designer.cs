@@ -36,7 +36,6 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             colViajeUsoPeso = new DataGridViewTextBoxColumn();
             colViajeUsoVol = new DataGridViewTextBoxColumn();
             colViajeLimitante = new DataGridViewTextBoxColumn();
-            colViajeCosto = new DataGridViewTextBoxColumn();
             colViajeGuias = new DataGridViewTextBoxColumn();
             grpConfiguracion.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numAprovechamiento).BeginInit();
@@ -123,7 +122,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             dgvViajes.BackgroundColor = Color.White;
             dgvViajes.BorderStyle = BorderStyle.FixedSingle;
             dgvViajes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvViajes.Columns.AddRange(new DataGridViewColumn[] { colViajeNum, colViajeCajas, colViajePesoReal, colViajePesoVol, colViajePesoFact, colViajeVol, colViajeUsoPeso, colViajeUsoVol, colViajeLimitante, colViajeCosto, colViajeGuias });
+            dgvViajes.Columns.AddRange(new DataGridViewColumn[] { colViajeNum, colViajeCajas, colViajePesoReal, colViajePesoVol, colViajePesoFact, colViajeVol, colViajeUsoPeso, colViajeUsoVol, colViajeLimitante, colViajeGuias });
             dgvViajes.Dock = DockStyle.Fill;
             dgvViajes.Location = new Point(10, 118);
             dgvViajes.Name = "dgvViajes";
@@ -178,12 +177,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             colViajeLimitante.Name = "colViajeLimitante";
             colViajeLimitante.ReadOnly = true;
 
-            colViajeCosto.FillWeight = 10F;
-            colViajeCosto.HeaderText = "Costo MXN";
-            colViajeCosto.Name = "colViajeCosto";
-            colViajeCosto.ReadOnly = true;
-
-            colViajeGuias.FillWeight = 17F;
+            colViajeGuias.FillWeight = 22F;
             colViajeGuias.HeaderText = "Rango de Guias";
             colViajeGuias.Name = "colViajeGuias";
             colViajeGuias.ReadOnly = true;
@@ -229,7 +223,6 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
         private DataGridViewTextBoxColumn colViajeUsoPeso;
         private DataGridViewTextBoxColumn colViajeUsoVol;
         private DataGridViewTextBoxColumn colViajeLimitante;
-        private DataGridViewTextBoxColumn colViajeCosto;
         private DataGridViewTextBoxColumn colViajeGuias;
     }
 }
