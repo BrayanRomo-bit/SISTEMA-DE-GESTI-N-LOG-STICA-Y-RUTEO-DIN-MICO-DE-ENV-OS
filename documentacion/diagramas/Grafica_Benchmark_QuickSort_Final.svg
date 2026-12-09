@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 310" width="860" height="310">
+  <style>
+    .bg { fill: #ffffff; }
+    .ttl { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: bold; }
+    .ax { stroke: #495057; stroke-width: 1.4; }
+    .gr { stroke: #e9ecef; stroke-width: 1; }
+    .lbl { fill: #495057; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; }
+    .val { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; font-weight: bold; }
+    .l-peso { stroke: #2c3e50; stroke-width: 2.6; fill: none; }
+    .l-cp { stroke: #5c7080; stroke-width: 2.2; fill: none; }
+    .l-urg { stroke: #868e96; stroke-width: 2.0; fill: none; }
+    .l-teo { stroke: #adb5bd; stroke-width: 2.0; fill: none; stroke-dasharray: 5,4; }
+  </style>
+  <rect class="bg" x="0" y="0" width="860" height="310" stroke="#ced4da"/>
+  <text class="ttl" x="20" y="25">Benchmark Empirico QuickSort O(n log n) en Proyecto Integrado: Tiempo Real (ms) vs Teorico</text>
+
+  <!-- Plot: x=75..810, y=45..245 (h=200), maxY=70 ms -->
+  <line class="gr" x1="75" y1="45" x2="810" y2="45"/><text class="lbl" x="34" y="49">70 ms</text>
+  <line class="gr" x1="75" y1="102" x2="810" y2="102"/><text class="lbl" x="34" y="106">50 ms</text>
+  <line class="gr" x1="75" y1="159" x2="810" y2="159"/><text class="lbl" x="34" y="163">30 ms</text>
+  <line class="gr" x1="75" y1="216" x2="810" y2="216"/><text class="lbl" x="34" y="220">10 ms</text>
+  <line class="ax" x1="75" y1="45" x2="75" y2="245"/>
+  <line class="ax" x1="75" y1="245" x2="810" y2="245"/><text class="lbl" x="40" y="249">0 ms</text>
+
+  <text class="lbl" x="128" y="264">10,000 reg.</text>
+  <text class="lbl" x="438" y="264">50,000 reg.</text>
+  <text class="lbl" x="744" y="264">100,000 reg.</text>
+
+  <!-- y = 245 - (ms / 70) * 200 -->
+  <!-- Theoretical scaled to PesoKg(100k)=59.111: 10k=4.729 (y=231.5), 50k=27.777 (y=165.6), 100k=59.111 (y=76.1) -->
+  <polyline class="l-teo" points="150,231.5 460,165.6 770,76.1"/>
+
+  <!-- PesoKg: 6.41 (y=226.7), 44.858 (y=116.8), 59.111 (y=76.1) -->
+  <polyline class="l-peso" points="150,226.7 460,116.8 770,76.1"/>
+  <circle cx="150" cy="226.7" r="4.5" fill="#2c3e50"/>
+  <circle cx="460" cy="116.8" r="4.5" fill="#2c3e50"/>
+  <circle cx="770" cy="76.1" r="4.5" fill="#2c3e50"/>
+  <text class="val" x="130" y="218">6.41 ms</text>
+  <text class="val" x="436" y="108">44.86 ms</text>
+  <text class="val" x="740" y="67">59.11 ms</text>
+
+  <!-- CodigoPostal: 2.775 (y=237.1), 18.160 (y=193.1), 51.556 (y=97.7) -->
+  <polyline class="l-cp" points="150,237.1 460,193.1 770,97.7"/>
+  <circle cx="150" cy="237.1" r="4" fill="#5c7080"/>
+  <circle cx="460" cy="193.1" r="4" fill="#5c7080"/>
+  <circle cx="770" cy="97.7" r="4" fill="#5c7080"/>
+  <text class="lbl" x="442" y="186">18.16 ms</text>
+  <text class="lbl" x="742" y="112">51.56 ms</text>
+
+  <!-- Urgencia: 1.568 (y=240.5), 16.710 (y=197.3), 29.560 (y=160.5) -->
+  <polyline class="l-urg" points="150,240.5 460,197.3 770,160.5"/>
+  <circle cx="150" cy="240.5" r="3.5" fill="#868e96"/>
+  <circle cx="460" cy="197.3" r="3.5" fill="#868e96"/>
+  <circle cx="770" cy="160.5" r="3.5" fill="#868e96"/>
+  <text class="lbl" x="742" y="175">29.56 ms</text>
+
+  <line class="l-peso" x1="75" y1="290" x2="105" y2="290"/><text class="lbl" x="112" y="294">QuickSort PesoKg (CPU 78.1 ms)</text>
+  <line class="l-cp" x1="290" y1="290" x2="320" y2="290"/><text class="lbl" x="327" y="294">CodigoPostal (CPU 46.9 ms)</text>
+  <line class="l-urg" x1="485" y1="290" x2="515" y2="290"/><text class="lbl" x="522" y="294">Urgencia (CPU 31.3 ms)</text>
+  <line class="l-teo" x1="655" y1="290" x2="685" y2="290"/><text class="lbl" x="692" y="294">Teorico c·n log2 n</text>
+</svg>

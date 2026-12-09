@@ -4,6 +4,10 @@ Aplicación de escritorio en C# (.NET 10, Windows Forms) para administrar envío
 
 Proyecto desarrollado para el Proyecto Integrador de Informática III del Tecnológico Nacional de México, con las asignaturas de Estructura de Datos e Ingeniería de Software.
 
+**Integrantes del equipo:**
+- **Integrante A:** Brayan Giovanni Tovar Romo — Matrícula: `I25050387` (`BrayanRomo-bit`)
+- **Integrante B:** Kenia Aide Martínez Vallesteros — Matrícula: `I25050370` (`kniaaide`)
+
 ---
 
 ## Características
@@ -78,7 +82,7 @@ cd Pruebas
 dotnet run
 ```
 
-Cada prueba muestra su entrada, el resultado esperado y el resultado obtenido, y al final indica cuántas pasaron. Son 72 pruebas:
+Cada prueba muestra su entrada, el resultado esperado y el resultado obtenido, y al final indica cuántas pasaron. Son **98 pruebas** en una sola suite unificada:
 
 | Grupo | Pruebas |
 | :--- | :---: |
@@ -91,7 +95,11 @@ Cada prueba muestra su entrada, el resultado esperado y el resultado obtenido, y
 | Control de almacén | 7 |
 | Reconstructor de ruta | 6 |
 | Integración entre módulos | 3 |
-| **Total** | **72** |
+| Grafo, Dijkstra, asignación y QuickSort (`GRA`, `DIJ`, `ASI`, `QKS`) | 11 |
+| Volumetría L×A×H y planificación multi-viaje (`VOL`) | 5 |
+| Configuración JSON, DRY, estados de vehículo y filtro de ruta (`DRY`) | 6 |
+| Matriz de adyacencia editable y prioridad peso/volumen (`MAT`, `PRI`) | 4 |
+| **Total** | **98** |
 
 Los casos de borde de QuickSort (arreglos vacíos, de un elemento, ordenados, en orden inverso, con claves repetidas y con 10,000 elementos aleatorios) se verifican con el mismo mecanismo.
 
@@ -171,6 +179,17 @@ Los tiempos pueden variar entre equipos, porque el banco de pruebas genera datos
 
 - Mostrar el inventario de almacén en la interfaz gráfica.
 - Usar el índice de árbol AVL en la interfaz, además de la tabla hash, para comparar ambos en vivo.
+
+---
+
+## Documentación técnica y diagramas
+
+La documentación completa en formato Markdown y los diagramas vectoriales (`.svg`) se encuentran en la carpeta [`documentacion/`](documentacion/):
+
+- [Documento Técnico Final Completo](documentacion/Documento_Tecnico_Final_Completo.md)
+- [Fase 1 — Plan de Dirección del Proyecto](documentacion/Seccion_1_Plan_Direccion_Proyecto_Fase_1.md)
+- [Fase 2 — Arquitectura y Modelado de TDAs](documentacion/Seccion_2_Arquitectura_y_Modelado_TDA_Fase_2.md)
+- [Diagramas UML, Gantt, Dijkstra y Benchmarks (`documentacion/diagramas/`)](documentacion/diagramas/)
 
 ---
 

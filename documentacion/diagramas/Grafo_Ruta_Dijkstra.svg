@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330">
+  <style>
+    .bg { fill: #ffffff; }
+    .edge { stroke: #ced4da; stroke-width: 2; }
+    .edge-opt { stroke: #2c3e50; stroke-width: 4; }
+    .wt-bg { fill: #ffffff; }
+    .wt { fill: #6c757d; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; }
+    .wt-opt { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: bold; }
+    .n-alm { fill: #495057; stroke: #212529; stroke-width: 2; }
+    .n-aco { fill: #e9ecef; stroke: #6c757d; stroke-width: 1.5; }
+    .n-dom { fill: #f8f9fa; stroke: #6c757d; stroke-width: 1.5; }
+    .n-opt { fill: #2c3e50; stroke: #1a252f; stroke-width: 2.4; }
+    .id-w { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; text-anchor: middle; }
+    .id-d { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; text-anchor: middle; }
+    .nm { fill: #343a40; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; text-anchor: middle; }
+  </style>
+  <rect class="bg" x="0" y="0" width="860" height="330" stroke="#ced4da"/>
+  <!-- Coordinates: ALM-01(110,160), ACO-01(290,72), ACO-02(315,250), ACO-03(490,122), DOM-01(675,65), DOM-02(755,175), DOM-03(645,270) -->
+  <line class="edge" x1="110" y1="160" x2="290" y2="72"/>
+  <line class="edge" x1="110" y1="160" x2="315" y2="250"/>
+  <line class="edge-opt" x1="110" y1="160" x2="490" y2="122"/>
+  <line class="edge" x1="290" y1="72" x2="490" y2="122"/>
+  <line class="edge" x1="290" y1="72" x2="675" y2="65"/>
+  <line class="edge" x1="315" y1="250" x2="490" y2="122"/>
+  <line class="edge" x1="315" y1="250" x2="645" y2="270"/>
+  <line class="edge" x1="490" y1="122" x2="675" y2="65"/>
+  <line class="edge-opt" x1="490" y1="122" x2="755" y2="175"/>
+  <line class="edge" x1="675" y1="65" x2="755" y2="175"/>
+  <line class="edge" x1="490" y1="122" x2="645" y2="270"/>
+
+  <!-- Weight labels -->
+  <rect class="wt-bg" x="182" y="104" width="38" height="14"/><text class="wt" x="184" y="114">65 km</text>
+  <rect class="wt-bg" x="195" y="198" width="42" height="14"/><text class="wt" x="197" y="208">132 km</text>
+  <rect class="wt-bg" x="280" y="131" width="46" height="15"/><text class="wt-opt" x="282" y="142">215 km</text>
+  <rect class="wt-bg" x="372" y="88" width="42" height="14"/><text class="wt" x="374" y="98">178 km</text>
+  <rect class="wt-bg" x="462" y="59" width="42" height="14"/><text class="wt" x="464" y="69">310 km</text>
+  <rect class="wt-bg" x="384" y="179" width="42" height="14"/><text class="wt" x="386" y="189">285 km</text>
+  <rect class="wt-bg" x="460" y="254" width="42" height="14"/><text class="wt" x="462" y="264">274 km</text>
+  <rect class="wt-bg" x="565" y="84" width="42" height="14"/><text class="wt" x="567" y="94">172 km</text>
+  <rect class="wt-bg" x="605" y="140" width="46" height="15"/><text class="wt-opt" x="607" y="151">345 km</text>
+  <rect class="wt-bg" x="705" y="112" width="42" height="14"/><text class="wt" x="707" y="122">220 km</text>
+  <rect class="wt-bg" x="556" y="192" width="42" height="14"/><text class="wt" x="558" y="202">490 km</text>
+
+  <!-- Nodes -->
+  <circle class="n-opt" cx="110" cy="160" r="24"/>
+  <text class="id-w" x="110" y="164">ALM-01</text>
+  <text class="nm" x="110" y="198">Almacen Central CDMX</text>
+
+  <circle class="n-aco" cx="290" cy="72" r="22"/>
+  <text class="id-d" x="290" y="76">ACO-01</text>
+  <text class="nm" x="290" y="42">Acopio Toluca</text>
+
+  <circle class="n-aco" cx="315" cy="250" r="22"/>
+  <text class="id-d" x="315" y="254">ACO-02</text>
+  <text class="nm" x="315" y="286">Acopio Puebla</text>
+
+  <circle class="n-opt" cx="490" cy="122" r="24"/>
+  <text class="id-w" x="490" y="126">ACO-03</text>
+  <text class="nm" x="490" y="159">Acopio Queretaro</text>
+
+  <circle class="n-dom" cx="675" cy="65" r="22"/>
+  <text class="id-d" x="675" y="69">DOM-01</text>
+  <text class="nm" x="675" y="36">Zona Norte Leon</text>
+
+  <circle class="n-opt" cx="755" cy="175" r="24"/>
+  <text class="id-w" x="755" y="179">DOM-02</text>
+  <text class="nm" x="755" y="213">Zona Occidente GDL</text>
+
+  <circle class="n-dom" cx="645" cy="270" r="22"/>
+  <text class="id-d" x="645" y="274">DOM-03</text>
+  <text class="nm" x="645" y="305">Zona Sur Veracruz</text>
+
+  <text class="wt-opt" x="20" y="318">Ruta Optima (Dijkstra): ALM-01 -&gt; ACO-03 -&gt; DOM-02 | Distancia Total: 560.0 km | Tiempo Estimado: 480.0 min</text>
+</svg>

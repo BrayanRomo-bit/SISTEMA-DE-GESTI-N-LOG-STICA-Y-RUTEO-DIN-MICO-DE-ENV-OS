@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 440" width="940" height="440">
+  <style>
+    .bg { fill: #ffffff; }
+    .pkg { fill: #f8f9fa; stroke: #495057; stroke-width: 1.4; }
+    .tab-a { fill: #2c3e50; }
+    .tab-ab { fill: #4a6572; }
+    .tab-b { fill: #6c757d; }
+    .tab-txt { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; }
+    .cls { fill: #ffffff; stroke: #adb5bd; stroke-width: 1; rx: 3; }
+    .cls-b { fill: #2c3e50; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; font-weight: bold; }
+    .cls-txt { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; }
+    .arr { stroke: #495057; stroke-width: 1.3; fill: none; marker-end: url(#arw); }
+    .arr-d { stroke: #6c757d; stroke-width: 1.2; stroke-dasharray: 4,3; fill: none; marker-end: url(#arw); }
+    .leg { fill: #495057; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; }
+  </style>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#495057"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="940" height="440" stroke="#ced4da"/>
+
+  <!-- Presentacion -->
+  <rect class="tab-ab" x="20" y="14" width="175" height="20"/>
+  <text class="tab-txt" x="28" y="28">Presentacion (WinForms)</text>
+  <rect class="pkg" x="20" y="34" width="380" height="72"/>
+  <rect class="cls" x="32" y="45" width="170" height="50"/>
+  <text class="cls-b" x="42" y="63">Form1.Designer.cs</text>
+  <text class="cls-txt" x="42" y="79">Diseno en Form [Design]</text>
+  <rect class="cls" x="214" y="45" width="174" height="50"/>
+  <text class="cls-b" x="224" y="63">Form1.cs / Program.cs</text>
+  <text class="cls-txt" x="224" y="79">Orquestacion de 4 pestanas</text>
+
+  <!-- Visualizacion -->
+  <rect class="tab-ab" x="424" y="14" width="170" height="20"/>
+  <text class="tab-txt" x="432" y="28">Visualizacion (GDI+ / UI)</text>
+  <rect class="pkg" x="424" y="34" width="276" height="72"/>
+  <rect class="cls" x="434" y="45" width="122" height="50"/>
+  <text class="cls-b" x="442" y="62">RenderizadorGrafo</text>
+  <text class="cls-txt" x="442" y="78">RenderGraficaBench</text>
+  <rect class="cls" x="564" y="45" width="126" height="50"/>
+  <text class="cls-b" x="572" y="62">FormHistorial</text>
+  <text class="cls-txt" x="572" y="78">Auditoria modal (Int. B)</text>
+
+  <!-- Pruebas -->
+  <rect class="tab-b" x="720" y="14" width="150" height="20"/>
+  <text class="tab-txt" x="728" y="28">Pruebas (Consola QA)</text>
+  <rect class="pkg" x="720" y="34" width="200" height="72"/>
+  <rect class="cls" x="732" y="45" width="176" height="50"/>
+  <text class="cls-b" x="742" y="63">ProgramaPruebas.cs</text>
+  <text class="cls-txt" x="742" y="79">98 pruebas (72 B + 26 A)</text>
+
+  <!-- Servicios -->
+  <rect class="tab-a" x="20" y="128" width="165" height="20"/>
+  <text class="tab-txt" x="28" y="142">Servicios (Aplicacion)</text>
+  <rect class="pkg" x="20" y="148" width="440" height="90"/>
+  <rect class="cls" x="32" y="159" width="200" height="32"/>
+  <text class="cls-txt" x="40" y="179">GestorFlotaVehicular</text>
+  <rect class="cls" x="244" y="159" width="204" height="32"/>
+  <text class="cls-txt" x="252" y="179">AsignadorCargaVehicular</text>
+  <rect class="cls" x="32" y="198" width="200" height="32"/>
+  <text class="cls-txt" x="40" y="218">BancoPruebasRendimiento</text>
+  <rect class="cls" x="244" y="198" width="204" height="32"/>
+  <text class="cls-txt" x="252" y="218">ProveedorEscenarioLogistico</text>
+
+  <!-- Algoritmos -->
+  <rect class="tab-ab" x="480" y="128" width="165" height="20"/>
+  <text class="tab-txt" x="488" y="142">Algoritmos (Nucleo)</text>
+  <rect class="pkg" x="480" y="148" width="440" height="90"/>
+  <rect class="cls" x="492" y="159" width="132" height="68"/>
+  <text class="cls-b" x="500" y="178">MotorDijkstra</text>
+  <text class="cls-txt" x="500" y="194">O((V+E) log V)</text>
+  <text class="cls-txt" x="500" y="210">Int. A</text>
+  <rect class="cls" x="634" y="159" width="136" height="68"/>
+  <text class="cls-b" x="642" y="178">OrdenadorQuickSort</text>
+  <text class="cls-txt" x="642" y="194">BuscadorSecYBin</text>
+  <text class="cls-txt" x="642" y="210">Int. A</text>
+  <rect class="cls" x="780" y="159" width="128" height="68"/>
+  <text class="cls-b" x="788" y="178">ReconstructorRuta</text>
+  <text class="cls-txt" x="788" y="194">Recursiva</text>
+  <text class="cls-txt" x="788" y="210">Int. B</text>
+
+  <!-- Nucleo: Contratos y Modelos -->
+  <rect class="tab-ab" x="20" y="262" width="205" height="20"/>
+  <text class="tab-txt" x="28" y="276">Nucleo (Contratos &amp; Modelos)</text>
+  <rect class="pkg" x="20" y="282" width="440" height="114"/>
+  <rect class="cls" x="32" y="294" width="202" height="90"/>
+  <text class="cls-b" x="40" y="311">Contratos (8 Interfaces SOLID)</text>
+  <text class="cls-txt" x="40" y="327">IGrafoPonderado, IAlgoritmoRuteo</text>
+  <text class="cls-txt" x="40" y="341">IOrdenadorPaquetes, IAsignador</text>
+  <text class="cls-txt" x="40" y="355">IColaPrioridadDespacho, IPila</text>
+  <text class="cls-txt" x="40" y="369">IIndiceBusqueda, IReconstructor</text>
+  <rect class="cls" x="244" y="294" width="204" height="90"/>
+  <text class="cls-b" x="252" y="311">Modelos (TDAs de Dominio)</text>
+  <text class="cls-txt" x="252" y="327">Int. A: Nodo, Arista, Vehiculo</text>
+  <text class="cls-txt" x="252" y="341">Int. A: PaqueteEnvio, Resultados</text>
+  <text class="cls-txt" x="252" y="355">Int. B: Cliente, Pedido, Transic.</text>
+  <text class="cls-txt" x="252" y="369">Int. B: Ubicacion, RegAuditoria</text>
+
+  <!-- Estructuras -->
+  <rect class="tab-ab" x="480" y="262" width="215" height="20"/>
+  <text class="tab-txt" x="488" y="276">Estructuras (Sin Cajas Negras)</text>
+  <rect class="pkg" x="480" y="282" width="440" height="114"/>
+  <rect class="cls" x="492" y="294" width="204" height="90"/>
+  <text class="cls-b" x="500" y="311">Contenedores Base (Int. A)</text>
+  <text class="cls-txt" x="500" y="327">ListaDinamicaEnlazada&lt;T&gt;</text>
+  <text class="cls-txt" x="500" y="341">ArregloDinamico&lt;T&gt;</text>
+  <text class="cls-txt" x="500" y="355">ColaMinimaInterna</text>
+  <text class="cls-txt" x="500" y="369">GrafoPonderadoLogistico</text>
+  <rect class="cls" x="706" y="294" width="202" height="90"/>
+  <text class="cls-b" x="714" y="311">Estructuras (Int. B)</text>
+  <text class="cls-txt" x="714" y="327">BufferRecepcionCircular</text>
+  <text class="cls-txt" x="714" y="341">InventarioAlmacen (Malla 3D)</text>
+  <text class="cls-txt" x="714" y="355">ColaPrioridadDespacho / Pila</text>
+  <text class="cls-txt" x="714" y="369">TablaHash / ArbolAVL</text>
+
+  <!-- Arrows -->
+  <line class="arr" x1="400" y1="70" x2="424" y2="70"/>
+  <line class="arr" x1="210" y1="106" x2="210" y2="148"/>
+  <path class="arr" d="M 400 88 L 468 88 L 468 175 L 480 175"/>
+  <line class="arr" x1="460" y1="192" x2="480" y2="192"/>
+  <line class="arr" x1="240" y1="238" x2="240" y2="282"/>
+  <line class="arr" x1="700" y1="238" x2="700" y2="282"/>
+  <line class="arr-d" x1="480" y1="339" x2="460" y2="339"/>
+  <path class="arr-d" d="M 820 106 L 820 120 L 930 120 L 930 339 L 920 339"/>
+
+  <!-- Legend -->
+  <rect class="tab-a" x="20" y="410" width="14" height="11"/><text class="leg" x="40" y="420">Arquitectura y TDAs Int. A</text>
+  <rect class="tab-b" x="215" y="410" width="14" height="11"/><text class="leg" x="235" y="420">Modulos y TDAs Int. B</text>
+  <rect class="tab-ab" x="395" y="410" width="14" height="11"/><text class="leg" x="415" y="420">Capas Integradas (A &amp; B)</text>
+</svg>
