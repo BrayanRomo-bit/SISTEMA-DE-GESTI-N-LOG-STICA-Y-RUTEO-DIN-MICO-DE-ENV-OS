@@ -264,7 +264,7 @@
             ((System.ComponentModel.ISupportInitialize)numConsultasBusqueda).BeginInit();
             SuspendLayout();
 
-            pnlEncabezado.BackColor = Color.White;
+            pnlEncabezado.BackColor = Color.FromArgb(31, 78, 121);
             pnlEncabezado.BorderStyle = BorderStyle.FixedSingle;
             pnlEncabezado.Controls.Add(lblSubtitulo);
             pnlEncabezado.Controls.Add(lblTitulo);
@@ -276,7 +276,7 @@
 
             lblTitulo.AutoSize = true;
             lblTitulo.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTitulo.ForeColor = Color.FromArgb(33, 37, 41);
+            lblTitulo.ForeColor = Color.White;
             lblTitulo.Location = new Point(14, 7);
             lblTitulo.Name = "lblTitulo";
             lblTitulo.Size = new Size(440, 21);
@@ -285,14 +285,14 @@
 
             lblSubtitulo.AutoSize = true;
             lblSubtitulo.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblSubtitulo.ForeColor = Color.FromArgb(95, 103, 112);
+            lblSubtitulo.ForeColor = Color.FromArgb(214, 228, 240);
             lblSubtitulo.Location = new Point(15, 31);
             lblSubtitulo.Name = "lblSubtitulo";
             lblSubtitulo.Size = new Size(520, 15);
             lblSubtitulo.TabIndex = 1;
             lblSubtitulo.Text = "Gestion de Red Vial, Flota, Ruteo Dijkstra, Despacho y Analisis de Rendimiento";
 
-            barraEstado.BackColor = Color.FromArgb(242, 244, 247);
+            barraEstado.BackColor = Color.FromArgb(222, 235, 247);
             barraEstado.Items.AddRange(new ToolStripItem[] { lblEstadoGeneral });
             barraEstado.Location = new Point(0, 698);
             barraEstado.Name = "barraEstado";
@@ -315,7 +315,7 @@
             tabPrincipal.Size = new Size(1180, 642);
             tabPrincipal.TabIndex = 2;
 
-            tabRedLogistica.BackColor = Color.FromArgb(245, 246, 248);
+            tabRedLogistica.BackColor = Color.FromArgb(238, 244, 250);
             tabRedLogistica.Controls.Add(grpTablaFlota);
             tabRedLogistica.Controls.Add(grpTablaAristas);
             tabRedLogistica.Controls.Add(grpTablaNodos);
@@ -330,6 +330,7 @@
             tabRedLogistica.Text = "1. Red Logistica y Flota";
 
             grpNuevoNodo.BackColor = Color.White;
+            grpNuevoNodo.ForeColor = Color.FromArgb(31, 78, 121);
             grpNuevoNodo.Controls.Add(btnEliminarNodo);
             grpNuevoNodo.Controls.Add(btnAgregarNodo);
             grpNuevoNodo.Controls.Add(numNodoY);
@@ -429,7 +430,7 @@
             numNodoY.TabIndex = 5;
             numNodoY.Value = new decimal(new int[] { 50, 0, 0, 0 });
 
-            btnAgregarNodo.BackColor = Color.FromArgb(52, 73, 94);
+            btnAgregarNodo.BackColor = Color.FromArgb(31, 78, 121);
             btnAgregarNodo.FlatStyle = FlatStyle.Flat;
             btnAgregarNodo.ForeColor = Color.White;
             btnAgregarNodo.Location = new Point(12, 152);
@@ -440,9 +441,9 @@
             btnAgregarNodo.UseVisualStyleBackColor = false;
             btnAgregarNodo.Click += btnAgregarNodo_Click;
 
-            btnEliminarNodo.BackColor = Color.FromArgb(240, 242, 245);
+            btnEliminarNodo.BackColor = Color.FromArgb(222, 235, 247);
             btnEliminarNodo.FlatStyle = FlatStyle.Flat;
-            btnEliminarNodo.ForeColor = Color.FromArgb(33, 37, 41);
+            btnEliminarNodo.ForeColor = Color.FromArgb(31, 45, 61);
             btnEliminarNodo.Location = new Point(184, 152);
             btnEliminarNodo.Name = "btnEliminarNodo";
             btnEliminarNodo.Size = new Size(160, 32);
@@ -452,6 +453,7 @@
             btnEliminarNodo.Click += btnEliminarNodo_Click;
 
             grpNuevaArista.BackColor = Color.White;
+            grpNuevaArista.ForeColor = Color.FromArgb(31, 78, 121);
             grpNuevaArista.Controls.Add(btnEliminarArista);
             grpNuevaArista.Controls.Add(btnAgregarArista);
             grpNuevaArista.Controls.Add(chkAristaBidireccional);
@@ -533,7 +535,7 @@
             chkAristaBidireccional.TabIndex = 4;
             chkAristaBidireccional.Text = "Conexion bidireccional";
 
-            btnAgregarArista.BackColor = Color.FromArgb(52, 73, 94);
+            btnAgregarArista.BackColor = Color.FromArgb(31, 78, 121);
             btnAgregarArista.FlatStyle = FlatStyle.Flat;
             btnAgregarArista.ForeColor = Color.White;
             btnAgregarArista.Location = new Point(12, 148);
@@ -544,9 +546,9 @@
             btnAgregarArista.UseVisualStyleBackColor = false;
             btnAgregarArista.Click += btnAgregarArista_Click;
 
-            btnEliminarArista.BackColor = Color.FromArgb(240, 242, 245);
+            btnEliminarArista.BackColor = Color.FromArgb(222, 235, 247);
             btnEliminarArista.FlatStyle = FlatStyle.Flat;
-            btnEliminarArista.ForeColor = Color.FromArgb(33, 37, 41);
+            btnEliminarArista.ForeColor = Color.FromArgb(31, 45, 61);
             btnEliminarArista.Location = new Point(184, 148);
             btnEliminarArista.Name = "btnEliminarArista";
             btnEliminarArista.Size = new Size(160, 32);
@@ -556,6 +558,7 @@
             btnEliminarArista.Click += btnEliminarArista_Click;
 
             grpNuevoVehiculo.BackColor = Color.White;
+            grpNuevoVehiculo.ForeColor = Color.FromArgb(31, 78, 121);
             grpNuevoVehiculo.Controls.Add(btnRestaurarEscenario);
             grpNuevoVehiculo.Controls.Add(btnAgregarVehiculo);
             grpNuevoVehiculo.Controls.Add(numVehVolumen);
@@ -640,7 +643,7 @@
             numVehVolumen.TabIndex = 4;
             numVehVolumen.Value = new decimal(new int[] { 18, 0, 0, 0 });
 
-            btnAgregarVehiculo.BackColor = Color.FromArgb(52, 73, 94);
+            btnAgregarVehiculo.BackColor = Color.FromArgb(31, 78, 121);
             btnAgregarVehiculo.FlatStyle = FlatStyle.Flat;
             btnAgregarVehiculo.ForeColor = Color.White;
             btnAgregarVehiculo.Location = new Point(12, 134);
@@ -651,9 +654,9 @@
             btnAgregarVehiculo.UseVisualStyleBackColor = false;
             btnAgregarVehiculo.Click += btnAgregarVehiculo_Click;
 
-            btnRestaurarEscenario.BackColor = Color.FromArgb(240, 242, 245);
+            btnRestaurarEscenario.BackColor = Color.FromArgb(222, 235, 247);
             btnRestaurarEscenario.FlatStyle = FlatStyle.Flat;
-            btnRestaurarEscenario.ForeColor = Color.FromArgb(33, 37, 41);
+            btnRestaurarEscenario.ForeColor = Color.FromArgb(31, 45, 61);
             btnRestaurarEscenario.Location = new Point(184, 134);
             btnRestaurarEscenario.Name = "btnRestaurarEscenario";
             btnRestaurarEscenario.Size = new Size(160, 32);
@@ -663,6 +666,7 @@
             btnRestaurarEscenario.Click += btnRestaurarEscenario_Click;
 
             grpTablaNodos.BackColor = Color.White;
+            grpTablaNodos.ForeColor = Color.FromArgb(31, 78, 121);
             grpTablaNodos.Controls.Add(dgvNodos);
             grpTablaNodos.Location = new Point(384, 10);
             grpTablaNodos.Name = "grpTablaNodos";
@@ -675,6 +679,11 @@
             dgvNodos.AllowUserToDeleteRows = false;
             dgvNodos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvNodos.BackgroundColor = Color.White;
+            dgvNodos.EnableHeadersVisualStyles = false;
+            dgvNodos.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvNodos.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvNodos.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvNodos.GridColor = Color.FromArgb(222, 235, 247);
             dgvNodos.BorderStyle = BorderStyle.None;
             dgvNodos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvNodos.Columns.AddRange(new DataGridViewColumn[] { colNodoId, colNodoNombre, colNodoTipo, colNodoCp });
@@ -709,6 +718,7 @@
             colNodoCp.ReadOnly = true;
 
             grpTablaAristas.BackColor = Color.White;
+            grpTablaAristas.ForeColor = Color.FromArgb(31, 78, 121);
             grpTablaAristas.Controls.Add(dgvAristas);
             grpTablaAristas.Location = new Point(384, 214);
             grpTablaAristas.Name = "grpTablaAristas";
@@ -721,6 +731,11 @@
             dgvAristas.AllowUserToDeleteRows = false;
             dgvAristas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvAristas.BackgroundColor = Color.White;
+            dgvAristas.EnableHeadersVisualStyles = false;
+            dgvAristas.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvAristas.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvAristas.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvAristas.GridColor = Color.FromArgb(222, 235, 247);
             dgvAristas.BorderStyle = BorderStyle.None;
             dgvAristas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvAristas.Columns.AddRange(new DataGridViewColumn[] { colAriOrigen, colAriDestino, colAriDistancia, colAriTiempo });
@@ -751,6 +766,7 @@
             colAriTiempo.ReadOnly = true;
 
             grpTablaFlota.BackColor = Color.White;
+            grpTablaFlota.ForeColor = Color.FromArgb(31, 78, 121);
             grpTablaFlota.Controls.Add(dgvFlota);
             grpTablaFlota.Location = new Point(384, 414);
             grpTablaFlota.Name = "grpTablaFlota";
@@ -763,6 +779,11 @@
             dgvFlota.AllowUserToDeleteRows = false;
             dgvFlota.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvFlota.BackgroundColor = Color.White;
+            dgvFlota.EnableHeadersVisualStyles = false;
+            dgvFlota.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvFlota.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvFlota.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvFlota.GridColor = Color.FromArgb(222, 235, 247);
             dgvFlota.BorderStyle = BorderStyle.None;
             dgvFlota.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvFlota.Columns.AddRange(new DataGridViewColumn[] { colFlotaId, colFlotaModelo, colFlotaPlaca, colFlotaCapPeso, colFlotaCargaActual, colFlotaUso, colFlotaPaquetes });
@@ -804,7 +825,7 @@
             colFlotaPaquetes.Name = "colFlotaPaquetes";
             colFlotaPaquetes.ReadOnly = true;
 
-            tabRuteoDijkstra.BackColor = Color.FromArgb(245, 246, 248);
+            tabRuteoDijkstra.BackColor = Color.FromArgb(238, 244, 250);
             tabRuteoDijkstra.Controls.Add(grpTrazaDijkstra);
             tabRuteoDijkstra.Controls.Add(grpMapaRed);
             tabRuteoDijkstra.Controls.Add(grpControlDijkstra);
@@ -816,6 +837,7 @@
             tabRuteoDijkstra.Text = "2. Ruteo Optimo (Dijkstra)";
 
             grpControlDijkstra.BackColor = Color.White;
+            grpControlDijkstra.ForeColor = Color.FromArgb(31, 78, 121);
             grpControlDijkstra.Controls.Add(lblResumenRuta);
             grpControlDijkstra.Controls.Add(btnEditarMatriz);
             grpControlDijkstra.Controls.Add(btnProbarNodoAislado);
@@ -855,7 +877,7 @@
             cmbRutaDestino.Size = new Size(195, 23);
             cmbRutaDestino.TabIndex = 1;
 
-            btnCalcularRuta.BackColor = Color.FromArgb(52, 73, 94);
+            btnCalcularRuta.BackColor = Color.FromArgb(31, 78, 121);
             btnCalcularRuta.FlatStyle = FlatStyle.Flat;
             btnCalcularRuta.ForeColor = Color.White;
             btnCalcularRuta.Location = new Point(544, 19);
@@ -866,9 +888,9 @@
             btnCalcularRuta.UseVisualStyleBackColor = false;
             btnCalcularRuta.Click += btnCalcularRuta_Click;
 
-            btnProbarNodoAislado.BackColor = Color.FromArgb(240, 242, 245);
+            btnProbarNodoAislado.BackColor = Color.FromArgb(222, 235, 247);
             btnProbarNodoAislado.FlatStyle = FlatStyle.Flat;
-            btnProbarNodoAislado.ForeColor = Color.FromArgb(33, 37, 41);
+            btnProbarNodoAislado.ForeColor = Color.FromArgb(31, 45, 61);
             btnProbarNodoAislado.Location = new Point(726, 19);
             btnProbarNodoAislado.Name = "btnProbarNodoAislado";
             btnProbarNodoAislado.Size = new Size(185, 30);
@@ -877,9 +899,9 @@
             btnProbarNodoAislado.UseVisualStyleBackColor = false;
             btnProbarNodoAislado.Click += btnProbarNodoAislado_Click;
 
-            btnEditarMatriz.BackColor = Color.FromArgb(240, 242, 245);
+            btnEditarMatriz.BackColor = Color.FromArgb(222, 235, 247);
             btnEditarMatriz.FlatStyle = FlatStyle.Flat;
-            btnEditarMatriz.ForeColor = Color.FromArgb(33, 37, 41);
+            btnEditarMatriz.ForeColor = Color.FromArgb(31, 45, 61);
             btnEditarMatriz.Location = new Point(923, 19);
             btnEditarMatriz.Name = "btnEditarMatriz";
             btnEditarMatriz.Size = new Size(208, 30);
@@ -890,13 +912,14 @@
 
             lblResumenRuta.AutoSize = true;
             lblResumenRuta.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            lblResumenRuta.ForeColor = Color.FromArgb(44, 62, 80);
+            lblResumenRuta.ForeColor = Color.FromArgb(31, 45, 61);
             lblResumenRuta.Location = new Point(14, 54);
             lblResumenRuta.Name = "lblResumenRuta";
             lblResumenRuta.Size = new Size(340, 15);
             lblResumenRuta.Text = "Seleccione origen y destino y presione Calcular Ruta Optima.";
 
             grpMapaRed.BackColor = Color.White;
+            grpMapaRed.ForeColor = Color.FromArgb(31, 78, 121);
             grpMapaRed.Controls.Add(pbMapaGrafo);
             grpMapaRed.Controls.Add(pnlEdicionGrafo);
             grpMapaRed.Location = new Point(12, 98);
@@ -917,7 +940,7 @@
             pbMapaGrafo.MouseClick += pbMapaGrafo_MouseClick;
             pbMapaGrafo.MouseMove += pbMapaGrafo_MouseMove;
 
-            pnlEdicionGrafo.BackColor = Color.FromArgb(248, 249, 250);
+            pnlEdicionGrafo.BackColor = Color.FromArgb(232, 240, 249);
             pnlEdicionGrafo.BorderStyle = BorderStyle.FixedSingle;
             pnlEdicionGrafo.Controls.Add(btnDesconectarVertice);
             pnlEdicionGrafo.Controls.Add(btnConectarVertice);
@@ -955,7 +978,7 @@
             cmbEditNodoTipo.Size = new Size(140, 23);
             cmbEditNodoTipo.TabIndex = 1;
 
-            btnGuardarVertice.BackColor = Color.FromArgb(52, 73, 94);
+            btnGuardarVertice.BackColor = Color.FromArgb(31, 78, 121);
             btnGuardarVertice.FlatStyle = FlatStyle.Flat;
             btnGuardarVertice.ForeColor = Color.White;
             btnGuardarVertice.Location = new Point(494, 6);
@@ -1009,7 +1032,7 @@
             btnConectarVertice.UseVisualStyleBackColor = false;
             btnConectarVertice.Click += btnConectarVertice_Click;
 
-            btnDesconectarVertice.BackColor = Color.FromArgb(240, 242, 245);
+            btnDesconectarVertice.BackColor = Color.FromArgb(222, 235, 247);
             btnDesconectarVertice.FlatStyle = FlatStyle.Flat;
             btnDesconectarVertice.ForeColor = Color.FromArgb(180, 40, 40);
             btnDesconectarVertice.Location = new Point(475, 40);
@@ -1021,6 +1044,7 @@
             btnDesconectarVertice.Click += btnDesconectarVertice_Click;
 
             grpTrazaDijkstra.BackColor = Color.White;
+            grpTrazaDijkstra.ForeColor = Color.FromArgb(31, 78, 121);
             grpTrazaDijkstra.Controls.Add(dgvTrazaDijkstra);
             grpTrazaDijkstra.Location = new Point(632, 98);
             grpTrazaDijkstra.Name = "grpTrazaDijkstra";
@@ -1033,6 +1057,11 @@
             dgvTrazaDijkstra.AllowUserToDeleteRows = false;
             dgvTrazaDijkstra.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTrazaDijkstra.BackgroundColor = Color.White;
+            dgvTrazaDijkstra.EnableHeadersVisualStyles = false;
+            dgvTrazaDijkstra.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvTrazaDijkstra.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvTrazaDijkstra.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvTrazaDijkstra.GridColor = Color.FromArgb(222, 235, 247);
             dgvTrazaDijkstra.BorderStyle = BorderStyle.None;
             dgvTrazaDijkstra.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvTrazaDijkstra.Columns.AddRange(new DataGridViewColumn[] { colTrazaIter, colTrazaNodo, colTrazaDist, colTrazaRelaj, colTrazaVector });
@@ -1070,7 +1099,7 @@
             colTrazaVector.Name = "colTrazaVector";
             colTrazaVector.ReadOnly = true;
 
-            tabAsignacionCarga.BackColor = Color.FromArgb(245, 246, 248);
+            tabAsignacionCarga.BackColor = Color.FromArgb(238, 244, 250);
             tabAsignacionCarga.Controls.Add(grpEstadoVehiculosCarga);
             tabAsignacionCarga.Controls.Add(grpResultadosAsignacion);
             tabAsignacionCarga.Controls.Add(grpAccionesAsignacion);
@@ -1083,6 +1112,7 @@
             tabAsignacionCarga.Text = "3. Asignacion de Carga";
 
             grpAgregarPaqueteCola.BackColor = Color.White;
+            grpAgregarPaqueteCola.ForeColor = Color.FromArgb(31, 78, 121);
             grpAgregarPaqueteCola.Controls.Add(lblPreviewVolumetrico);
             grpAgregarPaqueteCola.Controls.Add(btnCargarLoteDemo);
             grpAgregarPaqueteCola.Controls.Add(btnEncolarPaquete);
@@ -1221,16 +1251,16 @@
             cmbPaqDestino.Size = new Size(94, 23);
             cmbPaqDestino.TabIndex = 8;
 
-            lblPreviewVolumetrico.BackColor = Color.FromArgb(245, 246, 248);
+            lblPreviewVolumetrico.BackColor = Color.FromArgb(238, 244, 250);
             lblPreviewVolumetrico.BorderStyle = BorderStyle.FixedSingle;
-            lblPreviewVolumetrico.ForeColor = Color.FromArgb(44, 62, 80);
+            lblPreviewVolumetrico.ForeColor = Color.FromArgb(31, 45, 61);
             lblPreviewVolumetrico.Location = new Point(12, 140);
             lblPreviewVolumetrico.Name = "lblPreviewVolumetrico";
             lblPreviewVolumetrico.Padding = new Padding(4, 3, 4, 3);
             lblPreviewVolumetrico.Size = new Size(318, 42);
             lblPreviewVolumetrico.Text = "Vol: 0.288 m3 | P.Vol: 57.6 kg\r\nCobro: Peso Real (150.0 kg) | Tarifa: $4,050.00";
 
-            btnEncolarPaquete.BackColor = Color.FromArgb(52, 73, 94);
+            btnEncolarPaquete.BackColor = Color.FromArgb(31, 78, 121);
             btnEncolarPaquete.FlatStyle = FlatStyle.Flat;
             btnEncolarPaquete.ForeColor = Color.White;
             btnEncolarPaquete.Location = new Point(12, 222);
@@ -1241,9 +1271,9 @@
             btnEncolarPaquete.UseVisualStyleBackColor = false;
             btnEncolarPaquete.Click += btnEncolarPaquete_Click;
 
-            btnCargarLoteDemo.BackColor = Color.FromArgb(240, 242, 245);
+            btnCargarLoteDemo.BackColor = Color.FromArgb(222, 235, 247);
             btnCargarLoteDemo.FlatStyle = FlatStyle.Flat;
-            btnCargarLoteDemo.ForeColor = Color.FromArgb(33, 37, 41);
+            btnCargarLoteDemo.ForeColor = Color.FromArgb(31, 45, 61);
             btnCargarLoteDemo.Location = new Point(175, 222);
             btnCargarLoteDemo.Name = "btnCargarLoteDemo";
             btnCargarLoteDemo.Size = new Size(155, 32);
@@ -1253,6 +1283,7 @@
             btnCargarLoteDemo.Click += btnCargarLoteDemo_Click;
 
             grpAccionesAsignacion.BackColor = Color.White;
+            grpAccionesAsignacion.ForeColor = Color.FromArgb(31, 78, 121);
             grpAccionesAsignacion.Controls.Add(btnPlanificarViajes);
             grpAccionesAsignacion.Controls.Add(btnHistorialAuditoria);
             grpAccionesAsignacion.Controls.Add(btnImportarJson);
@@ -1273,7 +1304,7 @@
             chkFiltrarPorRuta.AutoSize = true;
             chkFiltrarPorRuta.Checked = true;
             chkFiltrarPorRuta.CheckState = CheckState.Checked;
-            chkFiltrarPorRuta.ForeColor = Color.FromArgb(44, 62, 80);
+            chkFiltrarPorRuta.ForeColor = Color.FromArgb(31, 45, 61);
             chkFiltrarPorRuta.Location = new Point(12, 18);
             chkFiltrarPorRuta.Name = "chkFiltrarPorRuta";
             chkFiltrarPorRuta.Size = new Size(276, 19);
@@ -1292,7 +1323,7 @@
             cmbPrioridadReparto.Size = new Size(252, 23);
             cmbPrioridadReparto.TabIndex = 1;
 
-            btnProcesarCola.BackColor = Color.FromArgb(52, 73, 94);
+            btnProcesarCola.BackColor = Color.FromArgb(31, 78, 121);
             btnProcesarCola.FlatStyle = FlatStyle.Flat;
             btnProcesarCola.ForeColor = Color.White;
             btnProcesarCola.Location = new Point(12, 68);
@@ -1303,9 +1334,9 @@
             btnProcesarCola.UseVisualStyleBackColor = false;
             btnProcesarCola.Click += btnProcesarCola_Click;
 
-            btnDescargarFlota.BackColor = Color.FromArgb(240, 242, 245);
+            btnDescargarFlota.BackColor = Color.FromArgb(222, 235, 247);
             btnDescargarFlota.FlatStyle = FlatStyle.Flat;
-            btnDescargarFlota.ForeColor = Color.FromArgb(33, 37, 41);
+            btnDescargarFlota.ForeColor = Color.FromArgb(31, 45, 61);
             btnDescargarFlota.Location = new Point(175, 68);
             btnDescargarFlota.Name = "btnDescargarFlota";
             btnDescargarFlota.Size = new Size(155, 28);
@@ -1318,6 +1349,11 @@
             dgvColaPendiente.AllowUserToDeleteRows = false;
             dgvColaPendiente.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvColaPendiente.BackgroundColor = Color.White;
+            dgvColaPendiente.EnableHeadersVisualStyles = false;
+            dgvColaPendiente.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvColaPendiente.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvColaPendiente.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvColaPendiente.GridColor = Color.FromArgb(222, 235, 247);
             dgvColaPendiente.BorderStyle = BorderStyle.FixedSingle;
             dgvColaPendiente.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvColaPendiente.Columns.AddRange(new DataGridViewColumn[] { colPendGuia, colPendUrgencia, colPendPeso, colPendDestino });
@@ -1329,9 +1365,9 @@
             dgvColaPendiente.Size = new Size(318, 132);
             dgvColaPendiente.TabIndex = 4;
 
-            btnImportarJson.BackColor = Color.FromArgb(240, 242, 245);
+            btnImportarJson.BackColor = Color.FromArgb(222, 235, 247);
             btnImportarJson.FlatStyle = FlatStyle.Flat;
-            btnImportarJson.ForeColor = Color.FromArgb(33, 37, 41);
+            btnImportarJson.ForeColor = Color.FromArgb(31, 45, 61);
             btnImportarJson.Location = new Point(12, 240);
             btnImportarJson.Name = "btnImportarJson";
             btnImportarJson.Size = new Size(155, 30);
@@ -1340,9 +1376,9 @@
             btnImportarJson.UseVisualStyleBackColor = false;
             btnImportarJson.Click += btnImportarJson_Click;
 
-            btnExportarJson.BackColor = Color.FromArgb(240, 242, 245);
+            btnExportarJson.BackColor = Color.FromArgb(222, 235, 247);
             btnExportarJson.FlatStyle = FlatStyle.Flat;
-            btnExportarJson.ForeColor = Color.FromArgb(33, 37, 41);
+            btnExportarJson.ForeColor = Color.FromArgb(31, 45, 61);
             btnExportarJson.Location = new Point(175, 240);
             btnExportarJson.Name = "btnExportarJson";
             btnExportarJson.Size = new Size(155, 30);
@@ -1351,7 +1387,7 @@
             btnExportarJson.UseVisualStyleBackColor = false;
             btnExportarJson.Click += btnExportarJson_Click;
 
-            btnPlanificarViajes.BackColor = Color.FromArgb(52, 73, 94);
+            btnPlanificarViajes.BackColor = Color.FromArgb(31, 78, 121);
             btnPlanificarViajes.FlatStyle = FlatStyle.Flat;
             btnPlanificarViajes.ForeColor = Color.White;
             btnPlanificarViajes.Location = new Point(12, 276);
@@ -1362,9 +1398,9 @@
             btnPlanificarViajes.UseVisualStyleBackColor = false;
             btnPlanificarViajes.Click += btnPlanificarViajes_Click;
 
-            btnHistorialAuditoria.BackColor = Color.FromArgb(240, 242, 245);
+            btnHistorialAuditoria.BackColor = Color.FromArgb(222, 235, 247);
             btnHistorialAuditoria.FlatStyle = FlatStyle.Flat;
-            btnHistorialAuditoria.ForeColor = Color.FromArgb(33, 37, 41);
+            btnHistorialAuditoria.ForeColor = Color.FromArgb(31, 45, 61);
             btnHistorialAuditoria.Location = new Point(175, 276);
             btnHistorialAuditoria.Name = "btnHistorialAuditoria";
             btnHistorialAuditoria.Size = new Size(155, 32);
@@ -1390,6 +1426,7 @@
             colPendDestino.ReadOnly = true;
 
             grpResultadosAsignacion.BackColor = Color.White;
+            grpResultadosAsignacion.ForeColor = Color.FromArgb(31, 78, 121);
             grpResultadosAsignacion.Controls.Add(dgvResultadosAsignacion);
             grpResultadosAsignacion.Location = new Point(368, 10);
             grpResultadosAsignacion.Name = "grpResultadosAsignacion";
@@ -1402,6 +1439,11 @@
             dgvResultadosAsignacion.AllowUserToDeleteRows = false;
             dgvResultadosAsignacion.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvResultadosAsignacion.BackgroundColor = Color.White;
+            dgvResultadosAsignacion.EnableHeadersVisualStyles = false;
+            dgvResultadosAsignacion.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvResultadosAsignacion.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvResultadosAsignacion.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvResultadosAsignacion.GridColor = Color.FromArgb(222, 235, 247);
             dgvResultadosAsignacion.BorderStyle = BorderStyle.None;
             dgvResultadosAsignacion.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvResultadosAsignacion.Columns.AddRange(new DataGridViewColumn[] { colAsigGuia, colAsigUrgencia, colAsigPeso, colAsigVol, colAsigEstado, colAsigVehiculo, colAsigObs });
@@ -1450,6 +1492,7 @@
             colAsigObs.ReadOnly = true;
 
             grpEstadoVehiculosCarga.BackColor = Color.White;
+            grpEstadoVehiculosCarga.ForeColor = Color.FromArgb(31, 78, 121);
             grpEstadoVehiculosCarga.Controls.Add(dgvEstadoCargaFlota);
             grpEstadoVehiculosCarga.Controls.Add(pnlAccionesVehiculo);
             grpEstadoVehiculosCarga.Location = new Point(368, 312);
@@ -1459,7 +1502,7 @@
             grpEstadoVehiculosCarga.TabStop = false;
             grpEstadoVehiculosCarga.Text = "Estado y Capacidad de la Flota";
 
-            pnlAccionesVehiculo.BackColor = Color.FromArgb(248, 249, 250);
+            pnlAccionesVehiculo.BackColor = Color.FromArgb(232, 240, 249);
             pnlAccionesVehiculo.Controls.Add(chkAutoPaso);
             pnlAccionesVehiculo.Controls.Add(btnAvanzarVertice);
             pnlAccionesVehiculo.Controls.Add(btnAlternarReparacion);
@@ -1471,7 +1514,7 @@
             pnlAccionesVehiculo.Size = new Size(784, 38);
             pnlAccionesVehiculo.TabIndex = 1;
 
-            btnEnviarVehiculoRuta.BackColor = Color.FromArgb(52, 73, 94);
+            btnEnviarVehiculoRuta.BackColor = Color.FromArgb(31, 78, 121);
             btnEnviarVehiculoRuta.FlatStyle = FlatStyle.Flat;
             btnEnviarVehiculoRuta.ForeColor = Color.White;
             btnEnviarVehiculoRuta.Location = new Point(8, 5);
@@ -1493,9 +1536,9 @@
             btnAvanzarVertice.UseVisualStyleBackColor = false;
             btnAvanzarVertice.Click += btnAvanzarVertice_Click;
 
-            btnRegresarVehiculo.BackColor = Color.FromArgb(240, 242, 245);
+            btnRegresarVehiculo.BackColor = Color.FromArgb(222, 235, 247);
             btnRegresarVehiculo.FlatStyle = FlatStyle.Flat;
-            btnRegresarVehiculo.ForeColor = Color.FromArgb(33, 37, 41);
+            btnRegresarVehiculo.ForeColor = Color.FromArgb(31, 45, 61);
             btnRegresarVehiculo.Location = new Point(280, 5);
             btnRegresarVehiculo.Name = "btnRegresarVehiculo";
             btnRegresarVehiculo.Size = new Size(150, 28);
@@ -1504,9 +1547,9 @@
             btnRegresarVehiculo.UseVisualStyleBackColor = false;
             btnRegresarVehiculo.Click += btnRegresarVehiculo_Click;
 
-            btnAlternarReparacion.BackColor = Color.FromArgb(240, 242, 245);
+            btnAlternarReparacion.BackColor = Color.FromArgb(222, 235, 247);
             btnAlternarReparacion.FlatStyle = FlatStyle.Flat;
-            btnAlternarReparacion.ForeColor = Color.FromArgb(33, 37, 41);
+            btnAlternarReparacion.ForeColor = Color.FromArgb(31, 45, 61);
             btnAlternarReparacion.Location = new Point(436, 5);
             btnAlternarReparacion.Name = "btnAlternarReparacion";
             btnAlternarReparacion.Size = new Size(140, 28);
@@ -1528,6 +1571,11 @@
             dgvEstadoCargaFlota.AllowUserToDeleteRows = false;
             dgvEstadoCargaFlota.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvEstadoCargaFlota.BackgroundColor = Color.White;
+            dgvEstadoCargaFlota.EnableHeadersVisualStyles = false;
+            dgvEstadoCargaFlota.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvEstadoCargaFlota.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvEstadoCargaFlota.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvEstadoCargaFlota.GridColor = Color.FromArgb(222, 235, 247);
             dgvEstadoCargaFlota.BorderStyle = BorderStyle.None;
             dgvEstadoCargaFlota.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvEstadoCargaFlota.Columns.AddRange(new DataGridViewColumn[] { colEstVehId, colEstVehModelo, colEstVehEstado, colEstVehUbicacion, colEstVehPeso, colEstVehUsoPeso, colEstVehVol, colEstVehPaq, colEstVehRuta, colEstVehRastro });
@@ -1590,7 +1638,7 @@
             colEstVehRastro.Name = "colEstVehRastro";
             colEstVehRastro.ReadOnly = true;
 
-            tabBenchmarks.BackColor = Color.FromArgb(245, 246, 248);
+            tabBenchmarks.BackColor = Color.FromArgb(238, 244, 250);
             tabBenchmarks.Controls.Add(grpGraficaRendimiento);
             tabBenchmarks.Controls.Add(grpResultadosBusqueda);
             tabBenchmarks.Controls.Add(grpResultadosOrdenamiento);
@@ -1603,6 +1651,7 @@
             tabBenchmarks.Text = "4. Ordenamiento y Benchmarks";
 
             grpControlBenchmark.BackColor = Color.White;
+            grpControlBenchmark.ForeColor = Color.FromArgb(31, 78, 121);
             grpControlBenchmark.Controls.Add(lblEstadoBenchmark);
             grpControlBenchmark.Controls.Add(btnExportarCsv);
             grpControlBenchmark.Controls.Add(btnEjecutarBenchmark);
@@ -1643,7 +1692,7 @@
             numConsultasBusqueda.TabIndex = 1;
             numConsultasBusqueda.Value = new decimal(new int[] { 300, 0, 0, 0 });
 
-            btnEjecutarBenchmark.BackColor = Color.FromArgb(52, 73, 94);
+            btnEjecutarBenchmark.BackColor = Color.FromArgb(31, 78, 121);
             btnEjecutarBenchmark.FlatStyle = FlatStyle.Flat;
             btnEjecutarBenchmark.ForeColor = Color.White;
             btnEjecutarBenchmark.Location = new Point(502, 23);
@@ -1654,9 +1703,9 @@
             btnEjecutarBenchmark.UseVisualStyleBackColor = false;
             btnEjecutarBenchmark.Click += btnEjecutarBenchmark_Click;
 
-            btnExportarCsv.BackColor = Color.FromArgb(240, 242, 245);
+            btnExportarCsv.BackColor = Color.FromArgb(222, 235, 247);
             btnExportarCsv.FlatStyle = FlatStyle.Flat;
-            btnExportarCsv.ForeColor = Color.FromArgb(33, 37, 41);
+            btnExportarCsv.ForeColor = Color.FromArgb(31, 45, 61);
             btnExportarCsv.Location = new Point(709, 23);
             btnExportarCsv.Name = "btnExportarCsv";
             btnExportarCsv.Size = new Size(130, 32);
@@ -1673,6 +1722,7 @@
             lblEstadoBenchmark.Text = "Listo para ejecutar pruebas.";
 
             grpResultadosOrdenamiento.BackColor = Color.White;
+            grpResultadosOrdenamiento.ForeColor = Color.FromArgb(31, 78, 121);
             grpResultadosOrdenamiento.Controls.Add(dgvBenchmarkOrdenamiento);
             grpResultadosOrdenamiento.Location = new Point(12, 90);
             grpResultadosOrdenamiento.Name = "grpResultadosOrdenamiento";
@@ -1685,6 +1735,11 @@
             dgvBenchmarkOrdenamiento.AllowUserToDeleteRows = false;
             dgvBenchmarkOrdenamiento.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvBenchmarkOrdenamiento.BackgroundColor = Color.White;
+            dgvBenchmarkOrdenamiento.EnableHeadersVisualStyles = false;
+            dgvBenchmarkOrdenamiento.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvBenchmarkOrdenamiento.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvBenchmarkOrdenamiento.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvBenchmarkOrdenamiento.GridColor = Color.FromArgb(222, 235, 247);
             dgvBenchmarkOrdenamiento.BorderStyle = BorderStyle.None;
             dgvBenchmarkOrdenamiento.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvBenchmarkOrdenamiento.Columns.AddRange(new DataGridViewColumn[] { colOrdN, colOrdCriterio, colOrdRealMs, colOrdCpuMs, colOrdComp, colOrdInter, colOrdTeorico, colOrdOk });
@@ -1730,6 +1785,7 @@
             colOrdOk.ReadOnly = true;
 
             grpResultadosBusqueda.BackColor = Color.White;
+            grpResultadosBusqueda.ForeColor = Color.FromArgb(31, 78, 121);
             grpResultadosBusqueda.Controls.Add(dgvBenchmarkBusqueda);
             grpResultadosBusqueda.Location = new Point(12, 348);
             grpResultadosBusqueda.Name = "grpResultadosBusqueda";
@@ -1742,6 +1798,11 @@
             dgvBenchmarkBusqueda.AllowUserToDeleteRows = false;
             dgvBenchmarkBusqueda.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvBenchmarkBusqueda.BackgroundColor = Color.White;
+            dgvBenchmarkBusqueda.EnableHeadersVisualStyles = false;
+            dgvBenchmarkBusqueda.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvBenchmarkBusqueda.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvBenchmarkBusqueda.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvBenchmarkBusqueda.GridColor = Color.FromArgb(222, 235, 247);
             dgvBenchmarkBusqueda.BorderStyle = BorderStyle.None;
             dgvBenchmarkBusqueda.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvBenchmarkBusqueda.Columns.AddRange(new DataGridViewColumn[] { colBusN, colBusMetodo, colBusSecMs, colBusIndMs, colBusCompSec, colBusCompInd, colBusAcel });
@@ -1783,6 +1844,7 @@
             colBusAcel.ReadOnly = true;
 
             grpGraficaRendimiento.BackColor = Color.White;
+            grpGraficaRendimiento.ForeColor = Color.FromArgb(31, 78, 121);
             grpGraficaRendimiento.Controls.Add(pbGraficaBenchmark);
             grpGraficaRendimiento.Location = new Point(597, 90);
             grpGraficaRendimiento.Name = "grpGraficaRendimiento";
@@ -1802,7 +1864,7 @@
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(245, 246, 248);
+            BackColor = Color.FromArgb(238, 244, 250);
             ClientSize = new Size(1180, 720);
             Controls.Add(tabPrincipal);
             Controls.Add(barraEstado);
