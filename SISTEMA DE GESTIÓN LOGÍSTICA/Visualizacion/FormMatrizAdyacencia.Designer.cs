@@ -40,7 +40,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             pnlSuperior.TabIndex = 0;
 
             lblInstruccion.AutoSize = true;
-            lblInstruccion.ForeColor = Color.FromArgb(44, 62, 80);
+            lblInstruccion.ForeColor = Color.FromArgb(31, 45, 61);
             lblInstruccion.Location = new Point(12, 10);
             lblInstruccion.Name = "lblInstruccion";
             lblInstruccion.Size = new Size(510, 15);
@@ -55,7 +55,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             chkSimetrica.TabIndex = 0;
             chkSimetrica.Text = "Mantener matriz simetrica (bidireccional)";
 
-            btnAplicar.BackColor = Color.FromArgb(52, 73, 94);
+            btnAplicar.BackColor = Color.FromArgb(31, 78, 121);
             btnAplicar.FlatStyle = FlatStyle.Flat;
             btnAplicar.ForeColor = Color.White;
             btnAplicar.Location = new Point(512, 32);
@@ -66,9 +66,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             btnAplicar.UseVisualStyleBackColor = false;
             btnAplicar.Click += btnAplicar_Click;
 
-            btnCancelar.BackColor = Color.FromArgb(240, 242, 245);
+            btnCancelar.BackColor = Color.FromArgb(222, 235, 247);
             btnCancelar.FlatStyle = FlatStyle.Flat;
-            btnCancelar.ForeColor = Color.FromArgb(33, 37, 41);
+            btnCancelar.ForeColor = Color.FromArgb(31, 45, 61);
             btnCancelar.Location = new Point(640, 32);
             btnCancelar.Name = "btnCancelar";
             btnCancelar.Size = new Size(106, 30);
@@ -81,6 +81,11 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
             dgvMatriz.AllowUserToDeleteRows = false;
             dgvMatriz.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvMatriz.BackgroundColor = Color.White;
+            dgvMatriz.EnableHeadersVisualStyles = false;
+            dgvMatriz.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+            dgvMatriz.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvMatriz.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
+            dgvMatriz.GridColor = Color.FromArgb(222, 235, 247);
             dgvMatriz.BorderStyle = BorderStyle.FixedSingle;
             dgvMatriz.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvMatriz.Dock = DockStyle.Fill;
@@ -93,7 +98,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Visualizacion
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(245, 246, 248);
+            BackColor = Color.FromArgb(238, 244, 250);
             ClientSize = new Size(780, 480);
             Controls.Add(dgvMatriz);
             Controls.Add(pnlSuperior);
