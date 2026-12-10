@@ -151,16 +151,21 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             }
 
             string[] idsNodos = new string[nodos.Length];
+            List<string> idsOrigenValidos = new List<string>();
             for (int i = 0; i < nodos.Length; i++)
             {
                 idsNodos[i] = nodos[i].Id;
+                if (nodos[i].Tipo != TipoNodoLogistico.DomicilioEntrega)
+                {
+                    idsOrigenValidos.Add(nodos[i].Id);
+                }
             }
 
             ActualizarComboConservandoSeleccion(cmbAristaOrigen, idsNodos);
             ActualizarComboConservandoSeleccion(cmbAristaDestino, idsNodos);
             ActualizarComboConservandoSeleccion(cmbRutaOrigen, idsNodos);
             ActualizarComboConservandoSeleccion(cmbRutaDestino, idsNodos);
-            ActualizarComboConservandoSeleccion(cmbPaqOrigen, idsNodos);
+            ActualizarComboConservandoSeleccion(cmbPaqOrigen, idsOrigenValidos.ToArray());
             ActualizarComboConservandoSeleccion(cmbPaqDestino, idsNodos);
             ActualizarPanelEdicionGrafo();
 
@@ -641,7 +646,20 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 }
 
                 NivelUrgencia urgencia = (NivelUrgencia)(cmbPaqUrgencia.SelectedItem ?? NivelUrgencia.Estandar);
-                string origen = cmbPaqOrigen.SelectedItem?.ToString() ?? ConfiguracionLogistica.Actual.NodoOrigenPorDefecto;
+                string? origen = cmbPaqOrigen.SelectedItem?.ToString();
+                if (string.IsNullOrWhiteSpace(origen))
+                {
+                    MessageBox.Show("Debe existir al menos un Almacen Central o Centro de Acopio como origen del paquete.", "Validacion de Paquete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                NodoDistribucion? nodoOrigen = _grafoLogistico.BuscarNodo(origen);
+                if (nodoOrigen == null || nodoOrigen.Tipo == TipoNodoLogistico.DomicilioEntrega)
+                {
+                    MessageBox.Show("El origen de un paquete solo puede ser un Almacen Central o Centro de Acopio (no un domicilio).", "Validacion de Paquete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
                 string destino = cmbPaqDestino.SelectedItem?.ToString() ?? ConfiguracionLogistica.Actual.NodoDestinoPorDefecto;
 
                 if (string.Equals(origen, destino, StringComparison.OrdinalIgnoreCase))
