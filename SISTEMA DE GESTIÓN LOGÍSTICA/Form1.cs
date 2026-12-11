@@ -33,6 +33,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private string? _idNodoSeleccionadoGrafo;
         private string? _idNodoDestinoEdicionGrafo;
         private readonly System.Windows.Forms.Timer _timerAutoPaso;
+        private bool _actualizandoGridsFlota;
 
         public Form1()
         {
@@ -87,7 +88,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             RefrescarVistasRedYFlota();
             RefrescarVistaColaPendiente();
             dgvResultadosAsignacion.Rows.Clear();
+            dgvBitacoraTransporte.Rows.Clear();
             dgvTrazaDijkstra.Rows.Clear();
+            RefrescarHistorialAuditoriaInline();
 
             if (cmbRutaOrigen.Items.Count > 0 && cmbRutaDestino.Items.Count > 5)
             {
@@ -123,31 +126,56 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     a.TiempoEstimadoMin.ToString("F1", CultureInfo.InvariantCulture));
             }
 
-            dgvFlota.Rows.Clear();
-            dgvEstadoCargaFlota.Rows.Clear();
-            for (int i = 0; i < flota.Length; i++)
-            {
-                VehiculoFlota v = flota[i];
-                dgvFlota.Rows.Add(
-                    v.IdVehiculo,
-                    v.Modelo,
-                    v.Placa,
-                    v.CapacidadPesoKg.ToString("F1", CultureInfo.InvariantCulture),
-                    v.PesoActualKg.ToString("F1", CultureInfo.InvariantCulture),
-                    $"{v.PorcentajeUsoPeso:F1}%",
-                    v.CantidadPaquetes);
+            string? idSelCarga = dgvEstadoCargaFlota.SelectedRows.Count > 0
+                ? dgvEstadoCargaFlota.SelectedRows[0].Cells[0].Value?.ToString()
+                : null;
+            string? idSelTrans = dgvFlotaTransportes.SelectedRows.Count > 0
+                ? dgvFlotaTransportes.SelectedRows[0].Cells[0].Value?.ToString()
+                : null;
 
-                dgvEstadoCargaFlota.Rows.Add(
-                    v.IdVehiculo,
-                    v.Modelo,
-                    v.Estado.ToString(),
-                    v.IdNodoActual,
-                    $"{v.PesoActualKg:F1} / {v.CapacidadPesoKg:F1}",
-                    $"{v.PorcentajeUsoPeso:F1}%",
-                    $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenUtilM3:F2}",
-                    v.CantidadPaquetes,
-                    v.ObtenerRutaFormateada(),
-                    v.ObtenerRastroFormateado());
+            _actualizandoGridsFlota = true;
+            try
+            {
+                dgvFlota.Rows.Clear();
+                dgvEstadoCargaFlota.Rows.Clear();
+                dgvFlotaTransportes.Rows.Clear();
+                for (int i = 0; i < flota.Length; i++)
+                {
+                    VehiculoFlota v = flota[i];
+                    dgvFlota.Rows.Add(
+                        v.IdVehiculo,
+                        v.Modelo,
+                        v.Placa,
+                        v.CapacidadPesoKg.ToString("F1", CultureInfo.InvariantCulture),
+                        v.PesoActualKg.ToString("F1", CultureInfo.InvariantCulture),
+                        $"{v.PorcentajeUsoPeso:F1}%",
+                        v.CantidadPaquetes);
+
+                    dgvEstadoCargaFlota.Rows.Add(
+                        v.IdVehiculo,
+                        v.Modelo,
+                        v.Estado.ToString(),
+                        v.IdNodoActual,
+                        $"{v.PesoActualKg:F1} / {v.CapacidadPesoKg:F1}",
+                        $"{v.PorcentajeUsoPeso:F1}%",
+                        $"{v.VolumenActualM3:F2} / {v.CapacidadVolumenUtilM3:F2}",
+                        v.CantidadPaquetes);
+
+                    dgvFlotaTransportes.Rows.Add(
+                        v.IdVehiculo,
+                        v.Estado.ToString(),
+                        v.IdNodoActual,
+                        $"{v.PesoActualKg:F0} kg ({v.CantidadPaquetes} cajas)",
+                        v.ObtenerRutaFormateada(),
+                        v.ObtenerRastroFormateado());
+                }
+
+                RestaurarSeleccionVehiculo(dgvEstadoCargaFlota, idSelCarga);
+                RestaurarSeleccionVehiculo(dgvFlotaTransportes, idSelTrans ?? idSelCarga);
+            }
+            finally
+            {
+                _actualizandoGridsFlota = false;
             }
 
             string[] idsNodos = new string[nodos.Length];
@@ -169,8 +197,71 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             ActualizarComboConservandoSeleccion(cmbPaqOrigen, idsOrigenValidos.ToArray());
             ActualizarComboConservandoSeleccion(cmbPaqDestino, idsNodos);
             ActualizarPanelEdicionGrafo();
+            RefrescarHistorialAuditoriaInline();
 
             pbMapaGrafo.Invalidate();
+            pbMapaTransportes.Invalidate();
+        }
+
+        private static void RestaurarSeleccionVehiculo(DataGridView grid, string? idVehiculo)
+        {
+            if (grid.Rows.Count == 0)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(idVehiculo))
+            {
+                for (int i = 0; i < grid.Rows.Count; i++)
+                {
+                    if (string.Equals(grid.Rows[i].Cells[0].Value?.ToString(), idVehiculo, StringComparison.OrdinalIgnoreCase))
+                    {
+                        grid.ClearSelection();
+                        grid.Rows[i].Selected = true;
+                        return;
+                    }
+                }
+            }
+
+            grid.ClearSelection();
+            grid.Rows[0].Selected = true;
+        }
+
+        private void RefrescarHistorialAuditoriaInline()
+        {
+            RegistroAuditoria[] historial = _pilaAuditoria.ObtenerHistorial();
+            string? filtroVehiculo = null;
+            if (chkFiltrarHistVehiculo.Checked && dgvFlotaTransportes.SelectedRows.Count > 0)
+            {
+                filtroVehiculo = dgvFlotaTransportes.SelectedRows[0].Cells[0].Value?.ToString();
+            }
+
+            dgvHistorialTransporte.Rows.Clear();
+            int mostrados = 0;
+            for (int i = 0; i < historial.Length; i++)
+            {
+                RegistroAuditoria r = historial[i];
+                if (!string.IsNullOrWhiteSpace(filtroVehiculo))
+                {
+                    bool coincideRef = string.Equals(r.NumeroGuia, filtroVehiculo, StringComparison.OrdinalIgnoreCase);
+                    bool coincideDesc = r.Descripcion.Contains(filtroVehiculo, StringComparison.OrdinalIgnoreCase);
+                    if (!coincideRef && !coincideDesc)
+                    {
+                        continue;
+                    }
+                }
+
+                dgvHistorialTransporte.Rows.Add(
+                    r.InstanteUtc.ToLocalTime().ToString("HH:mm:ss"),
+                    r.NumeroGuia,
+                    $"{r.EstadoAnterior} -> {r.EstadoNuevo}",
+                    r.Descripcion);
+                mostrados++;
+            }
+
+            lblConteoHistorial.Text = !string.IsNullOrWhiteSpace(filtroVehiculo)
+                ? $"Registros ({filtroVehiculo}): {mostrados}/{historial.Length}"
+                : $"Registros: {mostrados}";
         }
 
         private static void ActualizarComboConservandoSeleccion(ComboBox combo, string[] valores)
@@ -352,6 +443,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             dgvTrazaDijkstra.Rows.Clear();
             lblResumenRuta.Text = "Seleccione origen y destino y presione Calcular Ruta Optima.";
             pbMapaGrafo.Invalidate();
+            pbMapaTransportes.Invalidate();
             ActualizarBarraEstado("Calculo de Dijkstra limpiado.");
         }
 
@@ -397,6 +489,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 }
 
                 pbMapaGrafo.Invalidate();
+                pbMapaTransportes.Invalidate();
                 ActualizarBarraEstado($"Dijkstra ejecutado de {origen} a {destino}.");
             }
             catch (Exception ex)
@@ -441,6 +534,18 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 _gestorFlota.ObtenerFlota(),
                 _idNodoSeleccionadoGrafo,
                 _idNodoDestinoEdicionGrafo);
+        }
+
+        private void pbMapaTransportes_Paint(object? sender, PaintEventArgs e)
+        {
+            _renderizadorGrafo.Dibujar(
+                e.Graphics,
+                pbMapaTransportes.ClientRectangle,
+                _grafoLogistico,
+                _ultimoResultadoDijkstra,
+                _gestorFlota.ObtenerFlota(),
+                null,
+                null);
         }
 
         private void pbMapaGrafo_MouseMove(object? sender, MouseEventArgs e)
@@ -748,6 +853,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 }
 
                 dgvResultadosAsignacion.Rows.Clear();
+                dgvBitacoraTransporte.Rows.Clear();
 
                 int asignados = 0;
                 for (int i = 0; i < resultados.Length; i++)
@@ -758,12 +864,21 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                         asignados++;
                     }
 
+                    string estadoTexto = r.Asignado ? "Asignado" : "Rechazado";
                     dgvResultadosAsignacion.Rows.Add(
                         r.NumeroGuia,
                         r.Urgencia.ToString(),
                         r.PesoKg.ToString("F1", CultureInfo.InvariantCulture),
                         r.VolumenM3.ToString("F2", CultureInfo.InvariantCulture),
-                        r.Asignado ? "Asignado" : "Rechazado",
+                        estadoTexto,
+                        r.IdVehiculoAsignado,
+                        r.Observacion);
+
+                    dgvBitacoraTransporte.Rows.Add(
+                        r.NumeroGuia,
+                        r.Urgencia.ToString(),
+                        $"{r.PesoKg:F1} kg",
+                        estadoTexto,
                         r.IdVehiculoAsignado,
                         r.Observacion);
                 }
@@ -844,13 +959,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private VehiculoFlota? ObtenerVehiculoSeleccionado()
         {
-            if (dgvEstadoCargaFlota.SelectedRows.Count == 0)
+            if (dgvFlotaTransportes.SelectedRows.Count == 0)
             {
-                MessageBox.Show("Seleccione un vehiculo en la tabla de estado de flota.", "Gestion de Flota", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Seleccione un vehiculo en la tabla de estado y recorrido de camiones.", "Gestion de Transportes", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return null;
             }
 
-            string id = dgvEstadoCargaFlota.SelectedRows[0].Cells[0].Value?.ToString() ?? string.Empty;
+            string id = dgvFlotaTransportes.SelectedRows[0].Cells[0].Value?.ToString() ?? string.Empty;
             return _gestorFlota.BuscarPorId(id);
         }
 
@@ -998,9 +1113,37 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             return avanzados;
         }
 
-        private void chkAutoPaso_CheckedChanged(object? sender, EventArgs e)
+        private void chkTransAutoPaso_CheckedChanged(object? sender, EventArgs e)
         {
-            _timerAutoPaso.Enabled = chkAutoPaso.Checked;
+            _timerAutoPaso.Enabled = chkTransAutoPaso.Checked;
+        }
+
+        private void btnIrATransportes_Click(object? sender, EventArgs e)
+        {
+            string? idSel = dgvEstadoCargaFlota.SelectedRows.Count > 0
+                ? dgvEstadoCargaFlota.SelectedRows[0].Cells[0].Value?.ToString()
+                : null;
+            RestaurarSeleccionVehiculo(dgvFlotaTransportes, idSel);
+            tabPrincipal.SelectedTab = tabTransportes;
+            pbMapaTransportes.Invalidate();
+        }
+
+        private void dgvFlotaTransportes_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_actualizandoGridsFlota)
+            {
+                return;
+            }
+
+            if (chkFiltrarHistVehiculo.Checked)
+            {
+                RefrescarHistorialAuditoriaInline();
+            }
+        }
+
+        private void chkFiltrarHistVehiculo_CheckedChanged(object? sender, EventArgs e)
+        {
+            RefrescarHistorialAuditoriaInline();
         }
 
         private void TimerAutoPaso_Tick(object? sender, EventArgs e)
@@ -1015,7 +1158,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             }
             else
             {
-                chkAutoPaso.Checked = false;
+                chkTransAutoPaso.Checked = false;
             }
         }
 
@@ -1029,7 +1172,14 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                     return;
                 }
 
+                string nodoPrevio = vehiculo.IdNodoActual;
                 vehiculo.CompletarRutaYRegresar(vehiculo.IdNodoBase);
+                _pilaAuditoria.Registrar(new RegistroAuditoria(
+                    TipoOperacionAuditoria.CambioEstado,
+                    vehiculo.IdVehiculo,
+                    EstadoPedido.EnRuta,
+                    EstadoPedido.Entregado,
+                    $"Ruta completada desde {nodoPrevio}; regreso disponible a base {vehiculo.IdNodoActual}"));
                 RefrescarVistasRedYFlota();
                 ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' completo ruta y regreso disponible a '{vehiculo.IdNodoActual}'.");
             }
@@ -1051,6 +1201,12 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
                 bool ponerEnReparacion = vehiculo.Estado != EstadoVehiculo.EnReparacion;
                 vehiculo.EstablecerEnReparacion(ponerEnReparacion);
+                _pilaAuditoria.Registrar(new RegistroAuditoria(
+                    TipoOperacionAuditoria.CambioEstado,
+                    vehiculo.IdVehiculo,
+                    ponerEnReparacion ? EstadoPedido.Registrado : EstadoPedido.Cancelado,
+                    ponerEnReparacion ? EstadoPedido.Cancelado : EstadoPedido.Registrado,
+                    $"Estado de flota cambiado a {vehiculo.Estado} en {vehiculo.IdNodoActual}"));
                 RefrescarVistasRedYFlota();
                 ActualizarBarraEstado($"Vehiculo '{vehiculo.IdVehiculo}' cambiado a estado {vehiculo.Estado}.");
             }
@@ -1064,22 +1220,9 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         {
             _gestorFlota.DescargarTodaLaFlota();
             dgvResultadosAsignacion.Rows.Clear();
+            dgvBitacoraTransporte.Rows.Clear();
             RefrescarVistasRedYFlota();
             ActualizarBarraEstado("Todos los vehiculos han sido descargados.");
-        }
-
-        private void btnHistorialAuditoria_Click(object? sender, EventArgs e)
-        {
-            RegistroAuditoria[] historial = _pilaAuditoria.ObtenerHistorial();
-
-            if (historial.Length == 0)
-            {
-                MessageBox.Show("Todavia no hay operaciones registradas.", "Historial de Auditoria", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            using FormHistorialAuditoria ventana = new FormHistorialAuditoria(historial);
-            ventana.ShowDialog(this);
         }
 
         private async void btnEjecutarBenchmark_Click(object? sender, EventArgs e)
