@@ -25,6 +25,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
         public int IndicePasoActual => _indicePasoActual;
         public bool TieneRutaActiva => Estado == EstadoVehiculo.EnRuta && _rutaVertices.Length > 0;
         public bool PuedeAvanzarVertice => TieneRutaActiva && _indicePasoActual >= 0 && _indicePasoActual < _rutaVertices.Length - 1;
+        public int UltimosPaquetesEntregados { get; private set; }
         public double PesoActualKg { get; private set; }
         public double PesoVolumetricoActualKg { get; private set; }
         public double VolumenActualM3 { get; private set; }
@@ -187,7 +188,50 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             _indicePasoActual++;
             IdNodoActual = _rutaVertices[_indicePasoActual];
             _rastroVertices.AgregarAlFinal(IdNodoActual);
+            UltimosPaquetesEntregados = DescargarPaquetesEnDestino(IdNodoActual);
             return true;
+        }
+
+        public int DescargarPaquetesEnDestino(string idNodoDestino)
+        {
+            ValidarNoLiberado();
+            if (string.IsNullOrWhiteSpace(idNodoDestino))
+            {
+                return 0;
+            }
+
+            string destinoNormalizado = idNodoDestino.Trim().ToUpperInvariant();
+            int entregados = _paquetesAsignados.EliminarTodosLosQueCumplan(
+                p => string.Equals(p.IdNodoDestino, destinoNormalizado, StringComparison.OrdinalIgnoreCase));
+
+            if (entregados > 0)
+            {
+                RecalcularTotalesCarga();
+            }
+
+            return entregados;
+        }
+
+        private void RecalcularTotalesCarga()
+        {
+            PaqueteEnvio[] restantes = _paquetesAsignados.CopiarAArreglo();
+            double peso = 0;
+            double pesoVol = 0;
+            double vol = 0;
+            double costo = 0;
+
+            for (int i = 0; i < restantes.Length; i++)
+            {
+                peso += restantes[i].PesoKg;
+                pesoVol += restantes[i].PesoVolumetricoKg;
+                vol += restantes[i].VolumenM3;
+                costo += restantes[i].CostoEnvioMxn;
+            }
+
+            PesoActualKg = Math.Round(peso, 3);
+            PesoVolumetricoActualKg = Math.Round(pesoVol, 3);
+            VolumenActualM3 = Math.Round(vol, 4);
+            CostoTotalCargaMxn = Math.Round(costo, 2);
         }
 
         public string[] ObtenerRastroVertices()

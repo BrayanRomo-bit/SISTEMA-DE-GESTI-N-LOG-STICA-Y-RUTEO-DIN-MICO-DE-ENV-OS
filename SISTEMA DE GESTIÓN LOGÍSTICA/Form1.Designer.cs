@@ -60,6 +60,8 @@
             lblVehPlaca = new Label();
             txtVehModelo = new TextBox();
             lblVehModelo = new Label();
+            cmbVehOrigen = new ComboBox();
+            lblVehOrigen = new Label();
             txtVehId = new TextBox();
             lblVehId = new Label();
             grpNuevaArista = new GroupBox();
@@ -104,6 +106,7 @@
             btnProbarNodoAislado = new Button();
             btnEditarMatriz = new Button();
             btnCalcularRuta = new Button();
+            btnLimpiarRuta = new Button();
             cmbRutaDestino = new ComboBox();
             lblRutaDestino = new Label();
             cmbRutaOrigen = new ComboBox();
@@ -157,7 +160,6 @@
             btnProcesarCola = new Button();
             btnImportarJson = new Button();
             btnExportarJson = new Button();
-            btnPlanificarViajes = new Button();
             btnHistorialAuditoria = new Button();
             cmbPrioridadReparto = new ComboBox();
             lblPrioridadReparto = new Label();
@@ -567,6 +569,8 @@
             grpNuevoVehiculo.Controls.Add(lblVehPeso);
             grpNuevoVehiculo.Controls.Add(txtVehPlaca);
             grpNuevoVehiculo.Controls.Add(lblVehPlaca);
+            grpNuevoVehiculo.Controls.Add(cmbVehOrigen);
+            grpNuevoVehiculo.Controls.Add(lblVehOrigen);
             grpNuevoVehiculo.Controls.Add(txtVehModelo);
             grpNuevoVehiculo.Controls.Add(lblVehModelo);
             grpNuevoVehiculo.Controls.Add(txtVehId);
@@ -611,8 +615,20 @@
             txtVehModelo.Location = new Point(76, 55);
             txtVehModelo.Name = "txtVehModelo";
             txtVehModelo.PlaceholderText = "Ej. Kenworth T370";
-            txtVehModelo.Size = new Size(268, 23);
+            txtVehModelo.Size = new Size(128, 23);
             txtVehModelo.TabIndex = 2;
+
+            lblVehOrigen.AutoSize = true;
+            lblVehOrigen.Location = new Point(210, 58);
+            lblVehOrigen.Name = "lblVehOrigen";
+            lblVehOrigen.Size = new Size(44, 15);
+            lblVehOrigen.Text = "Origen:";
+
+            cmbVehOrigen.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbVehOrigen.Location = new Point(258, 55);
+            cmbVehOrigen.Name = "cmbVehOrigen";
+            cmbVehOrigen.Size = new Size(86, 23);
+            cmbVehOrigen.TabIndex = 3;
 
             lblVehPeso.AutoSize = true;
             lblVehPeso.Location = new Point(12, 91);
@@ -841,6 +857,7 @@
             grpControlDijkstra.Controls.Add(lblResumenRuta);
             grpControlDijkstra.Controls.Add(btnEditarMatriz);
             grpControlDijkstra.Controls.Add(btnProbarNodoAislado);
+            grpControlDijkstra.Controls.Add(btnLimpiarRuta);
             grpControlDijkstra.Controls.Add(btnCalcularRuta);
             grpControlDijkstra.Controls.Add(cmbRutaDestino);
             grpControlDijkstra.Controls.Add(lblRutaDestino);
@@ -862,39 +879,50 @@
             cmbRutaOrigen.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRutaOrigen.Location = new Point(66, 23);
             cmbRutaOrigen.Name = "cmbRutaOrigen";
-            cmbRutaOrigen.Size = new Size(195, 23);
+            cmbRutaOrigen.Size = new Size(145, 23);
             cmbRutaOrigen.TabIndex = 0;
 
             lblRutaDestino.AutoSize = true;
-            lblRutaDestino.Location = new Point(275, 26);
+            lblRutaDestino.Location = new Point(219, 26);
             lblRutaDestino.Name = "lblRutaDestino";
             lblRutaDestino.Size = new Size(50, 15);
             lblRutaDestino.Text = "Destino:";
 
             cmbRutaDestino.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbRutaDestino.Location = new Point(332, 23);
+            cmbRutaDestino.Location = new Point(275, 23);
             cmbRutaDestino.Name = "cmbRutaDestino";
-            cmbRutaDestino.Size = new Size(195, 23);
+            cmbRutaDestino.Size = new Size(145, 23);
             cmbRutaDestino.TabIndex = 1;
 
             btnCalcularRuta.BackColor = Color.FromArgb(31, 78, 121);
             btnCalcularRuta.FlatStyle = FlatStyle.Flat;
             btnCalcularRuta.ForeColor = Color.White;
-            btnCalcularRuta.Location = new Point(544, 19);
+            btnCalcularRuta.Location = new Point(432, 19);
             btnCalcularRuta.Name = "btnCalcularRuta";
-            btnCalcularRuta.Size = new Size(170, 30);
+            btnCalcularRuta.Size = new Size(160, 30);
             btnCalcularRuta.TabIndex = 2;
             btnCalcularRuta.Text = "Calcular Ruta Optima";
             btnCalcularRuta.UseVisualStyleBackColor = false;
             btnCalcularRuta.Click += btnCalcularRuta_Click;
 
+            btnLimpiarRuta.BackColor = Color.FromArgb(222, 235, 247);
+            btnLimpiarRuta.FlatStyle = FlatStyle.Flat;
+            btnLimpiarRuta.ForeColor = Color.FromArgb(31, 45, 61);
+            btnLimpiarRuta.Location = new Point(600, 19);
+            btnLimpiarRuta.Name = "btnLimpiarRuta";
+            btnLimpiarRuta.Size = new Size(125, 30);
+            btnLimpiarRuta.TabIndex = 3;
+            btnLimpiarRuta.Text = "Limpiar Ruta";
+            btnLimpiarRuta.UseVisualStyleBackColor = false;
+            btnLimpiarRuta.Click += btnLimpiarRuta_Click;
+
             btnProbarNodoAislado.BackColor = Color.FromArgb(222, 235, 247);
             btnProbarNodoAislado.FlatStyle = FlatStyle.Flat;
             btnProbarNodoAislado.ForeColor = Color.FromArgb(31, 45, 61);
-            btnProbarNodoAislado.Location = new Point(726, 19);
+            btnProbarNodoAislado.Location = new Point(733, 19);
             btnProbarNodoAislado.Name = "btnProbarNodoAislado";
             btnProbarNodoAislado.Size = new Size(185, 30);
-            btnProbarNodoAislado.TabIndex = 3;
+            btnProbarNodoAislado.TabIndex = 4;
             btnProbarNodoAislado.Text = "Agregar Nodo No Conexo";
             btnProbarNodoAislado.UseVisualStyleBackColor = false;
             btnProbarNodoAislado.Click += btnProbarNodoAislado_Click;
@@ -902,10 +930,10 @@
             btnEditarMatriz.BackColor = Color.FromArgb(222, 235, 247);
             btnEditarMatriz.FlatStyle = FlatStyle.Flat;
             btnEditarMatriz.ForeColor = Color.FromArgb(31, 45, 61);
-            btnEditarMatriz.Location = new Point(923, 19);
+            btnEditarMatriz.Location = new Point(926, 19);
             btnEditarMatriz.Name = "btnEditarMatriz";
-            btnEditarMatriz.Size = new Size(208, 30);
-            btnEditarMatriz.TabIndex = 4;
+            btnEditarMatriz.Size = new Size(205, 30);
+            btnEditarMatriz.TabIndex = 5;
             btnEditarMatriz.Text = "Editar Matriz Adyacencia";
             btnEditarMatriz.UseVisualStyleBackColor = false;
             btnEditarMatriz.Click += btnEditarMatriz_Click;
@@ -1284,7 +1312,6 @@
 
             grpAccionesAsignacion.BackColor = Color.White;
             grpAccionesAsignacion.ForeColor = Color.FromArgb(31, 78, 121);
-            grpAccionesAsignacion.Controls.Add(btnPlanificarViajes);
             grpAccionesAsignacion.Controls.Add(btnHistorialAuditoria);
             grpAccionesAsignacion.Controls.Add(btnImportarJson);
             grpAccionesAsignacion.Controls.Add(btnExportarJson);
@@ -1348,10 +1375,13 @@
             dgvColaPendiente.AllowUserToAddRows = false;
             dgvColaPendiente.AllowUserToDeleteRows = false;
             dgvColaPendiente.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvColaPendiente.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             dgvColaPendiente.BackgroundColor = Color.White;
             dgvColaPendiente.EnableHeadersVisualStyles = false;
             dgvColaPendiente.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
             dgvColaPendiente.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvColaPendiente.DefaultCellStyle.Font = new Font("Segoe UI", 8.2F, FontStyle.Regular, GraphicsUnit.Point);
+            dgvColaPendiente.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             dgvColaPendiente.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(222, 235, 247);
             dgvColaPendiente.GridColor = Color.FromArgb(222, 235, 247);
             dgvColaPendiente.BorderStyle = BorderStyle.FixedSingle;
@@ -1387,40 +1417,33 @@
             btnExportarJson.UseVisualStyleBackColor = false;
             btnExportarJson.Click += btnExportarJson_Click;
 
-            btnPlanificarViajes.BackColor = Color.FromArgb(31, 78, 121);
-            btnPlanificarViajes.FlatStyle = FlatStyle.Flat;
-            btnPlanificarViajes.ForeColor = Color.White;
-            btnPlanificarViajes.Location = new Point(12, 276);
-            btnPlanificarViajes.Name = "btnPlanificarViajes";
-            btnPlanificarViajes.Size = new Size(155, 32);
-            btnPlanificarViajes.TabIndex = 6;
-            btnPlanificarViajes.Text = "Planificar Viajes";
-            btnPlanificarViajes.UseVisualStyleBackColor = false;
-            btnPlanificarViajes.Click += btnPlanificarViajes_Click;
-
             btnHistorialAuditoria.BackColor = Color.FromArgb(222, 235, 247);
             btnHistorialAuditoria.FlatStyle = FlatStyle.Flat;
             btnHistorialAuditoria.ForeColor = Color.FromArgb(31, 45, 61);
-            btnHistorialAuditoria.Location = new Point(175, 276);
+            btnHistorialAuditoria.Location = new Point(12, 276);
             btnHistorialAuditoria.Name = "btnHistorialAuditoria";
-            btnHistorialAuditoria.Size = new Size(155, 32);
-            btnHistorialAuditoria.TabIndex = 7;
+            btnHistorialAuditoria.Size = new Size(318, 32);
+            btnHistorialAuditoria.TabIndex = 6;
             btnHistorialAuditoria.Text = "Historial Auditoria";
             btnHistorialAuditoria.UseVisualStyleBackColor = false;
             btnHistorialAuditoria.Click += btnHistorialAuditoria_Click;
 
+            colPendGuia.FillWeight = 23F;
             colPendGuia.HeaderText = "Guia";
             colPendGuia.Name = "colPendGuia";
             colPendGuia.ReadOnly = true;
 
+            colPendUrgencia.FillWeight = 22F;
             colPendUrgencia.HeaderText = "Urgencia";
             colPendUrgencia.Name = "colPendUrgencia";
             colPendUrgencia.ReadOnly = true;
 
+            colPendPeso.FillWeight = 26F;
             colPendPeso.HeaderText = "Peso / Vol";
             colPendPeso.Name = "colPendPeso";
             colPendPeso.ReadOnly = true;
 
+            colPendDestino.FillWeight = 29F;
             colPendDestino.HeaderText = "Origen -> Destino";
             colPendDestino.Name = "colPendDestino";
             colPendDestino.ReadOnly = true;
@@ -1980,6 +2003,8 @@
         private TextBox txtVehId;
         private Label lblVehModelo;
         private TextBox txtVehModelo;
+        private Label lblVehOrigen;
+        private ComboBox cmbVehOrigen;
         private Label lblVehPlaca;
         private TextBox txtVehPlaca;
         private Label lblVehPeso;
@@ -2016,6 +2041,7 @@
         private Label lblRutaDestino;
         private ComboBox cmbRutaDestino;
         private Button btnCalcularRuta;
+        private Button btnLimpiarRuta;
         private Button btnProbarNodoAislado;
         private Button btnEditarMatriz;
         private Label lblResumenRuta;
@@ -2057,7 +2083,6 @@
         private Button btnDescargarFlota;
         private Button btnImportarJson;
         private Button btnExportarJson;
-        private Button btnPlanificarViajes;
         private Button btnHistorialAuditoria;
         private DataGridView dgvColaPendiente;
         private DataGridViewTextBoxColumn colPendGuia;

@@ -161,6 +161,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 }
             }
 
+            ActualizarComboConservandoSeleccion(cmbVehOrigen, idsOrigenValidos.ToArray());
             ActualizarComboConservandoSeleccion(cmbAristaOrigen, idsNodos);
             ActualizarComboConservandoSeleccion(cmbAristaDestino, idsNodos);
             ActualizarComboConservandoSeleccion(cmbRutaOrigen, idsNodos);
@@ -205,8 +206,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 dgvColaPendiente.Rows.Add(
                     p.NumeroGuia,
                     p.Urgencia.ToString(),
-                    $"{p.PesoKg:F0} kg / {p.VolumenM3:F2} m3",
-                    $"{p.IdNodoOrigen} -> {p.IdNodoDestino}");
+                    $"{p.PesoKg:F0} kg\r\n{p.VolumenM3:F2} m3",
+                    $"{p.IdNodoOrigen} ->\r\n{p.IdNodoDestino}");
             }
         }
 
@@ -301,7 +302,19 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         {
             try
             {
-                string nodoBase = _grafoLogistico.CantidadNodos > 0 ? _grafoLogistico.ObtenerNodoPorIndice(0).Id : "ALM-01";
+                string? nodoBase = cmbVehOrigen.SelectedItem?.ToString();
+                if (string.IsNullOrWhiteSpace(nodoBase))
+                {
+                    MessageBox.Show("Debe existir al menos un Almacen Central o Centro de Acopio para asignar como origen del vehiculo.", "Validacion de Vehiculo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                NodoDistribucion? nodoOrigen = _grafoLogistico.BuscarNodo(nodoBase);
+                if (nodoOrigen == null || nodoOrigen.Tipo == TipoNodoLogistico.DomicilioEntrega)
+                {
+                    MessageBox.Show("El origen de un vehiculo solo puede ser un Almacen Central o Centro de Acopio (no un domicilio).", "Validacion de Vehiculo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
                 VehiculoFlota vehiculo = new VehiculoFlota(
                     txtVehId.Text,
                     txtVehModelo.Text,
@@ -331,6 +344,15 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private void btnCalcularRuta_Click(object? sender, EventArgs e)
         {
             EjecutarCalculoDijkstra();
+        }
+
+        private void btnLimpiarRuta_Click(object? sender, EventArgs e)
+        {
+            _ultimoResultadoDijkstra = null;
+            dgvTrazaDijkstra.Rows.Clear();
+            lblResumenRuta.Text = "Seleccione origen y destino y presione Calcular Ruta Optima.";
+            pbMapaGrafo.Invalidate();
+            ActualizarBarraEstado("Calculo de Dijkstra limpiado.");
         }
 
         private void btnEditarMatriz_Click(object? sender, EventArgs e)
@@ -912,33 +934,68 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void btnAvanzarVertice_Click(object? sender, EventArgs e)
         {
-            VehiculoFlota? vehiculo = ObtenerVehiculoSeleccionado();
-            if (vehiculo == null)
+            VehiculoFlota[] flota = _gestorFlota.ObtenerFlota();
+            int enRuta = 0;
+            for (int i = 0; i < flota.Length; i++)
             {
+                if (flota[i].Estado == EstadoVehiculo.EnRuta)
+                {
+                    enRuta++;
+                }
+            }
+
+            if (enRuta == 0)
+            {
+                MessageBox.Show("No hay camiones con estado EnRuta para avanzar.", "Avanzar Vertice", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            if (vehiculo.Estado != EstadoVehiculo.EnRuta)
+            int avanzados = AvanzarCamionesEnRuta(out string ultimoResumen);
+            if (avanzados > 0)
             {
-                MessageBox.Show($"El vehiculo '{vehiculo.IdVehiculo}' debe estar EnRuta para avanzar por vertices.", "Avanzar Vertice", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            if (vehiculo.AvanzarSiguienteVertice())
-            {
-                _pilaAuditoria.Registrar(new RegistroAuditoria(
-                    TipoOperacionAuditoria.CambioEstado,
-                    vehiculo.IdVehiculo,
-                    EstadoPedido.EnRuta,
-                    EstadoPedido.EnRuta,
-                    $"Avance a vertice {vehiculo.IdNodoActual} | Rastro: {vehiculo.ObtenerRastroFormateado()}"));
                 RefrescarVistasRedYFlota();
-                ActualizarBarraEstado($"'{vehiculo.IdVehiculo}' avanzo a '{vehiculo.IdNodoActual}' | Rastro: {vehiculo.ObtenerRastroFormateado()}");
+                ActualizarBarraEstado(avanzados == 1
+                    ? ultimoResumen
+                    : $"{avanzados} camiones EnRuta avanzaron al siguiente vertice.");
             }
             else
             {
-                MessageBox.Show($"'{vehiculo.IdVehiculo}' ya llego al ultimo vertice de su ruta ({vehiculo.IdNodoActual}).", "Ruta Completada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Los camiones EnRuta ya llegaron al ultimo vertice de su ruta.", "Ruta Completada", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+        }
+
+        private int AvanzarCamionesEnRuta(out string ultimoResumen)
+        {
+            VehiculoFlota[] flota = _gestorFlota.ObtenerFlota();
+            int avanzados = 0;
+            ultimoResumen = string.Empty;
+
+            for (int i = 0; i < flota.Length; i++)
+            {
+                VehiculoFlota v = flota[i];
+                if (v.Estado != EstadoVehiculo.EnRuta || !v.PuedeAvanzarVertice)
+                {
+                    continue;
+                }
+
+                if (v.AvanzarSiguienteVertice())
+                {
+                    string notaEntrega = v.UltimosPaquetesEntregados > 0
+                        ? $" | Entregados en {v.IdNodoActual}: {v.UltimosPaquetesEntregados} caja(s)"
+                        : string.Empty;
+                    _pilaAuditoria.Registrar(new RegistroAuditoria(
+                        TipoOperacionAuditoria.CambioEstado,
+                        v.IdVehiculo,
+                        EstadoPedido.EnRuta,
+                        v.UltimosPaquetesEntregados > 0 ? EstadoPedido.Entregado : EstadoPedido.EnRuta,
+                        $"Avance a vertice {v.IdNodoActual}{notaEntrega} | Rastro: {v.ObtenerRastroFormateado()}"));
+
+                    ultimoResumen = $"'{v.IdVehiculo}' avanzo a '{v.IdNodoActual}'{notaEntrega} | Rastro: {v.ObtenerRastroFormateado()}";
+                    avanzados++;
+                }
+            }
+
+            return avanzados;
         }
 
         private void chkAutoPaso_CheckedChanged(object? sender, EventArgs e)
@@ -948,21 +1005,13 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private void TimerAutoPaso_Tick(object? sender, EventArgs e)
         {
-            VehiculoFlota[] flota = _gestorFlota.ObtenerFlota();
-            bool huboAvance = false;
-
-            for (int i = 0; i < flota.Length; i++)
-            {
-                VehiculoFlota v = flota[i];
-                if (v.PuedeAvanzarVertice && v.AvanzarSiguienteVertice())
-                {
-                    huboAvance = true;
-                }
-            }
-
-            if (huboAvance)
+            int avanzados = AvanzarCamionesEnRuta(out string ultimoResumen);
+            if (avanzados > 0)
             {
                 RefrescarVistasRedYFlota();
+                ActualizarBarraEstado(avanzados == 1
+                    ? ultimoResumen
+                    : $"{avanzados} camiones EnRuta avanzaron al siguiente vertice.");
             }
             else
             {
@@ -1017,17 +1066,6 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             dgvResultadosAsignacion.Rows.Clear();
             RefrescarVistasRedYFlota();
             ActualizarBarraEstado("Todos los vehiculos han sido descargados.");
-        }
-
-        private void btnPlanificarViajes_Click(object? sender, EventArgs e)
-        {
-            PaqueteEnvio[] pendientes = _colaEntrada.ObtenerElementosPendientes();
-            string ruta = _ultimoResultadoDijkstra != null && _ultimoResultadoDijkstra.EsAlcanzable
-                ? $"{_ultimoResultadoDijkstra.ObtenerRutaFormateada()} ({_ultimoResultadoDijkstra.DistanciaTotalKm:F1} km)"
-                : "ALM-01 -> ACO-03 -> DOM-02 (560.0 km)";
-
-            using FormPlanViajes ventana = new FormPlanViajes(pendientes, _bancoPruebas, ruta);
-            ventana.ShowDialog(this);
         }
 
         private void btnHistorialAuditoria_Click(object? sender, EventArgs e)
