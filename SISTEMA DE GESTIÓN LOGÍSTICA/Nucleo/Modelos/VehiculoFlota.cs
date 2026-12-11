@@ -284,6 +284,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos
             }
             _rutaVertices = Array.Empty<string>();
             _indicePasoActual = -1;
+            _rastroVertices.Limpiar();
+            _rastroVertices.AgregarAlFinal(IdNodoActual);
             Estado = EstadoVehiculo.Disponible;
         }
 
