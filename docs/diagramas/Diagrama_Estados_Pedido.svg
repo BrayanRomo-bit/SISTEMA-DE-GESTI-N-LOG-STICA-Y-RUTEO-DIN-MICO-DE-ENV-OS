@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 175" width="880" height="175">
+  <style>
+    .bg { fill: #ffffff; }
+    .st { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; rx: 8; }
+    .st-fin { fill: #1e3a5f; stroke: #0f172a; stroke-width: 1.6; rx: 8; }
+    .st-can { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.5; rx: 8; }
+    .txt { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+    .txt-w { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+    .txt-r { fill: #991b1b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+    .arr { stroke: #1e3a5f; stroke-width: 1.5; fill: none; marker-end: url(#arw); }
+    .can { stroke: #dc2626; stroke-width: 1.2; stroke-dasharray: 4,3; fill: none; marker-end: url(#arw-r); }
+    .lbl { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; }
+    .lbl-r { fill: #991b1b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; font-weight: 600; }
+  </style>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+    </marker>
+    <marker id="arw-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0.5" y="0.5" width="879" height="174" rx="8" stroke="#cbd5e1"/>
+
+  <circle cx="28" cy="48" r="8" fill="#1e3a5f"/>
+  <line class="arr" x1="36" y1="48" x2="66" y2="48"/>
+
+  <rect class="st" x="68" y="29" width="112" height="38"/><text class="txt" x="124" y="52">Registrado</text>
+  <line class="arr" x1="180" y1="48" x2="216" y2="48"/>
+
+  <rect class="st" x="218" y="29" width="112" height="38"/><text class="txt" x="274" y="52">EnCola</text>
+  <line class="arr" x1="330" y1="48" x2="366" y2="48"/>
+
+  <rect class="st" x="368" y="29" width="112" height="38"/><text class="txt" x="424" y="52">Asignado</text>
+  <line class="arr" x1="480" y1="48" x2="516" y2="48"/>
+
+  <rect class="st" x="518" y="29" width="112" height="38"/><text class="txt" x="574" y="52">EnRuta</text>
+  <line class="arr" x1="630" y1="48" x2="666" y2="48"/>
+
+  <rect class="st-fin" x="668" y="29" width="132" height="38"/><text class="txt-w" x="734" y="52">Entregado (Final)</text>
+  <circle cx="834" cy="48" r="10" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+  <circle cx="834" cy="48" r="6" fill="#1e3a5f"/>
+  <line class="arr" x1="800" y1="48" x2="821" y2="48"/>
+
+  <rect class="st-can" x="348" y="112" width="152" height="36"/><text class="txt-r" x="424" y="134">Cancelado (Final)</text>
+  <path class="can" d="M 124 67 L 124 130 L 346 130"/>
+  <path class="can" d="M 274 67 L 274 118 L 346 118"/>
+  <line class="can" x1="424" y1="67" x2="424" y2="110"/>
+  <path class="can" d="M 574 67 L 574 130 L 502 130"/>
+
+  <rect x="134" y="88" width="210" height="15" fill="#ffffff"/>
+  <text class="lbl" x="138" y="99">Cancelacion permitida antes de Entregado</text>
+  <text class="lbl-r" x="600" y="134">Entregado y Cancelado son irreversibles</text>
+  <text class="lbl" x="18" y="164">Regla de dominio: TransicionesPedido.EsTransicionValida() rechaza saltos ilegales y reversion de Entregado con InvalidOperationException.</text>
+</svg>

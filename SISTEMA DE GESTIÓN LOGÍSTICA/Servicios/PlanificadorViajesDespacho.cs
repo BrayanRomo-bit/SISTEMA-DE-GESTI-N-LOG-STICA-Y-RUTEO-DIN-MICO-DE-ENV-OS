@@ -1,4 +1,5 @@
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Estructuras;
+using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Contratos;
 using SISTEMA_DE_GESTIÓN_LOGÍSTICA.Nucleo.Modelos;
 
 namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
@@ -143,6 +144,108 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Servicios
                 Math.Round(totalPesoFact, 2),
                 Math.Round(totalVol, 3),
                 Math.Round(totalCosto, 2));
+        }
+
+        public string[] ConstruirRutaVertices(
+            IGrafoPonderado grafo,
+            IAlgoritmoRuteo motorDijkstra,
+            IReconstructorRuta? reconstructorRuta,
+            string idNodoInicio,
+            string[] destinos)
+        {
+            if (grafo == null)
+            {
+                throw new ArgumentNullException(nameof(grafo));
+            }
+            if (motorDijkstra == null)
+            {
+                throw new ArgumentNullException(nameof(motorDijkstra));
+            }
+            if (string.IsNullOrWhiteSpace(idNodoInicio))
+            {
+                throw new ArgumentException("El nodo de inicio es obligatorio.", nameof(idNodoInicio));
+            }
+
+            string cursor = idNodoInicio.Trim().ToUpperInvariant();
+            List<string> rutaCompleta = new List<string> { cursor };
+
+            List<string> destinosPendientes = new List<string>();
+            if (destinos != null)
+            {
+                for (int i = 0; i < destinos.Length; i++)
+                {
+                    if (string.IsNullOrWhiteSpace(destinos[i]))
+                    {
+                        continue;
+                    }
+
+                    string normalizado = destinos[i].Trim().ToUpperInvariant();
+                    if (!string.Equals(normalizado, cursor, StringComparison.OrdinalIgnoreCase) &&
+                        !destinosPendientes.Exists(d => string.Equals(d, normalizado, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        destinosPendientes.Add(normalizado);
+                    }
+                }
+            }
+
+            while (destinosPendientes.Count > 0)
+            {
+                string? verticeAnterior = rutaCompleta.Count >= 2 ? rutaCompleta[rutaCompleta.Count - 2] : null;
+                ResultadoDijkstra? mejorSinRetroceso = null;
+                ResultadoDijkstra? mejorConRetroceso = null;
+
+                for (int i = 0; i < destinosPendientes.Count; i++)
+                {
+                    string candidato = destinosPendientes[i];
+                    try
+                    {
+                        ResultadoDijkstra tramo = motorDijkstra.CalcularRutaOptima(grafo, cursor, candidato, reconstructorRuta);
+                        if (!tramo.EsAlcanzable || tramo.RutaNodos.Length <= 1)
+                        {
+                            continue;
+                        }
+
+                        bool retrocedeAlAnterior = verticeAnterior != null &&
+                            string.Equals(tramo.RutaNodos[1], verticeAnterior, StringComparison.OrdinalIgnoreCase);
+
+                        if (!retrocedeAlAnterior)
+                        {
+                            if (mejorSinRetroceso == null || tramo.DistanciaTotalKm < mejorSinRetroceso.DistanciaTotalKm)
+                            {
+                                mejorSinRetroceso = tramo;
+                            }
+                        }
+                        else
+                        {
+                            if (mejorConRetroceso == null || tramo.DistanciaTotalKm < mejorConRetroceso.DistanciaTotalKm)
+                            {
+                                mejorConRetroceso = tramo;
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        // Si un destino no existe en el grafo, continuamos con los demas
+                    }
+                }
+
+                ResultadoDijkstra? elegido = mejorSinRetroceso ?? mejorConRetroceso;
+                if (elegido == null)
+                {
+                    break;
+                }
+
+                for (int k = 1; k < elegido.RutaNodos.Length; k++)
+                {
+                    string vertice = elegido.RutaNodos[k];
+                    rutaCompleta.Add(vertice);
+                    destinosPendientes.RemoveAll(d => string.Equals(d, vertice, StringComparison.OrdinalIgnoreCase));
+                }
+
+                cursor = rutaCompleta[rutaCompleta.Count - 1];
+            }
+
+            return rutaCompleta.ToArray();
         }
     }
 }

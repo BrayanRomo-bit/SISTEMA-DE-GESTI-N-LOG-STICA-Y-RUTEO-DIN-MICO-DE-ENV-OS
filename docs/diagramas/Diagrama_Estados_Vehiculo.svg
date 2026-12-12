@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" width="880" height="230">
+  <style>
+    .bg { fill: #ffffff; }
+    .st-disp { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; rx: 8; }
+    .st-ruta { fill: #ecfdf5; stroke: #0d9488; stroke-width: 1.8; rx: 8; }
+    .st-rep { fill: #fffbeb; stroke: #d97706; stroke-width: 1.8; rx: 8; }
+    .ttl { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 700; text-anchor: middle; }
+    .sub { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.8px; text-anchor: middle; }
+    .arr-b { stroke: #1e3a5f; stroke-width: 1.5; fill: none; marker-end: url(#arw-b); }
+    .arr-t { stroke: #0d9488; stroke-width: 1.6; fill: none; marker-end: url(#arw-t); }
+    .arr-a { stroke: #d97706; stroke-width: 1.5; fill: none; marker-end: url(#arw-a); }
+    .lbl { fill: #1e293b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.8px; font-weight: 600; }
+    .lbl-s { fill: #64748b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5px; }
+  </style>
+  <defs>
+    <marker id="arw-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/></marker>
+    <marker id="arw-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+    <marker id="arw-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker>
+  </defs>
+  <rect class="bg" x="0.5" y="0.5" width="879" height="229" rx="8" stroke="#cbd5e1"/>
+
+  <!-- Start -->
+  <circle cx="24" cy="112" r="8" fill="#1e3a5f"/>
+  <line class="arr-b" x1="32" y1="112" x2="60" y2="112"/>
+
+  <!-- Disponible -->
+  <rect class="st-disp" x="62" y="76" width="198" height="72"/>
+  <text class="ttl" x="161" y="100">Disponible</text>
+  <text class="sub" x="161" y="116">En nodo base (ALM / ACO)</text>
+  <text class="sub" x="161" y="131">PuedeCargar() == true (kg y 85% vol.)</text>
+
+  <!-- EnRuta -->
+  <rect class="st-ruta" x="416" y="40" width="234" height="84"/>
+  <text class="ttl" x="533" y="64">EnRuta</text>
+  <text class="sub" x="533" y="80">Bloquea nuevas cargas y reparacion</text>
+  <text class="sub" x="533" y="94">AvanzarSiguienteVertice() / Auto (1s)</text>
+  <text class="sub" x="533" y="108">Descarga automatica en destino + rastro</text>
+
+  <!-- Self loop on EnRuta -->
+  <path class="arr-t" d="M 650 64 C 722 38, 722 118, 652 100"/>
+  <text class="lbl" x="712" y="70">Avanzar Vertice</text>
+  <text class="lbl-s" x="712" y="83">DescargarPaquetesEnDestino()</text>
+  <text class="lbl-s" x="712" y="96">Auditar paso en PilaAuditoria</text>
+
+  <!-- EnReparacion -->
+  <rect class="st-rep" x="416" y="150" width="234" height="60"/>
+  <text class="ttl" x="533" y="174">EnReparacion</text>
+  <text class="sub" x="533" y="190">Bloquea asignacion y salida a ruta</text>
+  <text class="sub" x="533" y="202">(Solo transitable desde Disponible)</text>
+
+  <!-- Disponible -> EnRuta -->
+  <path class="arr-t" d="M 260 92 L 414 70"/>
+  <rect x="272" y="45" width="128" height="28" rx="3" fill="#ffffff"/>
+  <text class="lbl" x="276" y="57">EnviarARuta()</text>
+  <text class="lbl-s" x="276" y="69">(Requiere carga &gt; 0)</text>
+
+  <!-- EnRuta -> Disponible -->
+  <path class="arr-b" d="M 416 104 L 262 112"/>
+  <rect x="272" y="114" width="134" height="26" rx="3" fill="#ffffff"/>
+  <text class="lbl" x="276" y="125">CompletarRutaYRegresar()</text>
+  <text class="lbl-s" x="276" y="137">Limpia rastro y regresa a base</text>
+
+  <!-- Disponible <-> EnReparacion -->
+  <path class="arr-a" d="M 232 148 L 232 172 L 414 172"/>
+  <text class="lbl" x="242" y="166">EstablecerEnReparacion(true)</text>
+  <path class="arr-b" d="M 416 194 L 194 194 L 194 150"/>
+  <text class="lbl-s" x="206" y="209">EstablecerEnReparacion(false) -&gt; Disponible</text>
+</svg>

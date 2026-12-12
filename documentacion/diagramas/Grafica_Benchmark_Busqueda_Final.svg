@@ -1,45 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 325" width="880" height="325">
   <style>
     .bg { fill: #ffffff; }
-    .ttl { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.4px; font-weight: bold; }
-    .ax { stroke: #495057; stroke-width: 1.4; }
-    .gr { stroke: #e9ecef; stroke-width: 1; }
-    .lbl { fill: #495057; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; }
-    .val { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.3px; font-weight: bold; }
-    .b-sec { fill: #adb5bd; }
-    .b-avl { fill: #5c7080; }
-    .b-hash { fill: #2c3e50; }
+    .ttl { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.8px; font-weight: 700; }
+    .sub { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.2px; }
+    .ax { stroke: #475569; stroke-width: 1.5; }
+    .gr { stroke: #e2e8f0; stroke-width: 1; }
+    .lbl { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; }
+    .glbl { fill: #1e293b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; font-weight: 700; text-anchor: middle; }
+    .val { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.6px; font-weight: 700; text-anchor: middle; }
   </style>
-  <rect class="bg" x="0" y="0" width="860" height="300" stroke="#ced4da"/>
-  <text class="ttl" x="18" y="25">Contraste Unificado (Mediana de 5 Corridas x 500 Consultas): Secuencial O(n) vs ABB/AVL O(log n) vs Hash O(1)</text>
+  <rect class="bg" x="0.5" y="0.5" width="879" height="324" rx="8" stroke="#cbd5e1"/>
+  <text class="ttl" x="20" y="24">Contraste Unificado de Busqueda (Mediana 5 Corridas × 500 Consultas) — Escala Log10 (ms)</text>
+  <text class="sub" x="20" y="39">Comparativa directa de los 4 metodos implementados en BancoPruebasRendimiento.EjecutarSuiteBusquedaCompleta()</text>
 
-  <!-- Plot: x=75..815, y=46..230 (h=184), maxY=360 ms -->
-  <line class="gr" x1="75" y1="46" x2="815" y2="46"/><text class="lbl" x="28" y="50">360 ms</text>
-  <line class="gr" x1="75" y1="92" x2="815" y2="92"/><text class="lbl" x="28" y="96">270 ms</text>
-  <line class="gr" x1="75" y1="138" x2="815" y2="138"/><text class="lbl" x="28" y="142">180 ms</text>
-  <line class="gr" x1="75" y1="184" x2="815" y2="184"/><text class="lbl" x="34" y="188">90 ms</text>
-  <line class="ax" x1="75" y1="46" x2="75" y2="230"/>
-  <line class="ax" x1="75" y1="230" x2="815" y2="230"/><text class="lbl" x="40" y="234">0 ms</text>
+  <line class="gr" x1="76" y1="50.0" x2="848" y2="50.0"/><text class="lbl" x="70" y="53.5" text-anchor="end">1,000 ms</text>
+  <line class="gr" x1="76" y1="87.6" x2="848" y2="87.6"/><text class="lbl" x="70" y="91.1" text-anchor="end">100 ms</text>
+  <line class="gr" x1="76" y1="125.2" x2="848" y2="125.2"/><text class="lbl" x="70" y="128.7" text-anchor="end">10 ms</text>
+  <line class="gr" x1="76" y1="162.8" x2="848" y2="162.8"/><text class="lbl" x="70" y="166.3" text-anchor="end">1 ms</text>
+  <line class="gr" x1="76" y1="200.4" x2="848" y2="200.4"/><text class="lbl" x="70" y="203.9" text-anchor="end">0.1 ms</text>
+  <line class="gr" x1="76" y1="238.0" x2="848" y2="238.0"/><text class="lbl" x="70" y="241.5" text-anchor="end">0.01 ms</text>
+  <line class="ax" x1="76" y1="48" x2="76" y2="238"/>
+  <line class="ax" x1="76" y1="238" x2="848" y2="238"/>
 
-  <!-- Group 1: N=10,000 (Sec=17.109->h=8.7, AVL=0.339->h=4, Hash=0.141->h=3) -->
-  <rect class="b-sec" x="135" y="221.3" width="42" height="8.7"/><text class="lbl" x="133" y="216">17.1 ms</text>
-  <rect class="b-avl" x="183" y="226" width="42" height="4"/><text class="lbl" x="185" y="221">0.34</text>
-  <rect class="b-hash" x="231" y="227" width="42" height="3"/><text class="val" x="233" y="221">0.14</text>
-  <text class="lbl" x="148" y="248">10,000 reg. (Hash 121.3x)</text>
+  <rect x="128" y="120.0" width="38" height="118.0" rx="3" fill="#94a3b8"/>
+  <text class="val" x="147" y="115.0">13.7</text>
+  <rect x="172" y="193.7" width="38" height="44.3" rx="3" fill="#2563eb"/>
+  <text class="val" x="191" y="188.7">0.15</text>
+  <rect x="216" y="185.3" width="38" height="52.7" rx="3" fill="#d97706"/>
+  <text class="val" x="235" y="180.3">0.25</text>
+  <rect x="260" y="212.4" width="38" height="25.6" rx="3" fill="#0d9488"/>
+  <text class="val" x="279" y="207.4">0.05</text>
+  <text class="glbl" x="213" y="257">10,000 reg. (Hash 286.1x)</text>
+  <rect x="382" y="77.4" width="38" height="160.6" rx="3" fill="#94a3b8"/>
+  <text class="val" x="401" y="72.4">186.7</text>
+  <rect x="426" y="180.2" width="38" height="57.8" rx="3" fill="#2563eb"/>
+  <text class="val" x="445" y="175.2">0.34</text>
+  <rect x="470" y="183.9" width="38" height="54.1" rx="3" fill="#d97706"/>
+  <text class="val" x="489" y="178.9">0.27</text>
+  <rect x="514" y="197.2" width="38" height="40.8" rx="3" fill="#0d9488"/>
+  <text class="val" x="533" y="192.2">0.12</text>
+  <text class="glbl" x="467" y="257">50,000 reg. (Hash 1,530.0x)</text>
+  <rect x="636" y="63.0" width="38" height="175.0" rx="3" fill="#94a3b8"/>
+  <text class="val" x="655" y="58.0">450.7</text>
+  <rect x="680" y="179.5" width="38" height="58.5" rx="3" fill="#2563eb"/>
+  <text class="val" x="699" y="174.5">0.36</text>
+  <rect x="724" y="175.5" width="38" height="62.5" rx="3" fill="#d97706"/>
+  <text class="val" x="743" y="170.5">0.46</text>
+  <rect x="768" y="196.4" width="38" height="41.6" rx="3" fill="#0d9488"/>
+  <text class="val" x="787" y="191.4">0.13</text>
+  <text class="glbl" x="721" y="257">100,000 reg. (Hash 3,520.7x)</text>
 
-  <!-- Group 2: N=50,000 (Sec=143.285->h=73.2, AVL=0.514->h=4, Hash=0.118->h=3) -->
-  <rect class="b-sec" x="375" y="156.8" width="42" height="73.2"/><text class="lbl" x="370" y="151">143.3 ms</text>
-  <rect class="b-avl" x="423" y="226" width="42" height="4"/><text class="lbl" x="425" y="221">0.51</text>
-  <rect class="b-hash" x="471" y="227" width="42" height="3"/><text class="val" x="473" y="221">0.12</text>
-  <text class="lbl" x="385" y="248">50,000 reg. (Hash 1,214.3x)</text>
-
-  <!-- Group 3: N=100,000 (Sec=328.086->h=167.7, AVL=0.671->h=4, Hash=0.135->h=3) -->
-  <rect class="b-sec" x="615" y="62.3" width="42" height="167.7"/><text class="lbl" x="610" y="57">328.1 ms</text>
-  <rect class="b-avl" x="663" y="226" width="42" height="4"/><text class="lbl" x="665" y="221">0.67</text>
-  <rect class="b-hash" x="711" y="227" width="42" height="3"/><text class="val" x="713" y="221">0.14</text>
-  <text class="lbl" x="618" y="248">100,000 reg. (Hash 2,430.3x)</text>
-
-  <rect class="b-sec" x="65" y="268" width="14" height="10"/><text class="lbl" x="85" y="277">Secuencial O(n): 25,862,846 comp.</text>
-  <rect class="b-avl" x="308" y="268" width="14" height="10"/><text class="lbl" x="328" y="277">ABB / AVL O(log n): 8,027 comp. (489.0x)</text>
-  <rect class="b-hash" x="572" y="268" width="14" height="10"/><text class="lbl" x="592" y="277">Tabla Hash O(1): 589 comp. (2,430.3x)</text>
+  <!-- Legend -->
+  <rect x="42" y="280" width="13" height="10" rx="2" fill="#94a3b8"/>
+  <text class="lbl" x="60" y="289">Secuencial O(n): 450.7 ms (25.86M comp.)</text>
+  <rect x="292" y="280" width="13" height="10" rx="2" fill="#2563eb"/>
+  <text class="lbl" x="310" y="289">Binaria O(log n): 0.36 ms (1,255.3x)</text>
+  <rect x="508" y="280" width="13" height="10" rx="2" fill="#d97706"/>
+  <text class="lbl" x="526" y="289">ABB/AVL O(log n): 0.46 ms (981.8x)</text>
+  <rect x="708" y="280" width="13" height="10" rx="2" fill="#0d9488"/>
+  <text class="lbl" x="726" y="289">Hash O(1): 0.13 ms (3,520.7x)</text>
+  <text class="sub" x="440" y="310" text-anchor="middle">Comparaciones promedio por consulta en 100,000 guias: Secuencial 51,726 | Binaria 15.8 | AVL 16.1 | Tabla Hash 1.18</text>
 </svg>

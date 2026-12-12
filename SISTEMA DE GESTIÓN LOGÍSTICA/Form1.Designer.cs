@@ -187,6 +187,8 @@
             btnTransReparacion = new Button();
             chkTransAutoPaso = new CheckBox();
             grpFlotaTransportes = new GroupBox();
+            pnlNavTransporte = new Panel();
+            btnIrARuteoDijkstra = new Button();
             dgvFlotaTransportes = new DataGridView();
             colTransId = new DataGridViewTextBoxColumn();
             colTransEstado = new DataGridViewTextBoxColumn();
@@ -234,8 +236,14 @@
             colOrdComp = new DataGridViewTextBoxColumn();
             colOrdInter = new DataGridViewTextBoxColumn();
             colOrdTeorico = new DataGridViewTextBoxColumn();
+            colOrdRatio = new DataGridViewTextBoxColumn();
+            colOrdMemoria = new DataGridViewTextBoxColumn();
             colOrdOk = new DataGridViewTextBoxColumn();
             grpControlBenchmark = new GroupBox();
+            pbProgresoBenchmark = new ProgressBar();
+            btnExportarGrafica = new Button();
+            cmbMetodoBusqueda = new ComboBox();
+            lblMetodoBusqueda = new Label();
             lblEstadoBenchmark = new Label();
             btnExportarCsv = new Button();
             btnEjecutarBenchmark = new Button();
@@ -289,6 +297,7 @@
             ((System.ComponentModel.ISupportInitialize)pbMapaTransportes).BeginInit();
             pnlAccionesTransporte.SuspendLayout();
             grpFlotaTransportes.SuspendLayout();
+            pnlNavTransporte.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvFlotaTransportes).BeginInit();
             grpHistorialesTransporte.SuspendLayout();
             tabHistorialesTransporte.SuspendLayout();
@@ -1736,12 +1745,32 @@
             grpFlotaTransportes.BackColor = Color.White;
             grpFlotaTransportes.ForeColor = Color.FromArgb(31, 78, 121);
             grpFlotaTransportes.Controls.Add(dgvFlotaTransportes);
+            grpFlotaTransportes.Controls.Add(pnlNavTransporte);
             grpFlotaTransportes.Location = new Point(630, 10);
             grpFlotaTransportes.Name = "grpFlotaTransportes";
             grpFlotaTransportes.Size = new Size(530, 278);
             grpFlotaTransportes.TabIndex = 1;
             grpFlotaTransportes.TabStop = false;
             grpFlotaTransportes.Text = "Estado y Recorrido de Camiones";
+
+            pnlNavTransporte.BackColor = Color.FromArgb(232, 240, 249);
+            pnlNavTransporte.Controls.Add(btnIrARuteoDijkstra);
+            pnlNavTransporte.Dock = DockStyle.Bottom;
+            pnlNavTransporte.Location = new Point(3, 239);
+            pnlNavTransporte.Name = "pnlNavTransporte";
+            pnlNavTransporte.Size = new Size(524, 36);
+            pnlNavTransporte.TabIndex = 1;
+
+            btnIrARuteoDijkstra.BackColor = Color.FromArgb(31, 78, 121);
+            btnIrARuteoDijkstra.FlatStyle = FlatStyle.Flat;
+            btnIrARuteoDijkstra.ForeColor = Color.White;
+            btnIrARuteoDijkstra.Location = new Point(292, 4);
+            btnIrARuteoDijkstra.Name = "btnIrARuteoDijkstra";
+            btnIrARuteoDijkstra.Size = new Size(224, 28);
+            btnIrARuteoDijkstra.TabIndex = 0;
+            btnIrARuteoDijkstra.Text = "<- Ir a Ruteo Optimo (Dijkstra)";
+            btnIrARuteoDijkstra.UseVisualStyleBackColor = false;
+            btnIrARuteoDijkstra.Click += btnIrARuteoDijkstra_Click;
 
             dgvFlotaTransportes.AllowUserToAddRows = false;
             dgvFlotaTransportes.AllowUserToDeleteRows = false;
@@ -1976,6 +2005,10 @@
 
             grpControlBenchmark.BackColor = Color.White;
             grpControlBenchmark.ForeColor = Color.FromArgb(31, 78, 121);
+            grpControlBenchmark.Controls.Add(pbProgresoBenchmark);
+            grpControlBenchmark.Controls.Add(btnExportarGrafica);
+            grpControlBenchmark.Controls.Add(cmbMetodoBusqueda);
+            grpControlBenchmark.Controls.Add(lblMetodoBusqueda);
             grpControlBenchmark.Controls.Add(lblEstadoBenchmark);
             grpControlBenchmark.Controls.Add(btnExportarCsv);
             grpControlBenchmark.Controls.Add(btnEjecutarBenchmark);
@@ -1983,46 +2016,58 @@
             grpControlBenchmark.Controls.Add(lblConsultasBusqueda);
             grpControlBenchmark.Controls.Add(cmbCriterioOrden);
             grpControlBenchmark.Controls.Add(lblCriterioOrden);
-            grpControlBenchmark.Location = new Point(12, 10);
+            grpControlBenchmark.Location = new Point(12, 8);
             grpControlBenchmark.Name = "grpControlBenchmark";
-            grpControlBenchmark.Size = new Size(1146, 72);
+            grpControlBenchmark.Size = new Size(1146, 84);
             grpControlBenchmark.TabIndex = 0;
             grpControlBenchmark.TabStop = false;
             grpControlBenchmark.Text = "Banco de Pruebas Empirico (10,000 / 50,000 / 100,000 registros)";
 
             lblCriterioOrden.AutoSize = true;
-            lblCriterioOrden.Location = new Point(14, 30);
+            lblCriterioOrden.Location = new Point(12, 26);
             lblCriterioOrden.Name = "lblCriterioOrden";
-            lblCriterioOrden.Size = new Size(102, 15);
-            lblCriterioOrden.Text = "Criterio QuickSort:";
+            lblCriterioOrden.Size = new Size(62, 15);
+            lblCriterioOrden.Text = "QuickSort:";
 
             cmbCriterioOrden.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCriterioOrden.Location = new Point(122, 27);
+            cmbCriterioOrden.Location = new Point(78, 23);
             cmbCriterioOrden.Name = "cmbCriterioOrden";
-            cmbCriterioOrden.Size = new Size(145, 23);
+            cmbCriterioOrden.Size = new Size(122, 23);
             cmbCriterioOrden.TabIndex = 0;
 
-            lblConsultasBusqueda.AutoSize = true;
-            lblConsultasBusqueda.Location = new Point(282, 30);
-            lblConsultasBusqueda.Name = "lblConsultasBusqueda";
-            lblConsultasBusqueda.Size = new Size(115, 15);
-            lblConsultasBusqueda.Text = "Consultas busqueda:";
+            lblMetodoBusqueda.AutoSize = true;
+            lblMetodoBusqueda.Location = new Point(210, 26);
+            lblMetodoBusqueda.Name = "lblMetodoBusqueda";
+            lblMetodoBusqueda.Size = new Size(62, 15);
+            lblMetodoBusqueda.Text = "Busqueda:";
 
-            numConsultasBusqueda.Location = new Point(403, 27);
+            cmbMetodoBusqueda.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbMetodoBusqueda.Location = new Point(276, 23);
+            cmbMetodoBusqueda.Name = "cmbMetodoBusqueda";
+            cmbMetodoBusqueda.Size = new Size(202, 23);
+            cmbMetodoBusqueda.TabIndex = 1;
+
+            lblConsultasBusqueda.AutoSize = true;
+            lblConsultasBusqueda.Location = new Point(488, 26);
+            lblConsultasBusqueda.Name = "lblConsultasBusqueda";
+            lblConsultasBusqueda.Size = new Size(62, 15);
+            lblConsultasBusqueda.Text = "Consultas:";
+
+            numConsultasBusqueda.Location = new Point(554, 23);
             numConsultasBusqueda.Maximum = new decimal(new int[] { 2000, 0, 0, 0 });
             numConsultasBusqueda.Minimum = new decimal(new int[] { 50, 0, 0, 0 });
             numConsultasBusqueda.Name = "numConsultasBusqueda";
-            numConsultasBusqueda.Size = new Size(80, 23);
-            numConsultasBusqueda.TabIndex = 1;
+            numConsultasBusqueda.Size = new Size(68, 23);
+            numConsultasBusqueda.TabIndex = 2;
             numConsultasBusqueda.Value = new decimal(new int[] { 300, 0, 0, 0 });
 
             btnEjecutarBenchmark.BackColor = Color.FromArgb(31, 78, 121);
             btnEjecutarBenchmark.FlatStyle = FlatStyle.Flat;
             btnEjecutarBenchmark.ForeColor = Color.White;
-            btnEjecutarBenchmark.Location = new Point(502, 23);
+            btnEjecutarBenchmark.Location = new Point(634, 19);
             btnEjecutarBenchmark.Name = "btnEjecutarBenchmark";
-            btnEjecutarBenchmark.Size = new Size(195, 32);
-            btnEjecutarBenchmark.TabIndex = 2;
+            btnEjecutarBenchmark.Size = new Size(192, 30);
+            btnEjecutarBenchmark.TabIndex = 3;
             btnEjecutarBenchmark.Text = "Ejecutar Benchmark Completo";
             btnEjecutarBenchmark.UseVisualStyleBackColor = false;
             btnEjecutarBenchmark.Click += btnEjecutarBenchmark_Click;
@@ -2030,30 +2075,48 @@
             btnExportarCsv.BackColor = Color.FromArgb(222, 235, 247);
             btnExportarCsv.FlatStyle = FlatStyle.Flat;
             btnExportarCsv.ForeColor = Color.FromArgb(31, 45, 61);
-            btnExportarCsv.Location = new Point(709, 23);
+            btnExportarCsv.Location = new Point(834, 19);
             btnExportarCsv.Name = "btnExportarCsv";
-            btnExportarCsv.Size = new Size(130, 32);
-            btnExportarCsv.TabIndex = 3;
+            btnExportarCsv.Size = new Size(106, 30);
+            btnExportarCsv.TabIndex = 4;
             btnExportarCsv.Text = "Exportar CSV";
             btnExportarCsv.UseVisualStyleBackColor = false;
             btnExportarCsv.Click += btnExportarCsv_Click;
 
+            btnExportarGrafica.BackColor = Color.FromArgb(222, 235, 247);
+            btnExportarGrafica.FlatStyle = FlatStyle.Flat;
+            btnExportarGrafica.ForeColor = Color.FromArgb(31, 45, 61);
+            btnExportarGrafica.Location = new Point(948, 19);
+            btnExportarGrafica.Name = "btnExportarGrafica";
+            btnExportarGrafica.Size = new Size(116, 30);
+            btnExportarGrafica.TabIndex = 5;
+            btnExportarGrafica.Text = "Exportar PNG";
+            btnExportarGrafica.UseVisualStyleBackColor = false;
+            btnExportarGrafica.Click += btnExportarGrafica_Click;
+
             lblEstadoBenchmark.AutoSize = true;
-            lblEstadoBenchmark.ForeColor = Color.FromArgb(90, 98, 106);
-            lblEstadoBenchmark.Location = new Point(854, 31);
+            lblEstadoBenchmark.ForeColor = Color.FromArgb(60, 72, 86);
+            lblEstadoBenchmark.Location = new Point(12, 58);
             lblEstadoBenchmark.Name = "lblEstadoBenchmark";
             lblEstadoBenchmark.Size = new Size(175, 15);
-            lblEstadoBenchmark.Text = "Listo para ejecutar pruebas.";
+            lblEstadoBenchmark.Text = "Listo para ejecutar pruebas comparativas.";
+
+            pbProgresoBenchmark.Location = new Point(948, 58);
+            pbProgresoBenchmark.Name = "pbProgresoBenchmark";
+            pbProgresoBenchmark.Size = new Size(184, 15);
+            pbProgresoBenchmark.Style = ProgressBarStyle.Marquee;
+            pbProgresoBenchmark.MarqueeAnimationSpeed = 28;
+            pbProgresoBenchmark.Visible = false;
 
             grpResultadosOrdenamiento.BackColor = Color.White;
             grpResultadosOrdenamiento.ForeColor = Color.FromArgb(31, 78, 121);
             grpResultadosOrdenamiento.Controls.Add(dgvBenchmarkOrdenamiento);
-            grpResultadosOrdenamiento.Location = new Point(12, 90);
+            grpResultadosOrdenamiento.Location = new Point(12, 98);
             grpResultadosOrdenamiento.Name = "grpResultadosOrdenamiento";
-            grpResultadosOrdenamiento.Size = new Size(575, 250);
+            grpResultadosOrdenamiento.Size = new Size(575, 242);
             grpResultadosOrdenamiento.TabIndex = 1;
             grpResultadosOrdenamiento.TabStop = false;
-            grpResultadosOrdenamiento.Text = "Resultados QuickSort O(n log n) - Tiempos de CPU y Comparaciones";
+            grpResultadosOrdenamiento.Text = "Resultados QuickSort O(n log n) - Tiempos, Comparaciones y Memoria";
 
             dgvBenchmarkOrdenamiento.AllowUserToAddRows = false;
             dgvBenchmarkOrdenamiento.AllowUserToDeleteRows = false;
@@ -2066,14 +2129,14 @@
             dgvBenchmarkOrdenamiento.GridColor = Color.FromArgb(222, 235, 247);
             dgvBenchmarkOrdenamiento.BorderStyle = BorderStyle.None;
             dgvBenchmarkOrdenamiento.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvBenchmarkOrdenamiento.Columns.AddRange(new DataGridViewColumn[] { colOrdN, colOrdCriterio, colOrdRealMs, colOrdCpuMs, colOrdComp, colOrdInter, colOrdTeorico, colOrdOk });
+            dgvBenchmarkOrdenamiento.Columns.AddRange(new DataGridViewColumn[] { colOrdN, colOrdCriterio, colOrdRealMs, colOrdCpuMs, colOrdComp, colOrdInter, colOrdTeorico, colOrdRatio, colOrdMemoria, colOrdOk });
             dgvBenchmarkOrdenamiento.Dock = DockStyle.Fill;
             dgvBenchmarkOrdenamiento.Location = new Point(3, 19);
             dgvBenchmarkOrdenamiento.Name = "dgvBenchmarkOrdenamiento";
             dgvBenchmarkOrdenamiento.ReadOnly = true;
             dgvBenchmarkOrdenamiento.RowHeadersVisible = false;
             dgvBenchmarkOrdenamiento.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvBenchmarkOrdenamiento.Size = new Size(569, 228);
+            dgvBenchmarkOrdenamiento.Size = new Size(569, 220);
             dgvBenchmarkOrdenamiento.TabIndex = 0;
 
             colOrdN.HeaderText = "N";
@@ -2103,6 +2166,14 @@
             colOrdTeorico.HeaderText = "n log2 n";
             colOrdTeorico.Name = "colOrdTeorico";
             colOrdTeorico.ReadOnly = true;
+
+            colOrdRatio.HeaderText = "Ratio";
+            colOrdRatio.Name = "colOrdRatio";
+            colOrdRatio.ReadOnly = true;
+
+            colOrdMemoria.HeaderText = "Mem (KB)";
+            colOrdMemoria.Name = "colOrdMemoria";
+            colOrdMemoria.ReadOnly = true;
 
             colOrdOk.HeaderText = "OK";
             colOrdOk.Name = "colOrdOk";
@@ -2170,9 +2241,9 @@
             grpGraficaRendimiento.BackColor = Color.White;
             grpGraficaRendimiento.ForeColor = Color.FromArgb(31, 78, 121);
             grpGraficaRendimiento.Controls.Add(pbGraficaBenchmark);
-            grpGraficaRendimiento.Location = new Point(597, 90);
+            grpGraficaRendimiento.Location = new Point(597, 98);
             grpGraficaRendimiento.Name = "grpGraficaRendimiento";
-            grpGraficaRendimiento.Size = new Size(561, 512);
+            grpGraficaRendimiento.Size = new Size(561, 504);
             grpGraficaRendimiento.TabIndex = 3;
             grpGraficaRendimiento.TabStop = false;
             grpGraficaRendimiento.Text = "Graficas Comparativas: Rendimiento Empirico vs Complejidad Teorica";
@@ -2255,6 +2326,7 @@
             pnlAccionesTransporte.ResumeLayout(false);
             pnlAccionesTransporte.PerformLayout();
             grpFlotaTransportes.ResumeLayout(false);
+            pnlNavTransporte.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvFlotaTransportes).EndInit();
             grpHistorialesTransporte.ResumeLayout(false);
             tabHistorialesTransporte.ResumeLayout(false);
@@ -2446,6 +2518,8 @@
         private Button btnTransReparacion;
         private CheckBox chkTransAutoPaso;
         private GroupBox grpFlotaTransportes;
+        private Panel pnlNavTransporte;
+        private Button btnIrARuteoDijkstra;
         private DataGridView dgvFlotaTransportes;
         private DataGridViewTextBoxColumn colTransId;
         private DataGridViewTextBoxColumn colTransEstado;
@@ -2476,10 +2550,14 @@
         private GroupBox grpControlBenchmark;
         private Label lblCriterioOrden;
         private ComboBox cmbCriterioOrden;
+        private Label lblMetodoBusqueda;
+        private ComboBox cmbMetodoBusqueda;
         private Label lblConsultasBusqueda;
         private NumericUpDown numConsultasBusqueda;
         private Button btnEjecutarBenchmark;
         private Button btnExportarCsv;
+        private Button btnExportarGrafica;
+        private ProgressBar pbProgresoBenchmark;
         private Label lblEstadoBenchmark;
         private GroupBox grpResultadosOrdenamiento;
         private DataGridView dgvBenchmarkOrdenamiento;
@@ -2490,6 +2568,8 @@
         private DataGridViewTextBoxColumn colOrdComp;
         private DataGridViewTextBoxColumn colOrdInter;
         private DataGridViewTextBoxColumn colOrdTeorico;
+        private DataGridViewTextBoxColumn colOrdRatio;
+        private DataGridViewTextBoxColumn colOrdMemoria;
         private DataGridViewTextBoxColumn colOrdOk;
         private GroupBox grpResultadosBusqueda;
         private DataGridView dgvBenchmarkBusqueda;

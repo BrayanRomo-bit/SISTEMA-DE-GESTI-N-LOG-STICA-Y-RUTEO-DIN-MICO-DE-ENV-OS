@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 725" width="980" height="725">
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 1.2; rx: 4; }
+    .hdr-a { fill: #1d4ed8; }
+    .hdr-b { fill: #0d9488; }
+    .hdr-if { fill: #1e3a5f; }
+    .title { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; font-weight: 700; text-anchor: middle; }
+    .stereo { fill: #bfdbfe; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8px; font-style: italic; text-anchor: middle; }
+    .mem { fill: #1e293b; font-family: Consolas, 'Courier New', monospace; font-size: 8.3px; }
+    .sep { stroke: #cbd5e1; stroke-width: 1; }
+    .rel { stroke: #334155; stroke-width: 1.2; fill: none; }
+    .impl { stroke: #2563eb; stroke-width: 1.2; fill: none; stroke-dasharray: 4,3; }
+    .lbl { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5px; }
+    .sec { fill: #1e3a5f; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.2px; font-weight: 700; }
+  </style>
+  <rect class="bg" x="0.5" y="0.5" width="979" height="724" rx="8" stroke="#cbd5e1"/>
+
+  <text class="sec" x="18" y="21">A. Contratos Abstractos Principales (Nucleo.Contratos - 8 Interfaces SOLID)</text>
+  <!-- Interfaces Row -->
+  <rect class="box" x="18" y="29" width="225" height="104"/>
+  <rect class="hdr-if" x="18" y="29" width="225" height="28" rx="3"/>
+  <text class="stereo" x="130" y="40">&lt;&lt;interface&gt;&gt;</text>
+  <text class="title" x="130" y="52">IGrafoPonderado : IDisposable</text>
+  <text class="mem" x="24" y="71">+ CantidadNodos, CantidadAristas</text>
+  <text class="mem" x="24" y="83">+ AgregarNodo / EliminarNodo</text>
+  <text class="mem" x="24" y="95">+ AgregarArista / EliminarArista</text>
+  <text class="mem" x="24" y="107">+ ObtenerMatrizAdyacencia()</text>
+  <text class="mem" x="24" y="119">+ AplicarMatrizAdyacencia(m, sim)</text>
+
+  <rect class="box" x="257" y="29" width="225" height="104"/>
+  <rect class="hdr-if" x="257" y="29" width="225" height="28" rx="3"/>
+  <text class="stereo" x="369" y="40">&lt;&lt;interface&gt;&gt;</text>
+  <text class="title" x="369" y="52">IColaPrioridadDespacho</text>
+  <text class="mem" x="263" y="71">+ Cantidad : int / EstaVacia</text>
+  <text class="mem" x="263" y="83">+ Encolar(PaqueteEnvio) : void</text>
+  <text class="mem" x="263" y="95">+ Desencolar() : PaqueteEnvio</text>
+  <text class="mem" x="263" y="107">+ VerFrente() : PaqueteEnvio</text>
+  <text class="mem" x="263" y="119">+ Limpiar() : void</text>
+
+  <rect class="box" x="496" y="29" width="225" height="104"/>
+  <rect class="hdr-if" x="496" y="29" width="225" height="28" rx="3"/>
+  <text class="stereo" x="608" y="40">&lt;&lt;interface&gt;&gt;</text>
+  <text class="title" x="608" y="52">IPilaAuditoria : IDisposable</text>
+  <text class="mem" x="502" y="71">+ Cantidad : int / EstaVacia</text>
+  <text class="mem" x="502" y="83">+ Registrar(RegistroAuditoria)</text>
+  <text class="mem" x="502" y="95">+ Deshacer() : RegistroAuditoria</text>
+  <text class="mem" x="502" y="107">+ VerCima() : RegistroAuditoria</text>
+  <text class="mem" x="502" y="119">+ ObtenerHistorial() : Reg[]</text>
+
+  <rect class="box" x="735" y="29" width="227" height="104"/>
+  <rect class="hdr-if" x="735" y="29" width="227" height="28" rx="3"/>
+  <text class="stereo" x="848" y="40">&lt;&lt;interface&gt;&gt;</text>
+  <text class="title" x="848" y="52">IIndiceBusquedaPaquetes</text>
+  <text class="mem" x="741" y="71">+ NombreEstructura : string</text>
+  <text class="mem" x="741" y="83">+ Cantidad : int</text>
+  <text class="mem" x="741" y="95">+ Insertar(PaqueteEnvio)</text>
+  <text class="mem" x="741" y="107">+ Eliminar(string guia) : bool</text>
+  <text class="mem" x="741" y="119">+ Buscar(guia, out comp)</text>
+
+  <text class="sec" x="18" y="154">B. Estructuras de Datos Desde Cero (Estructuras - Memoria Dinamica, Estatica e Indices)</text>
+  <!-- Containers Row -->
+  <rect class="box" x="18" y="162" width="225" height="122"/>
+  <rect class="hdr-a" x="18" y="162" width="225" height="22" rx="3"/>
+  <text class="title" x="130" y="177">ListaDinamicaEnlazada&lt;T&gt;</text>
+  <text class="mem" x="24" y="197">- _cabeza, _cola : NodoLista&lt;T&gt;?</text>
+  <text class="mem" x="24" y="209">- _cantidad : int</text>
+  <line class="sep" x1="18" y1="217" x2="243" y2="217"/>
+  <text class="mem" x="24" y="231">+ AgregarAlFinal / AlInicio (O(1))</text>
+  <text class="mem" x="24" y="243">+ EliminarPrimeroQueCumpla()</text>
+  <text class="mem" x="24" y="255">+ EliminarTodosLosQueCumplan()</text>
+  <text class="mem" x="24" y="267">+ CopiarAArreglo() / Dispose()</text>
+
+  <rect class="box" x="257" y="162" width="225" height="122"/>
+  <rect class="hdr-a" x="257" y="162" width="225" height="22" rx="3"/>
+  <text class="title" x="369" y="177">GrafoPonderadoLogistico</text>
+  <text class="mem" x="263" y="197">- _nodos : ArregloDinamico</text>
+  <text class="mem" x="263" y="209">- _listasAdyacencia : ArregloDin.</text>
+  <line class="sep" x1="257" y1="217" x2="482" y2="217"/>
+  <text class="mem" x="263" y="231">+ AgregarNodo / EliminarNodo</text>
+  <text class="mem" x="263" y="243">+ AgregarArista / EliminarArista</text>
+  <text class="mem" x="263" y="255">+ ObtenerMatrizAdyacencia()</text>
+  <text class="mem" x="263" y="267">+ AplicarMatrizAdyacencia()</text>
+
+  <rect class="box" x="496" y="162" width="225" height="122"/>
+  <rect class="hdr-b" x="496" y="162" width="225" height="22" rx="3"/>
+  <text class="title" x="608" y="177">ColaPrioridadDespacho / Pila</text>
+  <text class="mem" x="502" y="197">Cola (Heap Min + FIFO):</text>
+  <text class="mem" x="502" y="209">+ Encolar / Desencolar O(log n)</text>
+  <text class="mem" x="502" y="221">+ ObtenerElementosPendientes()</text>
+  <line class="sep" x1="496" y1="229" x2="721" y2="229"/>
+  <text class="mem" x="502" y="243">PilaAuditoria (LIFO O(1)):</text>
+  <text class="mem" x="502" y="255">+ Registrar / Deshacer / VerCima</text>
+  <text class="mem" x="502" y="267">+ ObtenerHistorial() / Dispose()</text>
+
+  <rect class="box" x="735" y="162" width="227" height="122"/>
+  <rect class="hdr-b" x="735" y="162" width="227" height="22" rx="3"/>
+  <text class="title" x="848" y="177">Hash FNV-1a / Arbol AVL / Buffer</text>
+  <text class="mem" x="741" y="197">TablaHashPaquetes (75% rehash):</text>
+  <text class="mem" x="741" y="209">+ Insertar / Buscar O(1) prom.</text>
+  <text class="mem" x="741" y="221">ArbolBinarioBusqueda (AVL):</text>
+  <text class="mem" x="741" y="233">+ Rotaciones LL/RR/LR/RL O(log n)</text>
+  <line class="sep" x1="735" y1="241" x2="962" y2="241"/>
+  <text class="mem" x="741" y="255">BufferRecepcionCircular (O(1)):</text>
+  <text class="mem" x="741" y="267">+ Recibir / Extraer + Inventario3D</text>
+
+  <text class="sec" x="18" y="308">C. TDAs del Dominio Logistico Actualizado (Volumetria, Estados de Flota y Config JSON)</text>
+  <!-- Domain Row 1 -->
+  <rect class="box" x="18" y="316" width="225" height="156"/>
+  <rect class="hdr-a" x="18" y="316" width="225" height="22" rx="3"/>
+  <text class="title" x="130" y="331">PaqueteEnvio</text>
+  <text class="mem" x="24" y="351">+ NumeroGuia, IdNodoOrigen/Dest</text>
+  <text class="mem" x="24" y="363">+ PesoKg, LargoCm, AnchoCm, AltoCm</text>
+  <text class="mem" x="24" y="375">+ VolumenM3, PesoVolumetricoKg</text>
+  <text class="mem" x="24" y="387">+ PesoFacturableKg, BaseCobro</text>
+  <text class="mem" x="24" y="399">+ CodigoPostalDestino, Urgencia</text>
+  <line class="sep" x1="18" y1="407" x2="243" y2="407"/>
+  <text class="mem" x="24" y="421">+ CalcularCotizacion() [DRY]</text>
+  <text class="mem" x="24" y="433">  PesoVol = (L*A*H) / 5000</text>
+  <text class="mem" x="24" y="445">  Limites: 1000 kg, 240 cm</text>
+  <text class="mem" x="24" y="457">  Facturable = max(Real, Vol)</text>
+
+  <rect class="box" x="257" y="316" width="225" height="156"/>
+  <rect class="hdr-a" x="257" y="316" width="225" height="22" rx="3"/>
+  <text class="title" x="369" y="331">VehiculoFlota : IDisposable</text>
+  <text class="mem" x="263" y="351">- _paquetesAsignados : ListaDin.</text>
+  <text class="mem" x="263" y="363">- _rastroVertices : ListaDin.</text>
+  <text class="mem" x="263" y="375">+ Estado : EstadoVehiculo</text>
+  <text class="mem" x="263" y="387">+ IdNodoBase, IdNodoActual</text>
+  <text class="mem" x="263" y="399">+ CapPesoKg, CapVolUtilM3 (85%)</text>
+  <line class="sep" x1="257" y1="407" x2="482" y2="407"/>
+  <text class="mem" x="263" y="421">+ CrearDesdeEstandar(3t/5t/20t)</text>
+  <text class="mem" x="263" y="433">+ EnviarARuta(rutaVertices)</text>
+  <text class="mem" x="263" y="445">+ AvanzarSiguienteVertice()</text>
+  <text class="mem" x="263" y="457">+ DescargarPaquetesEnDestino()</text>
+
+  <rect class="box" x="496" y="316" width="225" height="156"/>
+  <rect class="hdr-a" x="496" y="316" width="225" height="22" rx="3"/>
+  <text class="title" x="608" y="331">NodoDistribucion &amp; AristaVial</text>
+  <text class="mem" x="502" y="351">NodoDistribucion:</text>
+  <text class="mem" x="502" y="363">+ Id, Nombre, Tipo, CP, X, Y</text>
+  <text class="mem" x="502" y="375">+ ActualizarDatos(nom, tipo, cp)</text>
+  <line class="sep" x1="496" y1="384" x2="721" y2="384"/>
+  <text class="mem" x="502" y="398">AristaVial:</text>
+  <text class="mem" x="502" y="410">+ IdOrigen, IdDestino (sin lazos)</text>
+  <text class="mem" x="502" y="422">+ DistanciaKm, TiempoMin, Peaje</text>
+  <text class="mem" x="502" y="434">+ ActualizarPeso(km, min, peaje)</text>
+  <line class="sep" x1="496" y1="441" x2="721" y2="441"/>
+  <text class="mem" x="502" y="453">ConfiguracionLogistica (JSON):</text>
+  <text class="mem" x="502" y="465">+ Limites, Vol.85%, Flota 3t/5t/20t</text>
+
+  <rect class="box" x="735" y="316" width="227" height="156"/>
+  <rect class="hdr-b" x="735" y="316" width="227" height="22" rx="3"/>
+  <text class="title" x="848" y="331">Pedido, Cliente &amp; Transiciones</text>
+  <text class="mem" x="741" y="351">Cliente (Minim. LFPDPPP):</text>
+  <text class="mem" x="741" y="363">+ IdCliente, Nombre, CP (1k..99k)</text>
+  <line class="sep" x1="735" y1="371" x2="962" y2="371"/>
+  <text class="mem" x="741" y="385">Pedido : IDisposable</text>
+  <text class="mem" x="741" y="397">- _paquetes : ArregloDinamico</text>
+  <text class="mem" x="741" y="409">+ Estado : EstadoPedido</text>
+  <text class="mem" x="741" y="421">+ CambiarEstado / RevertirEstado</text>
+  <line class="sep" x1="735" y1="429" x2="962" y2="429"/>
+  <text class="mem" x="741" y="443">UbicacionAlmacen &amp; RegAuditoria:</text>
+  <text class="mem" x="741" y="455">+ Zona-Pasillo-Nivel / Hora UTC</text>
+
+  <text class="sec" x="18" y="498">D. Servicios de Aplicacion, Planificacion, Persistencia DRY y Banco Empirico</text>
+  <!-- Services Row -->
+  <rect class="box" x="18" y="506" width="225" height="152"/>
+  <rect class="hdr-a" x="18" y="506" width="225" height="22" rx="3"/>
+  <text class="title" x="130" y="521">AsignadorCargaVehicular</text>
+  <text class="mem" x="24" y="541">- _gestorFlota : GestorFlota</text>
+  <line class="sep" x1="18" y1="549" x2="243" y2="549"/>
+  <text class="mem" x="24" y="563">+ ProcesarColaDespacho(cola, prio)</text>
+  <text class="mem" x="24" y="575">+ ProcesarDespachoPorRuta(ruta)</text>
+  <text class="mem" x="24" y="587">+ AsignarPaqueteIndividual(paq)</text>
+  <text class="mem" x="24" y="605">PrioridadReparto:</text>
+  <text class="mem" x="24" y="617">  UrgenciaFifo | MayorPeso |</text>
+  <text class="mem" x="24" y="629">  MayorVolumen | PesoVolCombinado</text>
+  <text class="mem" x="24" y="645">Best-Fit combinado (kg + m3)</text>
+
+  <rect class="box" x="257" y="506" width="225" height="152"/>
+  <rect class="hdr-a" x="257" y="506" width="225" height="22" rx="3"/>
+  <text class="title" x="369" y="521">PlanificadorViajesDespacho</text>
+  <text class="mem" x="263" y="541">+ PlanificarMultiViaje(lote, tipo)</text>
+  <text class="mem" x="263" y="553">+ ConstruirRutaVertices(</text>
+  <text class="mem" x="263" y="565">    grafo, dijkstra, recon,</text>
+  <text class="mem" x="263" y="577">    inicio, destinos[])</text>
+  <line class="sep" x1="257" y1="587" x2="482" y2="587"/>
+  <text class="mem" x="263" y="603">Heuristica de rutas (RUT-01/02):</text>
+  <text class="mem" x="263" y="615">- Elimina paradas ya visitadas</text>
+  <text class="mem" x="263" y="627">- Evita retroceso inmediato</text>
+  <text class="mem" x="263" y="639">- Minimiza distancia por tramo</text>
+
+  <rect class="box" x="496" y="506" width="225" height="152"/>
+  <rect class="hdr-a" x="496" y="506" width="225" height="22" rx="3"/>
+  <text class="title" x="608" y="521">ServicioPersistenciaJson</text>
+  <text class="mem" x="502" y="541">+ ExportarJson&lt;T&gt;(ruta, datos)</text>
+  <text class="mem" x="502" y="553">+ ImportarJson&lt;T&gt;(ruta) : T</text>
+  <text class="mem" x="502" y="565">+ ImportarPaquetes(ruta, cola,</text>
+  <text class="mem" x="502" y="577">    indiceGuias, grafo)</text>
+  <line class="sep" x1="496" y1="587" x2="721" y2="587"/>
+  <text class="mem" x="502" y="603">Reglas DRY (DRY-01..03):</text>
+  <text class="mem" x="502" y="615">- Deduplicacion parcial por Hash</text>
+  <text class="mem" x="502" y="627">- Valida nodos existentes en red</text>
+  <text class="mem" x="502" y="639">- Lee configuracion_logistica.json</text>
+
+  <rect class="box" x="735" y="506" width="227" height="152"/>
+  <rect class="hdr-a" x="735" y="506" width="227" height="22" rx="3"/>
+  <text class="title" x="848" y="521">BancoPruebasRendimiento</text>
+  <text class="mem" x="741" y="541">- _ordenador : OrdenadorQuickSort</text>
+  <text class="mem" x="741" y="553">- _buscador : BuscadorSecYBin</text>
+  <line class="sep" x1="735" y1="561" x2="962" y2="561"/>
+  <text class="mem" x="741" y="575">+ EjecutarSuiteOrdenamiento()</text>
+  <text class="mem" x="741" y="587">+ EjecutarSuiteBusqueda(indice)</text>
+  <text class="mem" x="741" y="599">+ EjecutarSuiteBusquedaCompleta()</text>
+  <text class="mem" x="741" y="611">+ GenerarResumenEjecutivo()</text>
+  <text class="mem" x="741" y="623">+ GenerarReporteCsv()</text>
+  <text class="mem" x="741" y="639">10k / 50k / 100k + IProgress</text>
+
+  <!-- Implementation arrows -->
+  <path class="impl" d="M 369 162 L 369 144 L 130 144 L 130 133"/>
+  <polygon points="130,133 125,141 135,141" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+  <path class="impl" d="M 608 162 L 608 133"/>
+  <polygon points="608,133 603,141 613,141" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+  <path class="impl" d="M 848 162 L 848 133"/>
+  <polygon points="848,133 843,141 853,141" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+
+  <!-- Composition relationships -->
+  <line class="rel" x1="243" y1="394" x2="257" y2="394"/>
+  <polygon points="257,394 250,389 243,394 250,399" fill="#334155"/>
+
+  <!-- Footer Legend -->
+  <rect class="hdr-a" x="18" y="690" width="15" height="11" rx="2"/><text class="lbl" x="39" y="699">Componentes y TDAs Integrante A</text>
+  <rect class="hdr-b" x="248" y="690" width="15" height="11" rx="2"/><text class="lbl" x="269" y="699">Componentes y TDAs Integrante B</text>
+  <rect class="hdr-if" x="480" y="690" width="15" height="11" rx="2"/><text class="lbl" x="501" y="699">Contratos Abstractos (SOLID)</text>
+  <line class="impl" x1="690" y1="695" x2="725" y2="695"/><text class="lbl" x="732" y="699">Realizacion de interfaz</text>
+</svg>

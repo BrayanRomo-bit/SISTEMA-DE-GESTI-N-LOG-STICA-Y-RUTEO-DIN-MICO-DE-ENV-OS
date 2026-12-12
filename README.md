@@ -1,206 +1,207 @@
 # Sistema de Gestión Logística y Ruteo Dinámico de Envíos
 
-Aplicación de escritorio en C# (.NET 10, Windows Forms) para administrar envíos, almacén y despacho priorizado, y para calcular la ruta mínima de distribución entre almacenes, centros de acopio y domicilios de entrega.
+Aplicación de escritorio en **C# / .NET 10 (Windows Forms x64)** para administrar redes de distribución, flota vehicular estándar (3t, 5t y 20t), recepción y despacho priorizado con volumetría (`L×A×H/5000`), cálculo de rutas mínimas con Dijkstra, seguimiento de camiones vértice a vértice en tiempo real, auditoría LIFO y banco empírico de rendimiento hasta **100,000 registros**.
 
-Proyecto desarrollado para el Proyecto Integrador de Informática III del Tecnológico Nacional de México, con las asignaturas de Estructura de Datos e Ingeniería de Software.
+Proyecto Integrador de Ingeniería en Informática (III Semestre) — **Tecnológico Nacional de México**, evaluando **Estructura de Datos (`AED-1026`)** e **Ingeniería de Software (`IFE-1015`)**.
 
-**Integrantes del equipo:**
-- **Integrante A:** Brayan Giovanni Tovar Romo — Matrícula: `I25050387` (`BrayanRomo-bit`)
-- **Integrante B:** Kenia Aide Martínez Vallesteros — Matrícula: `I25050370` (`kniaaide`)
+| Integrante | Rol Principal | Matrícula | GitHub |
+| :--- | :--- | :---: | :--- |
+| **Brayan Giovanni Tovar Romo** *(Int. A)* | Arquitectura SOLID/DRY, Gestión, Estructuras Dinámicas, Dijkstra, Flota, Recorridos y Benchmarks | `I25050387` | `@BrayanRomo-bit` |
+| **Kenia Aide Martínez Vallesteros** *(Int. B)* | Catálogo IEEE 830, Casos de Uso, Cola de Prioridad (Heap), Pila Auditoría, Hash/AVL, Buffer, Almacén y Suite Base QA | `I25050370` | `@kniaaide` |
 
----
-
-## Características
-
-- **Red logística y flota:** alta y baja de nodos (almacenes, centros de acopio y domicilios), aristas viales ponderadas por distancia, tiempo y peaje, y registro de unidades vehiculares. La red se guarda como lista de adyacencia, con una lista de aristas por vértice.
-- **Mapa editable:** los vértices y las conexiones se editan con clics sobre el mapa, sin recompilar. Cada cambio se refleja en el cálculo de rutas de inmediato.
-- **Ruteo óptimo:** cálculo de la ruta mínima por distancia en kilómetros con el algoritmo de Dijkstra, mapa de la red con la ruta resaltada, traza tabular iteración por iteración y detección de destinos no alcanzables.
-- **Ruta del camión por vértices:** un camión enviado a ruta recorre sus vértices uno por uno, con avance manual o automático cada segundo, y muestra el rastro de los vértices ya visitados.
-- **Despacho priorizado:** cola de prioridad que ordena los envíos Express, Prioritario y Estándar, y respeta el orden de llegada dentro de cada nivel.
-- **Asignación de carga:** asignación de paquetes a vehículos según su capacidad de peso y volumen, con bitácora de cada asignación.
-- **Auditoría:** registro de cada operación sobre los pedidos, reversión del último cambio de estado y consulta del historial completo.
-- **Pedidos y transiciones:** ciclo de vida del pedido con reglas de transición válidas.
-- **Control de almacén:** ubicaciones en formato zona-pasillo-nivel, consulta por número de guía, registro de salida y alerta por antigüedad.
-- **Índices de búsqueda:** tabla hash con encadenamiento y árbol AVL para localizar paquetes por número de guía.
-- **Benchmarks:** comparación empírica de QuickSort y de la búsqueda secuencial frente a la binaria, para 10,000, 50,000 y 100,000 registros, con gráficas y exportación a CSV.
+**Estado verificado (11 de diciembre de 2026):** `0 errores`, `0 advertencias` (.NET 10 Release x64) · **101 / 101 pruebas aprobadas** · **5 pestañas integradas** · **11 diagramas vectoriales en [`docs/diagramas/`](docs/diagramas/)**.
 
 ---
 
-## Tecnologías
+## Características Principales
 
-- C# sobre .NET 10 (`net10.0-windows`)
-- Windows Forms, con diseño visual en el diseñador de Visual Studio
-- GDI+ para la visualización de la red y de las gráficas
-- Estructuras de datos implementadas desde cero: la lógica de dominio no usa colecciones genéricas de caja negra como `List<T>`, `Dictionary<K,V>` o `PriorityQueue<T,P>`
-
----
-
-## Requisitos
-
-- Windows 10 u 11 (x64)
-- .NET 10 SDK, o Visual Studio 2022 o superior con la carga de trabajo *Desarrollo de escritorio de .NET*
+- **Red logística y flota estándar (`Pestaña 1`):** alta y baja de nodos (`AlmacenCentral`, `CentroAcopio`, `DomicilioEntrega`), aristas ponderadas bidireccionales/dirigidas (distancia, tiempo y peaje), validación de origen exclusivo en almacén o centro de acopio, y flota configurada por JSON (3t, 5t y Tráiler 20t con 85% de volumen útil).
+- **Mapa interactivo y matriz editable (`Pestaña 2`):** edición directa de vértices y conexiones haciendo clic sobre el mapa GDI+ (clic izquierdo selecciona vértice, clic derecho o `Shift + clic` elige destino para conectar/desconectar) y modal **`FormMatrizAdyacencia`** para modificar pesos o desconectar aristas con `-`/`∞` recalculando Dijkstra al instante.
+- **Ruteo óptimo Dijkstra y control de grafo no conexo (`Pestaña 2`):** cálculo en $O((V+E)\log V)$ con `ColaMinimaInterna` y `ReconstructorRutaRecursiva`, traza tabular paso a paso, botón **Limpiar Ruta** y detección visual de nodos inalcanzables (**Agregar Nodo No Conexo `DOM-ISL`** con banner rojo y fila `FIN` de distancia `∞`).
+- **Despacho priorizado, volumetría y JSON DRY (`Pestaña 3`):** captura de cajas `L×A×H` cm (máx. 240 cm y 1,000 kg) con vista previa de volumen y peso volumétrico (`L×A×H/5000`), importación/exportación JSON genérica con deduplicación parcial por Tabla Hash, 4 criterios de reparto (`UrgenciaFifo`, `UrgenciaYMayorPeso`, `UrgenciaYMayorVolumen`, `PesoYVolumenCombinado`), filtro opcional *Solo paquetes de ruta Dijkstra* y asignación Best-Fit combinada (kg + m³).
+- **Transportes y recorridos en tiempo real (`Pestaña 4`):** vista unificada con mapa en vivo, construcción de rutas multidestino sin retroceso inmediato ni paradas redundantes (`PlanificadorViajesDespacho.ConstruirRutaVertices`), estados `Disponible` / `EnRuta` / `EnReparacion`, avance manual (**Avanzar Vértice**) o automático (**Auto 1s**), descarga automática de paquetes al llegar a su destino, rastro verde por vértice, limpieza de rastro al retornar a base e **Historiales en Tiempo Real** embebidos (*Auditoría y Recorridos* con filtro por vehículo y *Bitácora de Asignación*).
+- **Ordenamiento y Benchmarks 10k–100k (`Pestaña 5`):** QuickSort in-place (Hoare + mediana de tres + eliminación de recursión de cola) por `PesoKg`, `CodigoPostal` o `Urgencia`, y contraste en vivo de **4 métodos de búsqueda** (`Secuencial O(n)`, `Búsqueda Binaria O(log n)`, `Árbol AVL O(log n)` y `Tabla Hash FNV-1a O(1)`), con barra de progreso asíncrona, gráfica GDI+ con **escala `log10` automática** y exportación a **CSV** y **PNG**.
+- **Módulos de recepción, pedidos y almacén 3D (Núcleo + Suite QA):** `BufferRecepcionCircular` de memoria fija $O(1)$, malla `InventarioAlmacen` (`Zona-Pasillo-Nivel`) con salida auditada y alerta por antigüedad, y ciclo de vida `Pedido` / `Cliente` / `TransicionesPedido` con minimización de datos (LFPDPPP).
 
 ---
 
-## Instalación
+## Requisitos, Instalación y Ejecución
 
-```bash
-git clone https://github.com/BrayanRomo-bit/SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS.git
-cd SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS
-```
-
----
-
-## Compilación y ejecución
-
-Desde la línea de comandos, en la carpeta raíz del repositorio:
+- **Requisitos:** Windows 10 u 11 (x64) y **.NET 10 SDK** (o Visual Studio 2022/2026 con *Desarrollo de escritorio de .NET*). Sin dependencias externas fuera del SDK estándar.
 
 ```powershell
+git clone https://github.com/BrayanRomo-bit/SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS.git
+cd SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS
+
+# Compilar y ejecutar la aplicación WinForms
 dotnet build "SISTEMA DE GESTIÓN LOGÍSTICA/SISTEMA DE GESTIÓN LOGÍSTICA.csproj" -c Release
-dotnet run --project "SISTEMA DE GESTIÓN LOGÍSTICA/SISTEMA DE GESTIÓN LOGÍSTICA.csproj"
+dotnet run --project "SISTEMA DE GESTIÓN LOGÍSTICA/SISTEMA DE GESTIÓN LOGÍSTICA.csproj" -c Release
+
+# Ejecutar la suite unificada de 101 pruebas automatizadas
+dotnet run --project "Pruebas/Pruebas.csproj" -c Release
 ```
 
 Desde Visual Studio, abre `SISTEMA DE GESTIÓN LOGÍSTICA.slnx` y presiona **F5**.
 
 ---
 
-## Uso de la interfaz
+## Uso de la Interfaz (5 Pestañas)
 
-La aplicación tiene cuatro pestañas:
-
-1. **Red Logística y Flota.** Permite agregar y eliminar nodos y aristas, y registrar vehículos. Con **Restaurar Red Base** se carga la red de ejemplo. En el mapa, un clic selecciona un vértice para editarlo; con **Conectar / Editar** y **Desconectar** se crean o eliminan conexiones, y **Editar Matriz Adyacencia** muestra la misma información en forma de matriz.
-2. **Ruteo Óptimo (Dijkstra).** Se elige el origen y el destino, se presiona **Calcular Ruta Óptima** y se obtiene la ruta, el mapa resaltado y la traza tabular. Con **Agregar Nodo No Conexo** se puede probar el caso de un destino inalcanzable. Para un camión, **Enviar a Ruta** arma la ruta por vértices; **Avanzar Vertice** mueve el camión un vértice, **Auto Paso (1s)** lo hace automáticamente, y **Completar / Regresar** termina el recorrido.
-3. **Asignación de Carga.** Se agregan paquetes a la cola de entrada, se carga un lote de demostración con **Cargar Lote Demo** y se procesa la cola con **Asignar Carga**. Los paquetes salen por nivel de urgencia y se asignan a los vehículos según su capacidad. El botón **Ver historial de auditoría** muestra todas las operaciones registradas.
-4. **Ordenamiento y Benchmarks.** Con **Ejecutar Benchmark Completo** se miden QuickSort y la búsqueda para 10,000, 50,000 y 100,000 registros, y **Exportar CSV** guarda los resultados.
-
----
-
-## Pruebas
-
-La suite de pruebas automatizadas está en la carpeta `Pruebas/`, separada de la aplicación para no tener dos puntos de entrada en el mismo ejecutable.
-
-```powershell
-cd Pruebas
-dotnet run
-```
-
-Cada prueba muestra su entrada, el resultado esperado y el resultado obtenido, y al final indica cuántas pasaron. Son **98 pruebas** en una sola suite unificada:
-
-| Grupo | Pruebas |
-| :--- | :---: |
-| Cola de prioridad de despacho | 10 |
-| Pila de auditoría e historial | 10 |
-| Índice de paquetería (tabla hash) | 10 |
-| Índice de paquetería (árbol AVL) | 7 |
-| Pedidos, clientes y transiciones | 11 |
-| Buffer de recepción circular | 8 |
-| Control de almacén | 7 |
-| Reconstructor de ruta | 6 |
-| Integración entre módulos | 3 |
-| Grafo, Dijkstra, asignación y QuickSort (`GRA`, `DIJ`, `ASI`, `QKS`) | 11 |
-| Volumetría L×A×H y planificación multi-viaje (`VOL`) | 5 |
-| Configuración JSON, DRY, estados de vehículo y filtro de ruta (`DRY`) | 6 |
-| Matriz de adyacencia editable y prioridad peso/volumen (`MAT`, `PRI`) | 4 |
-| **Total** | **98** |
-
-Los casos de borde de QuickSort (arreglos vacíos, de un elemento, ordenados, en orden inverso, con claves repetidas y con 10,000 elementos aleatorios) se verifican con el mismo mecanismo.
+1. **`1. Red Logística y Flota`:** Alta/baja de nodos y aristas ponderadas, registro de vehículos (con origen validado únicamente en Almacén o Centro de Acopio) y botón **Restaurar Red Base**.
+2. **`2. Ruteo Óptimo (Dijkstra)`:** Selección de origen/destino, **Calcular Ruta Óptima**, **Limpiar Ruta**, **Agregar Nodo No Conexo (`DOM-ISL`)**, edición interactiva de vértices y conexiones mediante clics sobre el mapa, y **Editar Matriz Adyacencia** (`FormMatrizAdyacencia`).
+3. **`3. Asignación de Carga`:** Captura de paquetes `L×A×H` con vista previa volumétrica, **Cargar Lote Demo**, **Importar JSON** (con deduplicación parcial), **Exportar JSON**, selector de `PrioridadReparto`, filtro *Solo paquetes de ruta Dijkstra*, **Asignar Carga**, **Vaciar Vehículos** y acceso directo **Gestionar Recorridos en Mapa ->**.
+4. **`4. Transportes y Recorridos`:** Mapa en tiempo real con insignias de camiones, rastro verde de vértices visitados, **Enviar a Ruta**, **Avanzar Vértice**, **Auto (1s)**, **Completar / Regresar**, **Reparación / Disp.** y panel inferior de **Historiales en Tiempo Real** (*Auditoría y Recorridos* filtrable por vehículo seleccionado y *Bitácora de Asignación*).
+5. **`5. Ordenamiento y Benchmarks`:** Selector de criterio QuickSort (`PesoKg`, `CodigoPostal`, `Urgencia`), selector de búsqueda (`Todos (Binaria + ABB + Hash)`, `Tabla Hash O(1)`, `Búsqueda Binaria O(log n)` o `Árbol Binario (ABB) O(log n)`), **Ejecutar Benchmark Completo**, **Exportar CSV** y **Exportar PNG**.
 
 ---
 
-## Estructura del proyecto
+## Arquitectura, Diagramas UML y Flujos del Sistema
+
+Todos los diagramas vectoriales en formato `.svg` residen en [`docs/diagramas/`](docs/diagramas/) (sincronizados también en [`documentacion/diagramas/`](documentacion/diagramas/)) y están integrados en el [Reporte Técnico Final](docs/Reporte_Tecnico_Final.md).
+
+### Arquitectura en Capas y Paquetes (SOLID / DRY)
+
+![Diagrama de Paquetes y Arquitectura](docs/diagramas/Diagrama_Paquetes_Fase2.svg)
+
+### Diagrama de Clases del Dominio y Contratos Abstractos
+
+![Diagrama de Clases UML](docs/diagramas/Diagrama_Clases_Dominio_Fase2.svg)
+
+### Diagramas de Flujo Operativo y Algorítmico
+
+![Diagrama de Flujos del Sistema](docs/diagramas/Diagrama_Flujos_Sistema.svg)
+
+### Casos de Uso (`UC-01..UC-20`) y Máquinas de Estado
+
+![Diagrama de Casos de Uso](docs/diagramas/Diagrama_Casos_Uso_Fase1.svg)
+
+![Máquina de Estados del Pedido](docs/diagramas/Diagrama_Estados_Pedido.svg)
+
+![Máquina de Estados del Vehículo](docs/diagramas/Diagrama_Estados_Vehiculo.svg)
+
+### Planificación (Gantt) y Gestión de Memoria Principal
+
+![Diagrama de Gantt](docs/diagramas/Diagrama_Gantt_Fase1.svg)
+
+![Organización de Memoria Principal y Buffers](docs/diagramas/Diagrama_Memoria_Buffers_Fase2.svg)
+
+### Topología de la Red Logística y Ruteo Óptimo Dijkstra
+
+![Grafo de Ruta Óptima Dijkstra y Nodo No Conexo](docs/diagramas/Grafo_Ruta_Dijkstra.svg)
+
+---
+
+## Estructura del Proyecto
 
 ```text
 SISTEMA-DE-GESTI-N-LOG-STICA-Y-RUTEO-DIN-MICO-DE-ENV-OS/
 ├── .gitignore
 ├── README.md
-├── Pruebas/                              Suite de pruebas de consola (proyecto aparte)
+├── Catalogo_Requerimientos_IEEE830.md        Catálogo IEEE 830 sincronizado (34 RF, 8 RNF, 20 UC)
+├── SISTEMA DE GESTIÓN LOGÍSTICA.slnx
+├── docs/                                     Documentación técnica final y diagramas vectoriales
+│   ├── Reporte_Tecnico_Final.md              Reporte técnico completo (IFE-1015 + AED-1026)
+│   ├── Catalogo_Requerimientos_IEEE830.md    Especificación formal IEEE 830
+│   └── diagramas/                            11 diagramas vectoriales SVG actualizados
+├── documentacion/                            Secciones por fase y respaldo sincronizado de diagramas
+├── Pruebas/                                  Suite unificada de pruebas (101/101 aprobadas)
 │   ├── Pruebas.csproj
 │   └── ProgramaPruebas.cs
-└── SISTEMA DE GESTIÓN LOGÍSTICA/         Aplicación principal (WinForms)
+└── SISTEMA DE GESTIÓN LOGÍSTICA/             Aplicación principal WinForms (.NET 10)
     ├── Program.cs
     ├── Form1.cs · Form1.Designer.cs · Form1.resx
-    ├── Algoritmos/                       Dijkstra, QuickSort, búsqueda binaria y secuencial, reconstructor de ruta
-    ├── Estructuras/                      Estructuras de datos construidas desde cero
+    ├── configuracion_logistica.json          Parámetros externos sin magic numbers (DRY)
+    ├── datos_ejemplo_paquetes.json           Lote de prueba para importación JSON
+    ├── Algoritmos/                           MotorDijkstra, OrdenadorQuickSort, BuscadorSecuencialYBinario, ReconstructorRutaRecursiva
+    ├── Estructuras/                          TDAs desde cero con IDisposable (sin cajas negras)
     │   ├── ListaDinamicaEnlazada.cs · NodoListaDinamica.cs
     │   ├── ArregloDinamico.cs
-    │   ├── ColaMinimaInterna.cs          Montículo mínimo para Dijkstra
-    │   ├── GrafoPonderadoLogistico.cs    Listas de adyacencia y proyección a matriz
-    │   ├── ColaPrioridadDespacho.cs      Montículo binario de despacho
-    │   ├── PilaAuditoria.cs              Pila de auditoría con reversión
-    │   ├── BufferRecepcionCircular.cs    Buffer de capacidad fija
-    │   ├── TablaHashPaquetes.cs          Índice por tabla hash
-    │   ├── ArbolBinarioBusquedaPaquetes.cs   Índice por árbol AVL
-    │   └── InventarioAlmacen.cs          Malla de ubicaciones del almacén
+    │   ├── ColaMinimaInterna.cs              Montículo mínimo de struct para Dijkstra
+    │   ├── GrafoPonderadoLogistico.cs        Listas de adyacencia + proyección/edición matricial
+    │   ├── ColaPrioridadDespacho.cs          Montículo binario con desempate FIFO
+    │   ├── PilaAuditoria.cs                  Pila LIFO con reversión e historial
+    │   ├── BufferRecepcionCircular.cs        Buffer estático de capacidad fija O(1)
+    │   ├── TablaHashPaquetes.cs              Índice Hash FNV-1a con rehash al 75%
+    │   ├── ArbolBinarioBusquedaPaquetes.cs   Índice Árbol AVL auto-balanceado
+    │   └── InventarioAlmacen.cs              Malla 3D Zona-Pasillo-Nivel
     ├── Nucleo/
-    │   ├── Contratos/                    Interfaces (inversión de dependencias)
-    │   └── Modelos/                      Entidades del dominio, pedidos, clientes, transiciones y ubicaciones
-    ├── Servicios/                        Asignación de carga, gestión de flota, banco de pruebas y escenario inicial
-    └── Visualizacion/                    Renderizadores GDI+ y ventana del historial de auditoría
+    │   ├── Contratos/                        8 interfaces SOLID (DIP / ISP)
+    │   └── Modelos/                          Entidades, volumetría, EstadoVehiculo, PrioridadReparto, ConfiguracionLogistica
+    ├── Servicios/                            GestorFlota, AsignadorCarga, PlanificadorViajes, PersistenciaJson, BancoPruebas, ProveedorEscenario
+    └── Visualizacion/                        RenderizadorGrafo, RenderizadorGraficaBenchmark, FormMatrizAdyacencia
 ```
 
 ---
 
-## Complejidad de los algoritmos principales
+## Complejidad Algorítmica y Resultados Empíricos Reales
 
-| Operación | Complejidad temporal |
-| :--- | :---: |
-| Grafo ponderado (construcción y recorrido de adyacentes) | $O(V + E)$ |
-| Dijkstra con montículo mínimo | $O((V + E)\log V)$ |
-| QuickSort (promedio) | $O(n \log n)$ |
-| Cola de prioridad: encolar y desencolar | $O(\log n)$ |
-| Cola de prioridad: consultar el frente | $O(1)$ |
-| Pila de auditoría: registrar y deshacer | $O(1)$ |
-| Tabla hash: búsqueda por guía | $O(1)$ promedio |
-| Árbol AVL: búsqueda por guía | $O(\log n)$ |
-| Búsqueda binaria en arreglo ordenado | $O(\log n)$ |
-| Búsqueda secuencial | $O(n)$ |
+### Complejidad Teórica Verificada
 
----
+| Operación / Estructura | Complejidad Temporal | Complejidad Espacial |
+| :--- | :---: | :---: |
+| `GrafoPonderadoLogistico` (recorrido / adyacencias) | $O(V + E)$ | $O(V + E)$ |
+| `MotorDijkstra` con `ColaMinimaInterna` | $O((V + E)\log V)$ | $O(V)$ |
+| `OrdenadorQuickSort` (Hoare + mediana de tres, promedio) | $O(n \log n)$ | $O(\log n)$ pila |
+| `ColaPrioridadDespacho` (`Encolar` / `Desencolar` / `VerFrente`) | $O(\log n)$ / $O(1)$ | $O(n)$ |
+| `PilaAuditoria` (`Registrar` / `Deshacer` / `VerCima`) | $O(1)$ | $O(n)$ |
+| `BufferRecepcionCircular` (`Recibir` / `Extraer`) | $O(1)$ | $O(C)$ fija |
+| `TablaHashPaquetes` (FNV-1a, búsqueda/inserción) | $O(1)$ promedio | $O(n)$ |
+| `ArbolBinarioBusquedaPaquetes` (AVL) | $O(\log n)$ garantizado | $O(n)$ |
+| `BuscadorSecuencialYBinario` (Binaria vs. Secuencial) | $O(\log n)$ vs. $O(n)$ | $O(1)$ |
 
-## Resultados empíricos
+### Mediciones Reales (.NET 10 Release x64 — 11 de diciembre de 2026)
 
-Mediciones con compilación Release en .NET 10:
+- **QuickSort en 100,000 registros:** **82.22 ms** (*PesoKg*, ratio 1.44×), **64.58 ms** (*Código Postal*, ratio 1.44×) y **59.22 ms** (*Urgencia*, ratio 1.32×), todos verificados al 100% con `EstaOrdenado`.
+- **Búsqueda en 100,000 guías (mediana de 5 corridas × 500 consultas):** Secuencial **450.654 ms** (51,726 comp./consulta) frente a Búsqueda Binaria **0.359 ms** (**1,255.3×**), Árbol AVL **0.459 ms** (**981.8×**) y Tabla Hash FNV-1a **0.128 ms** (**3,520.7×**, 1.18 comp./consulta).
+- **Ruta base `ALM-01 → DOM-02`:** `ALM-01 → ACO-03 → DOM-02`, **560.0 km** y **480.0 min** estimados.
 
-- **QuickSort con 100,000 registros por peso:** 64.38 ms. La razón entre comparaciones y $n \log_2 n$ se mantiene entre 1.32 y 1.55 en los tres criterios.
-- **Búsqueda con 500 consultas sobre 100,000 guías:** 236.20 ms con búsqueda secuencial, frente a 0.71 ms con búsqueda binaria. Es una aceleración de 331.7 veces.
-- **Ruta ALM-01 → DOM-02 de la red base:** ALM-01 → ACO-03 → DOM-02, con 560.0 km y 480 minutos estimados.
+![Gráfica Benchmark QuickSort](docs/diagramas/Grafica_Benchmark_QuickSort_Final.svg)
 
-Los tiempos pueden variar entre equipos, porque el banco de pruebas genera datos aleatorios en cada ejecución.
-
----
-
-## Limitaciones
-
-- La red de rutas es estática: las distancias y tiempos se cargan manualmente y no se actualizan con tráfico en tiempo real.
-- El algoritmo calcula la ruta mínima entre dos puntos. Cuando un camión tiene varios destinos, las paradas se visitan en el orden en que se registraron; no hay optimización de la secuencia de entregas.
-- Dijkstra minimiza la distancia en kilómetros. El tiempo estimado se calcula y se muestra, pero no determina la ruta.
-- Al completar la ruta, el camión descarga la carga y queda disponible, pero el pedido no cambia a estado Entregado desde la interfaz, aunque la regla de transición ya existe.
-- Los datos viven en memoria durante la sesión. No hay persistencia en base de datos.
+![Gráfica Benchmark Búsqueda 4 Métodos](docs/diagramas/Grafica_Benchmark_Busqueda_Final.svg)
 
 ---
 
-## Pendientes
+## Suite Unificada de Pruebas (`101 / 101` Aprobadas)
 
-- Mostrar el inventario de almacén en la interfaz gráfica.
-- Usar el índice de árbol AVL en la interfaz, además de la tabla hash, para comparar ambos en vivo.
-- Cambiar a Entregado el estado del pedido desde la interfaz al completar la ruta.
-- Optimizar el orden de las paradas de un camión con una heurística como 2-opt.
-- Incorporar factores de tráfico en los pesos de las aristas.
-- Guardar los datos en una base de datos, en lugar de mantenerlos solo en memoria.
+| Grupo | Módulo Evaluado | Pruebas | Estado |
+| :--- | :--- | :---: | :---: |
+| `COL-01..10` | Cola de prioridad de despacho (incl. estrés 20,000) | 10 | 10/10 |
+| `PIL-01..10` | Pila de auditoría LIFO (incl. estrés 10,000 y `Dispose`) | 10 | 10/10 |
+| `IDX-01..10` | Índice por tabla hash FNV-1a (rehash 75% y 1,000 guías) | 10 | 10/10 |
+| `ABB-01..07` | Índice por árbol AVL (rotaciones y 10,000 guías ordenadas) | 7 | 7/7 |
+| `REC-01..06` | Reconstructor recursivo de ruta y detección de ciclos | 6 | 6/6 |
+| `PED-01..11` | Pedidos, clientes (LFPDPPP) y máquina de transiciones | 11 | 11/11 |
+| `BUF-01..08` | Buffer de recepción circular con control de flujo | 8 | 8/8 |
+| `ALM-01..07` | Inventario de almacén 3D (`Zona-Pasillo-Nivel`) | 7 | 7/7 |
+| `INT-01..03` | Flujos integrados extremo a extremo entre módulos | 3 | 3/3 |
+| `GRA / DIJ / ASI / QKS` | Casos límite de grafo, Dijkstra (`DOM-ISL`), asignación y QuickSort | 11 | 11/11 |
+| `VOL-01..05` | Volumetría `L×A×H/5000`, límites 1,000 kg/240 cm y multi-viaje 5,000 cajas | 5 | 5/5 |
+| `DRY-01..06` | `configuracion_logistica.json`, JSON DRY, `EstadoVehiculo` y filtro de ruta | 6 | 6/6 |
+| `MAT / PRI` | Matriz de adyacencia editable y prioridades peso/volumen | 4 | 4/4 |
+| `RUT-01..02` | Rutas multidestino por vértices sin paradas redundantes ni retroceso | 2 | 2/2 |
+| `BMK-01` | Suite comparativa completa de 4 búsquedas, resumen ejecutivo y CSV | 1 | 1/1 |
+| **Total** | **Suite única `Pruebas/ProgramaPruebas.cs`** | **101** | **101 / 101** |
 
 ---
 
-## Documentación técnica y diagramas
+## Limitaciones Actuales y Trabajo Futuro
 
-La documentación completa en formato Markdown y los diagramas vectoriales (`.svg`) se encuentran en la carpeta [`documentacion/`](documentacion/):
+- **Red sin tráfico en vivo:** las distancias y tiempos se editan manualmente en el mapa o vía `FormMatrizAdyacencia`; a futuro se inyectará un proveedor de tráfico detrás de `IGrafoPonderado` (DIP).
+- **Persistencia en RAM con respaldo JSON:** los lotes y parámetros se persisten en JSON (`ServicioPersistenciaJson`, `configuracion_logistica.json`); a futuro se conectará una base de datos SQLite / SQL Server.
+- **Heurística multidestino vs. VRP exacto:** `ConstruirRutaVertices` ya evita paradas ya visitadas y retrocesos inmediatos; a futuro se puede extender con búsqueda local 2-opt sobre `IAlgoritmoRuteo`.
+- **Visualización de almacén 3D y enlace directo con `Pedido`:** `InventarioAlmacen` y `Pedido.CambiarEstado(Entregado)` están verificados en la suite (`ALM-01..07`, `PED-01..11`) y pueden exponerse como pestaña adicional en la UI reutilizando los contratos existentes.
 
-- [Documento Técnico Final Completo](documentacion/Documento_Tecnico_Final_Completo.md)
-- [Fase 1 — Plan de Dirección del Proyecto](documentacion/Seccion_1_Plan_Direccion_Proyecto_Fase_1.md)
-- [Fase 2 — Arquitectura y Modelado de TDAs](documentacion/Seccion_2_Arquitectura_y_Modelado_TDA_Fase_2.md)
-- [Diagramas UML, Gantt, Dijkstra y Benchmarks (`documentacion/diagramas/`)](documentacion/diagramas/)
+---
+
+## Documentación Técnica Completa
+
+- [Reporte Técnico Final Completo (`docs/Reporte_Tecnico_Final.md`)](docs/Reporte_Tecnico_Final.md)
+- [Catálogo Formal de Requerimientos IEEE 830 (`docs/Catalogo_Requerimientos_IEEE830.md`)](docs/Catalogo_Requerimientos_IEEE830.md)
+- [Galería de los 11 Diagramas Vectoriales (`docs/diagramas/`)](docs/diagramas/)
+- [Respaldo por fases (`documentacion/`)](documentacion/)
 
 ---
 
 ## Licencia
 
-Proyecto académico. Su uso está limitado al contexto educativo en el que fue desarrollado.
+Proyecto académico desarrollado para el Tecnológico Nacional de México. Su uso está limitado al contexto educativo en el que fue creado.

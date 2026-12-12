@@ -1,78 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 335" width="920" height="335">
   <style>
     .bg { fill: #ffffff; }
-    .ttl { fill: #2c3e50; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: bold; }
-    .sub { fill: #495057; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; }
-    .box { fill: #f8f9fa; stroke: #495057; stroke-width: 1.2; }
-    .slot-used { fill: #2c3e50; stroke: #ffffff; stroke-width: 1; }
-    .slot-free { fill: #e9ecef; stroke: #adb5bd; stroke-width: 1; }
-    .slot-old { fill: #adb5bd; stroke: #ffffff; stroke-width: 1; }
-    .txt-w { fill: #ffffff; font-family: Consolas, monospace; font-size: 9px; font-weight: bold; text-anchor: middle; }
-    .txt-d { fill: #495057; font-family: Consolas, monospace; font-size: 9px; text-anchor: middle; }
-    .arr { stroke: #2c3e50; stroke-width: 1.4; fill: none; marker-end: url(#arw); }
-    .note { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; }
+    .ttl { fill: #1e3a5f; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.2px; font-weight: 700; }
+    .sub { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.2px; }
+    .slot-used { fill: #2563eb; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+    .slot-used-t { fill: #0d9488; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+    .slot-free { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 3; }
+    .slot-old { fill: #94a3b8; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+    .txt-w { fill: #ffffff; font-family: Consolas, monospace; font-size: 9px; font-weight: 700; text-anchor: middle; }
+    .txt-d { fill: #64748b; font-family: Consolas, monospace; font-size: 9px; text-anchor: middle; }
+    .arr { stroke: #1e3a5f; stroke-width: 1.5; fill: none; marker-end: url(#arw); }
+    .note { fill: #1e293b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.8px; }
+    .div { stroke: #e2e8f0; stroke-width: 1.2; }
   </style>
   <defs>
-    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2c3e50"/>
-    </marker>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/></marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="900" height="320" stroke="#ced4da"/>
+  <rect class="bg" x="0.5" y="0.5" width="919" height="334" rx="8" stroke="#cbd5e1"/>
 
-  <!-- Panel 1: Buffer Circular Estatico -->
+  <!-- Panel 1 -->
   <text class="ttl" x="20" y="26">1. BufferRecepcionCircular (Estatico, Capacidad Fija C): Consumo constante = 8·C + 24 bytes (x64)</text>
-  <text class="sub" x="20" y="42">No redimensiona: al llenarse rechaza con false (control de flujo). Sin picos de copia ni presion al Garbage Collector.</text>
+  <text class="sub" x="20" y="42">No redimensiona: al llenarse rechaza con false (control de flujo). Sin picos de copia ni presion al GC.</text>
 
   <rect class="slot-free" x="24" y="58" width="76" height="32"/><text class="txt-d" x="62" y="78">[0] null</text>
-  <rect class="slot-used" x="100" y="58" width="76" height="32"/><text class="txt-w" x="138" y="78">[1] P2</text>
-  <rect class="slot-used" x="176" y="58" width="76" height="32"/><text class="txt-w" x="214" y="78">[2] P3</text>
-  <rect class="slot-used" x="252" y="58" width="76" height="32"/><text class="txt-w" x="290" y="78">[3] P4</text>
-  <rect class="slot-used" x="328" y="58" width="76" height="32"/><text class="txt-w" x="366" y="78">[4] P5</text>
-  <rect class="slot-free" x="404" y="58" width="76" height="32"/><text class="txt-d" x="442" y="78">[5] null</text>
-  <rect class="slot-free" x="480" y="58" width="76" height="32"/><text class="txt-d" x="518" y="78">[6] null</text>
-  <rect class="slot-free" x="556" y="58" width="76" height="32"/><text class="txt-d" x="594" y="78">[7] null</text>
+  <rect class="slot-used-t" x="102" y="58" width="76" height="32"/><text class="txt-w" x="140" y="78">[1] P2</text>
+  <rect class="slot-used-t" x="180" y="58" width="76" height="32"/><text class="txt-w" x="218" y="78">[2] P3</text>
+  <rect class="slot-used-t" x="258" y="58" width="76" height="32"/><text class="txt-w" x="296" y="78">[3] P4</text>
+  <rect class="slot-used-t" x="336" y="58" width="76" height="32"/><text class="txt-w" x="374" y="78">[4] P5</text>
+  <rect class="slot-free" x="414" y="58" width="76" height="32"/><text class="txt-d" x="452" y="78">[5] null</text>
+  <rect class="slot-free" x="492" y="58" width="76" height="32"/><text class="txt-d" x="530" y="78">[6] null</text>
+  <rect class="slot-free" x="570" y="58" width="76" height="32"/><text class="txt-d" x="608" y="78">[7] null</text>
 
-  <line class="arr" x1="138" y1="112" x2="138" y2="92"/>
-  <text class="note" x="98" y="124">_cabeza = 1 (Extraer O(1))</text>
-  <line class="arr" x1="442" y1="112" x2="442" y2="92"/>
-  <text class="note" x="355" y="124">(_cabeza + _cantidad) % C = 5 (Recibir O(1))</text>
-  <text class="note" x="654" y="72">24 B encabezado arreglo</text>
-  <text class="note" x="654" y="87">+ 8 B × C referencias</text>
-  <text class="note" x="654" y="102">= 131,096 B para C=16,384</text>
+  <line class="arr" x1="140" y1="112" x2="140" y2="92"/>
+  <text class="note" x="96" y="125">_cabeza = 1 (Extraer O(1))</text>
+  <line class="arr" x1="452" y1="112" x2="452" y2="92"/>
+  <text class="note" x="364" y="125">(_cabeza + _cantidad) % C = 5 (Recibir O(1))</text>
+  <text class="note" x="668" y="71">24 B encabezado arreglo</text>
+  <text class="note" x="668" y="86">+ 8 B × C referencias</text>
+  <text class="note" x="668" y="101">= 131,096 B para C=16,384</text>
 
-  <line x1="20" y1="142" x2="880" y2="142" stroke="#dee2e6"/>
+  <line class="div" x1="20" y1="142" x2="900" y2="142"/>
 
-  <!-- Panel 2: ArregloDinamico -->
-  <text class="ttl" x="20" y="164">2. ArregloDinamico&lt;T&gt; (Crecimiento x2): Pico transitorio de memoria al redimensionar (1.5× respecto a C)</text>
-  <text class="sub" x="20" y="180">Coexisten brevemente el arreglo anterior (C/2) y el nuevo (C) durante la copia O(n); Array.Clear() libera el bloque previo.</text>
+  <!-- Panel 2 -->
+  <text class="ttl" x="20" y="164">2. ArregloDinamico&lt;T&gt; (Crecimiento ×2 / Contraccion 25%): Pico transitorio 1.5× al redimensionar</text>
+  <text class="sub" x="20" y="180">Coexisten brevemente el arreglo anterior (C/2) y el nuevo (C) durante la copia; Array.Clear() libera referencias.</text>
 
   <rect class="slot-old" x="24" y="196" width="52" height="28"/><text class="txt-w" x="50" y="214">T0</text>
-  <rect class="slot-old" x="76" y="196" width="52" height="28"/><text class="txt-w" x="102" y="214">T1</text>
-  <rect class="slot-old" x="128" y="196" width="52" height="28"/><text class="txt-w" x="154" y="214">T2</text>
-  <rect class="slot-old" x="180" y="196" width="52" height="28"/><text class="txt-w" x="206" y="214">T3</text>
-  <text class="note" x="24" y="238">Arreglo previo (C/2) + Array.Clear</text>
+  <rect class="slot-old" x="78" y="196" width="52" height="28"/><text class="txt-w" x="104" y="214">T1</text>
+  <rect class="slot-old" x="132" y="196" width="52" height="28"/><text class="txt-w" x="158" y="214">T2</text>
+  <rect class="slot-old" x="186" y="196" width="52" height="28"/><text class="txt-w" x="212" y="214">T3</text>
+  <text class="note" x="24" y="240">Arreglo previo (C/2) + Array.Clear()</text>
 
-  <line class="arr" x1="240" y1="210" x2="294" y2="210"/>
-  <text class="note" x="244" y="202">copia</text>
+  <line class="arr" x1="246" y1="210" x2="298" y2="210"/>
+  <text class="note" x="255" y="202">copia</text>
 
-  <rect class="slot-used" x="300" y="196" width="52" height="28"/><text class="txt-w" x="326" y="214">T0</text>
-  <rect class="slot-used" x="352" y="196" width="52" height="28"/><text class="txt-w" x="378" y="214">T1</text>
-  <rect class="slot-used" x="404" y="196" width="52" height="28"/><text class="txt-w" x="430" y="214">T2</text>
-  <rect class="slot-used" x="456" y="196" width="52" height="28"/><text class="txt-w" x="482" y="214">T3</text>
-  <rect class="slot-free" x="508" y="196" width="52" height="28"/><text class="txt-d" x="534" y="214">T4</text>
-  <rect class="slot-free" x="560" y="196" width="52" height="28"/><text class="txt-d" x="586" y="214">..</text>
-  <rect class="slot-free" x="612" y="196" width="52" height="28"/><text class="txt-d" x="638" y="214">..</text>
-  <rect class="slot-free" x="664" y="196" width="52" height="28"/><text class="txt-d" x="690" y="214">..</text>
-  <text class="note" x="300" y="238">Nuevo arreglo (C) — Pico para C=16,384: 131,096 B + 65,560 B = 196,656 B</text>
+  <rect class="slot-used" x="304" y="196" width="52" height="28"/><text class="txt-w" x="330" y="214">T0</text>
+  <rect class="slot-used" x="358" y="196" width="52" height="28"/><text class="txt-w" x="384" y="214">T1</text>
+  <rect class="slot-used" x="412" y="196" width="52" height="28"/><text class="txt-w" x="438" y="214">T2</text>
+  <rect class="slot-used" x="466" y="196" width="52" height="28"/><text class="txt-w" x="492" y="214">T3</text>
+  <rect class="slot-free" x="520" y="196" width="52" height="28"/><text class="txt-d" x="546" y="214">T4</text>
+  <rect class="slot-free" x="574" y="196" width="52" height="28"/><text class="txt-d" x="600" y="214">..</text>
+  <rect class="slot-free" x="628" y="196" width="52" height="28"/><text class="txt-d" x="654" y="214">..</text>
+  <rect class="slot-free" x="682" y="196" width="52" height="28"/><text class="txt-d" x="708" y="214">..</text>
+  <text class="note" x="304" y="240">Nuevo arreglo (C) — Pico para C=16,384: 131,096 B + 65,560 B = 196,656 B</text>
 
-  <line x1="20" y1="252" x2="880" y2="252" stroke="#dee2e6"/>
+  <line class="div" x1="20" y1="256" x2="900" y2="256"/>
 
-  <!-- Panel 3: ListaDinamicaEnlazada -->
-  <text class="ttl" x="20" y="272">3. ListaDinamicaEnlazada&lt;T&gt;: Nodos no contiguos (~32 B/nodo x64: 16 B header + Dato + Siguiente) con insercion O(1)</text>
-  <rect class="slot-used" x="24" y="282" width="120" height="26"/><text class="txt-w" x="84" y="299">Nodo 1 | Sig*</text>
-  <line class="arr" x1="144" y1="295" x2="188" y2="295"/>
-  <rect class="slot-used" x="192" y="282" width="120" height="26"/><text class="txt-w" x="252" y="299">Nodo 2 | Sig*</text>
-  <line class="arr" x1="312" y1="295" x2="356" y2="295"/>
-  <rect class="slot-used" x="360" y="282" width="120" height="26"/><text class="txt-w" x="420" y="299">Nodo N | null</text>
-  <text class="note" x="498" y="299">_cabeza=Nodo 1, _cola=Nodo N | Dispose() anula Dato y Siguiente</text>
+  <!-- Panel 3 -->
+  <text class="ttl" x="20" y="278">3. ListaDinamicaEnlazada&lt;T&gt;: Nodos no contiguos (~32 B/nodo x64: 16 B header + Dato + Siguiente) O(1)</text>
+  <rect class="slot-used" x="24" y="290" width="122" height="28"/><text class="txt-w" x="85" y="308">Nodo 1 | Sig*</text>
+  <line class="arr" x1="146" y1="304" x2="190" y2="304"/>
+  <rect class="slot-used" x="194" y="290" width="122" height="28"/><text class="txt-w" x="255" y="308">Nodo 2 | Sig*</text>
+  <line class="arr" x1="316" y1="304" x2="360" y2="304"/>
+  <rect class="slot-used" x="364" y="290" width="122" height="28"/><text class="txt-w" x="425" y="308">Nodo N | null</text>
+  <text class="note" x="504" y="302">_cabeza = Nodo 1, _cola = Nodo N</text>
+  <text class="note" x="504" y="316">Dispose() anula Dato y Siguiente y bloquea uso posterior</text>
 </svg>

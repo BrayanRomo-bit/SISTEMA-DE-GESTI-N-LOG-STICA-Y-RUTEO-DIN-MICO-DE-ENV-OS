@@ -1,74 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 355" width="880" height="355">
   <style>
     .bg { fill: #ffffff; }
-    .edge { stroke: #ced4da; stroke-width: 2; }
-    .edge-opt { stroke: #2c3e50; stroke-width: 4; }
-    .wt-bg { fill: #ffffff; }
-    .wt { fill: #6c757d; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; }
-    .wt-opt { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: bold; }
-    .n-alm { fill: #495057; stroke: #212529; stroke-width: 2; }
-    .n-aco { fill: #e9ecef; stroke: #6c757d; stroke-width: 1.5; }
-    .n-dom { fill: #f8f9fa; stroke: #6c757d; stroke-width: 1.5; }
-    .n-opt { fill: #2c3e50; stroke: #1a252f; stroke-width: 2.4; }
-    .id-w { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; text-anchor: middle; }
-    .id-d { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; text-anchor: middle; }
-    .nm { fill: #343a40; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; text-anchor: middle; }
+    .edge { stroke: #cbd5e1; stroke-width: 2.2; }
+    .edge-opt { stroke: #1d4ed8; stroke-width: 4.2; }
+    .wt-bg { fill: #ffffff; rx: 3; }
+    .wt { fill: #64748b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; text-anchor: middle; }
+    .wt-opt { fill: #1d4ed8; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+    .n-aco { fill: #eff6ff; stroke: #64748b; stroke-width: 1.6; }
+    .n-dom { fill: #f8fafc; stroke: #64748b; stroke-width: 1.6; }
+    .n-opt { fill: #1d4ed8; stroke: #1e3a8a; stroke-width: 2.4; }
+    .n-isl { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 4,2; }
+    .id-w { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; font-weight: 700; text-anchor: middle; }
+    .id-d { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; font-weight: 700; text-anchor: middle; }
+    .id-r { fill: #991b1b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; font-weight: 700; text-anchor: middle; }
+    .nm { fill: #334155; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.2px; text-anchor: middle; }
+    .nm-r { fill: #991b1b; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; font-weight: 600; text-anchor: middle; }
+    .foot { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.2px; font-weight: 700; }
+    .foot-sub { fill: #475569; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.2px; }
   </style>
-  <rect class="bg" x="0" y="0" width="860" height="330" stroke="#ced4da"/>
-  <!-- Coordinates: ALM-01(110,160), ACO-01(290,72), ACO-02(315,250), ACO-03(490,122), DOM-01(675,65), DOM-02(755,175), DOM-03(645,270) -->
-  <line class="edge" x1="110" y1="160" x2="290" y2="72"/>
-  <line class="edge" x1="110" y1="160" x2="315" y2="250"/>
-  <line class="edge-opt" x1="110" y1="160" x2="490" y2="122"/>
-  <line class="edge" x1="290" y1="72" x2="490" y2="122"/>
-  <line class="edge" x1="290" y1="72" x2="675" y2="65"/>
-  <line class="edge" x1="315" y1="250" x2="490" y2="122"/>
-  <line class="edge" x1="315" y1="250" x2="645" y2="270"/>
-  <line class="edge" x1="490" y1="122" x2="675" y2="65"/>
-  <line class="edge-opt" x1="490" y1="122" x2="755" y2="175"/>
-  <line class="edge" x1="675" y1="65" x2="755" y2="175"/>
-  <line class="edge" x1="490" y1="122" x2="645" y2="270"/>
+  <rect class="bg" x="0.5" y="0.5" width="879" height="354" rx="8" stroke="#cbd5e1"/>
 
-  <!-- Weight labels -->
-  <rect class="wt-bg" x="182" y="104" width="38" height="14"/><text class="wt" x="184" y="114">65 km</text>
-  <rect class="wt-bg" x="195" y="198" width="42" height="14"/><text class="wt" x="197" y="208">132 km</text>
-  <rect class="wt-bg" x="280" y="131" width="46" height="15"/><text class="wt-opt" x="282" y="142">215 km</text>
-  <rect class="wt-bg" x="372" y="88" width="42" height="14"/><text class="wt" x="374" y="98">178 km</text>
-  <rect class="wt-bg" x="462" y="59" width="42" height="14"/><text class="wt" x="464" y="69">310 km</text>
-  <rect class="wt-bg" x="384" y="179" width="42" height="14"/><text class="wt" x="386" y="189">285 km</text>
-  <rect class="wt-bg" x="460" y="254" width="42" height="14"/><text class="wt" x="462" y="264">274 km</text>
-  <rect class="wt-bg" x="565" y="84" width="42" height="14"/><text class="wt" x="567" y="94">172 km</text>
-  <rect class="wt-bg" x="605" y="140" width="46" height="15"/><text class="wt-opt" x="607" y="151">345 km</text>
-  <rect class="wt-bg" x="705" y="112" width="42" height="14"/><text class="wt" x="707" y="122">220 km</text>
-  <rect class="wt-bg" x="556" y="192" width="42" height="14"/><text class="wt" x="558" y="202">490 km</text>
+  <!-- 11 bidirectional edges -->
+  <line class="edge" x1="120" y1="158" x2="300" y2="70"/>
+  <line class="edge" x1="120" y1="158" x2="330" y2="248"/>
+  <line class="edge-opt" x1="120" y1="158" x2="505" y2="120"/>
+  <line class="edge" x1="300" y1="70" x2="505" y2="120"/>
+  <line class="edge" x1="300" y1="70" x2="688" y2="62"/>
+  <line class="edge" x1="330" y1="248" x2="505" y2="120"/>
+  <line class="edge" x1="330" y1="248" x2="660" y2="266"/>
+  <line class="edge" x1="505" y1="120" x2="688" y2="62"/>
+  <line class="edge-opt" x1="505" y1="120" x2="774" y2="172"/>
+  <line class="edge" x1="688" y1="62" x2="774" y2="172"/>
+  <line class="edge" x1="505" y1="120" x2="660" y2="266"/>
+
+  <!-- Edge weights -->
+  <rect class="wt-bg" x="190" y="102" width="42" height="15"/><text class="wt" x="211" y="113">65 km</text>
+  <rect class="wt-bg" x="206" y="196" width="46" height="15"/><text class="wt" x="229" y="207">132 km</text>
+  <rect class="wt-bg" x="288" y="128" width="52" height="16"/><text class="wt-opt" x="314" y="140">215 km</text>
+  <rect class="wt-bg" x="382" y="86" width="46" height="15"/><text class="wt" x="405" y="97">178 km</text>
+  <rect class="wt-bg" x="472" y="56" width="46" height="15"/><text class="wt" x="495" y="67">310 km</text>
+  <rect class="wt-bg" x="394" y="176" width="46" height="15"/><text class="wt" x="417" y="187">285 km</text>
+  <rect class="wt-bg" x="472" y="250" width="46" height="15"/><text class="wt" x="495" y="261">274 km</text>
+  <rect class="wt-bg" x="574" y="81" width="46" height="15"/><text class="wt" x="597" y="92">172 km</text>
+  <rect class="wt-bg" x="615" y="138" width="52" height="16"/><text class="wt-opt" x="641" y="150">345 km</text>
+  <rect class="wt-bg" x="712" y="109" width="46" height="15"/><text class="wt" x="735" y="120">220 km</text>
+  <rect class="wt-bg" x="562" y="186" width="46" height="15"/><text class="wt" x="585" y="197">490 km</text>
 
   <!-- Nodes -->
-  <circle class="n-opt" cx="110" cy="160" r="24"/>
-  <text class="id-w" x="110" y="164">ALM-01</text>
-  <text class="nm" x="110" y="198">Almacen Central CDMX</text>
+  <circle class="n-opt" cx="120" cy="158" r="24"/>
+  <text class="id-w" x="120" y="162">ALM-01</text>
+  <text class="nm" x="120" y="196">Almacen Central CDMX</text>
 
-  <circle class="n-aco" cx="290" cy="72" r="22"/>
-  <text class="id-d" x="290" y="76">ACO-01</text>
-  <text class="nm" x="290" y="42">Acopio Toluca</text>
+  <circle class="n-aco" cx="300" cy="70" r="22"/>
+  <text class="id-d" x="300" y="74">ACO-01</text>
+  <text class="nm" x="300" y="40">Acopio Toluca</text>
 
-  <circle class="n-aco" cx="315" cy="250" r="22"/>
-  <text class="id-d" x="315" y="254">ACO-02</text>
-  <text class="nm" x="315" y="286">Acopio Puebla</text>
+  <circle class="n-aco" cx="330" cy="248" r="22"/>
+  <text class="id-d" x="330" y="252">ACO-02</text>
+  <text class="nm" x="330" y="283">Acopio Puebla</text>
 
-  <circle class="n-opt" cx="490" cy="122" r="24"/>
-  <text class="id-w" x="490" y="126">ACO-03</text>
-  <text class="nm" x="490" y="159">Acopio Queretaro</text>
+  <circle class="n-opt" cx="505" cy="120" r="24"/>
+  <text class="id-w" x="505" y="124">ACO-03</text>
+  <text class="nm" x="505" y="158">Acopio Queretaro</text>
 
-  <circle class="n-dom" cx="675" cy="65" r="22"/>
-  <text class="id-d" x="675" y="69">DOM-01</text>
-  <text class="nm" x="675" y="36">Zona Norte Leon</text>
+  <circle class="n-dom" cx="688" cy="62" r="22"/>
+  <text class="id-d" x="688" y="66">DOM-01</text>
+  <text class="nm" x="688" y="33">Zona Norte Leon</text>
 
-  <circle class="n-opt" cx="755" cy="175" r="24"/>
-  <text class="id-w" x="755" y="179">DOM-02</text>
-  <text class="nm" x="755" y="213">Zona Occidente GDL</text>
+  <circle class="n-opt" cx="774" cy="172" r="24"/>
+  <text class="id-w" x="774" y="176">DOM-02</text>
+  <text class="nm" x="774" y="210">Zona Occidente GDL</text>
 
-  <circle class="n-dom" cx="645" cy="270" r="22"/>
-  <text class="id-d" x="645" y="274">DOM-03</text>
-  <text class="nm" x="645" y="305">Zona Sur Veracruz</text>
+  <circle class="n-dom" cx="660" cy="266" r="22"/>
+  <text class="id-d" x="660" y="270">DOM-03</text>
+  <text class="nm" x="660" y="300">Zona Sur Veracruz</text>
 
-  <text class="wt-opt" x="20" y="318">Ruta Optima (Dijkstra): ALM-01 -&gt; ACO-03 -&gt; DOM-02 | Distancia Total: 560.0 km | Tiempo Estimado: 480.0 min</text>
+  <!-- Isolated Test Node DOM-ISL -->
+  <circle class="n-isl" cx="120" cy="268" r="21"/>
+  <text class="id-r" x="120" y="272">DOM-ISL</text>
+  <text class="nm-r" x="120" y="301">Nodo no conexo (dist = ∞)</text>
+
+  <line x1="18" y1="316" x2="862" y2="316" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="foot" x="20" y="333">Ruta Optima (Dijkstra): ALM-01 -&gt; ACO-03 -&gt; DOM-02 | Distancia: 560.0 km | Tiempo: 480.0 min</text>
+  <text class="foot-sub" x="20" y="347">Prueba de borde DIJ-02: DOM-ISL (Zona Aislada La Paz) genera alerta roja en UI y fila FIN (EsAlcanzable = false).</text>
 </svg>

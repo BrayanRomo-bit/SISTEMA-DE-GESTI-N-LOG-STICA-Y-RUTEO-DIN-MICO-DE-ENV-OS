@@ -1518,6 +1518,63 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA.Pruebas
 
                     return $"{res[0].NumeroGuia},{res[1].NumeroGuia}|{res[0].IdVehiculoAsignado}";
                 });
+
+            Verificar("RUT-01", "ConstruirRutaVertices elimina destinos ya visitados de paso (DOM-02 y ACO-03 desde ALM-01 sin regresar a ACO-03).",
+                "ALM-01 -> ACO-03 -> DOM-02", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    PlanificadorViajesDespacho planificador = new PlanificadorViajesDespacho();
+                    string[] ruta = planificador.ConstruirRutaVertices(
+                        grafo,
+                        new MotorDijkstra(),
+                        new ReconstructorRutaRecursiva(),
+                        "ALM-01",
+                        new[] { "DOM-02", "ACO-03" });
+                    return Unir(ruta);
+                });
+
+            Verificar("RUT-02", "ConstruirRutaVertices en lote multidestino evita retroceder inmediatamente al vértice anterior.",
+                "False|ALM-01 -> ACO-01 -> DOM-01 -> DOM-02 -> ACO-03 -> ACO-02 -> DOM-03", () =>
+                {
+                    using GrafoPonderadoLogistico grafo = new GrafoPonderadoLogistico();
+                    new ProveedorEscenarioLogistico().CargarRedInicial(grafo);
+                    PlanificadorViajesDespacho planificador = new PlanificadorViajesDespacho();
+                    string[] ruta = planificador.ConstruirRutaVertices(
+                        grafo,
+                        new MotorDijkstra(),
+                        new ReconstructorRutaRecursiva(),
+                        "ALM-01",
+                        new[] { "DOM-01", "DOM-02", "DOM-03", "ACO-01", "ACO-02" });
+
+                    bool tieneRetrocesoInmediato = false;
+                    for (int i = 2; i < ruta.Length; i++)
+                    {
+                        if (string.Equals(ruta[i], ruta[i - 2], StringComparison.OrdinalIgnoreCase))
+                        {
+                            tieneRetrocesoInmediato = true;
+                            break;
+                        }
+                    }
+
+                    return $"{tieneRetrocesoInmediato}|{Unir(ruta)}";
+                });
+
+            Verificar("BMK-01", "EjecutarSuiteBusquedaCompleta compara Binaria, ABB y Tabla Hash contra Secuencial y genera resumen/CSV.",
+                "6|True|True|True", () =>
+                {
+                    BancoPruebasRendimiento banco = new BancoPruebasRendimiento(new OrdenadorQuickSort(), new BuscadorSecuencialYBinario());
+                    int[] tamanos = new[] { 500, 1500 };
+                    ResultadoBenchmarkOrdenamiento[] ord = banco.EjecutarSuiteOrdenamiento(CriterioOrdenamiento.PesoKg, tamanos);
+                    ResultadoBenchmarkBusqueda[] bus = banco.EjecutarSuiteBusquedaCompleta(50, tamanos);
+                    string resumen = banco.GenerarResumenEjecutivo(ord, bus);
+                    string csv = banco.GenerarReporteCsv(ord, bus);
+
+                    bool todosOrdenados = ord.Length == 2 && ord[0].OrdenVerificado && ord[1].OrdenVerificado;
+                    bool resumenValido = resumen.Contains("QuickSort") && resumen.Contains("Mejor busqueda");
+                    bool csvValido = csv.Contains("MEMORIA_KB_O_RATIO") && csv.Contains("Busqueda Binaria") && csv.Contains("Tabla hash");
+                    return $"{bus.Length}|{todosOrdenados}|{resumenValido}|{csvValido}";
+                });
         }
     }
 }

@@ -22,9 +22,9 @@ La Fase 2 establece la estructura modular del **Sistema de Gestión Logística y
 | `Nucleo.Modelos` | Int. A & Int. B | Encapsula los TDAs del dominio logístico, enumeraciones de estado/prioridad y DTOs de resultados. | `NodoDistribucion`, `AristaVial`, `VehiculoFlota`, `PaqueteEnvio`, `Cliente`, `Pedido`, `TransicionesPedido`, `UbicacionAlmacen`, `RegistroAuditoria` |
 | `Estructuras` | Int. A & Int. B | Implementa desde cero los contenedores de memoria dinámica y estática con ciclo de vida `IDisposable`. | `ListaDinamicaEnlazada<T>`, `ArregloDinamico<T>`, `ColaMinimaInterna`, `GrafoPonderadoLogistico`, `BufferRecepcionCircular`, `ColaPrioridadDespacho`, `PilaAuditoria`, `TablaHashPaquetes`, `ArbolBinarioBusquedaPaquetes`, `InventarioAlmacen` |
 | `Algoritmos` | Int. A & Int. B | Aloja los motores algorítmicos puros (ruteo mínimo, reconstrucción recursiva, QuickSort y búsqueda). | `MotorDijkstra`, `OrdenadorQuickSort`, `BuscadorSecuencialYBinario`, `ReconstructorRutaRecursiva` |
-| `Servicios` | Int. A | Coordina casos de uso de aplicación sobre los contratos: flota, asignación Best-Fit y benchmarks 10k–100k. | `GestorFlotaVehicular`, `AsignadorCargaVehicular`, `BancoPruebasRendimiento`, `ProveedorEscenarioLogistico` |
-| `Visualizacion` y UI | Int. A & Int. B | Aísla el diseñador `Form [Design]` (`Form1.Designer.cs`), los eventos (`Form1.cs`) y renderizadores GDI+. | `Form1`, `FormHistorialAuditoria`, `RenderizadorGrafo`, `RenderizadorGraficaBenchmark` |
-| `Pruebas` | Int. B | Suite autónoma de consola que valida invariantes, casos límite, estrés y flujo integrado entre módulos. | `ProgramaPruebas.cs` (72 pruebas unitarias y de integración) |
+| `Servicios` | Int. A | Coordina casos de uso de aplicación sobre los contratos: flota, asignación Best-Fit, rutas multidestino, persistencia JSON DRY y benchmarks 10k–100k. | `GestorFlotaVehicular`, `AsignadorCargaVehicular`, `PlanificadorViajesDespacho`, `ServicioPersistenciaJson`, `BancoPruebasRendimiento`, `ProveedorEscenarioLogistico` |
+| `Visualizacion` y UI | Int. A & Int. B | Aísla el diseñador `Form [Design]` (`Form1.Designer.cs`, 5 pestañas), los eventos (`Form1.cs`), renderizadores GDI+ y matriz editable. | `Form1`, `FormMatrizAdyacencia`, `RenderizadorGrafo`, `RenderizadorGraficaBenchmark` |
+| `Pruebas` | Int. B & Int. A | Suite autónoma de consola que valida invariantes, casos límite, estrés y flujo integrado entre módulos. | `ProgramaPruebas.cs` (**101 pruebas** unitarias, estrés e integración) |
 
 ---
 
@@ -106,7 +106,7 @@ En el CLR de 64 bits (.NET 10 x64), cada referencia a `PaqueteEnvio` ocupa **8 b
 
 - **Contratos abstractos:** 8 interfaces completas en `Nucleo/Contratos/`.
 - **Cero cajas negras y control de memoria:** Todas las estructuras implementan `IDisposable` y rechazan uso posterior con `ObjectDisposedException`.
-- **Suite de pruebas asociada a Fase 2 (`Pruebas/ProgramaPruebas.cs`):** **11/11** en pedidos/clientes (`PED-01..11`), **8/8** en buffer circular (`BUF-01..08`) y **7/7** en almacén (`ALM-01..07`), dentro de **72/72 pruebas aprobadas** en el proyecto integrado.
+- **Suite de pruebas asociada a Fase 2 (`Pruebas/ProgramaPruebas.cs`):** **11/11** en pedidos/clientes (`PED-01..11`), **8/8** en buffer circular (`BUF-01..08`) y **7/7** en almacén (`ALM-01..07`), dentro de **101/101 pruebas aprobadas** en el proyecto integrado.
 
 ### Referencias
 - Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to algorithms* (4th ed.). The MIT Press.

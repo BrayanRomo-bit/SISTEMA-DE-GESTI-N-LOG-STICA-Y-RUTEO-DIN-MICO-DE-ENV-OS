@@ -23,6 +23,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         private readonly BuscadorSecuencialYBinario _buscador;
         private readonly BancoPruebasRendimiento _bancoPruebas;
         private readonly ProveedorEscenarioLogistico _proveedorEscenario;
+        private readonly PlanificadorViajesDespacho _planificadorViajes;
         private readonly ServicioPersistenciaJson _servicioJson;
         private readonly RenderizadorGrafo _renderizadorGrafo;
         private readonly RenderizadorGraficaBenchmark _renderizadorBenchmark;
@@ -51,6 +52,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             _buscador = new BuscadorSecuencialYBinario();
             _bancoPruebas = new BancoPruebasRendimiento(_ordenadorQuickSort, _buscador);
             _proveedorEscenario = new ProveedorEscenarioLogistico();
+            _planificadorViajes = new PlanificadorViajesDespacho();
             _servicioJson = new ServicioPersistenciaJson();
             _renderizadorGrafo = new RenderizadorGrafo();
             _renderizadorBenchmark = new RenderizadorGraficaBenchmark();
@@ -74,6 +76,15 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             cmbEditNodoTipo.DataSource = Enum.GetValues(typeof(TipoNodoLogistico));
             cmbPaqUrgencia.DataSource = Enum.GetValues(typeof(NivelUrgencia));
             cmbCriterioOrden.DataSource = Enum.GetValues(typeof(CriterioOrdenamiento));
+            cmbMetodoBusqueda.Items.Clear();
+            cmbMetodoBusqueda.Items.AddRange(new object[]
+            {
+                "Todos (Binaria + ABB + Hash)",
+                "Tabla Hash O(1)",
+                "Busqueda Binaria O(log n)",
+                "Arbol Binario (ABB) O(log n)"
+            });
+            cmbMetodoBusqueda.SelectedIndex = 0;
             cmbPrioridadReparto.DataSource = Enum.GetValues(typeof(PrioridadReparto));
         }
 
@@ -441,6 +452,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         {
             _ultimoResultadoDijkstra = null;
             dgvTrazaDijkstra.Rows.Clear();
+            lblResumenRuta.ForeColor = Color.FromArgb(31, 45, 61);
+            lblResumenRuta.BackColor = Color.Transparent;
             lblResumenRuta.Text = "Seleccione origen y destino y presione Calcular Ruta Optima.";
             pbMapaGrafo.Invalidate();
             pbMapaTransportes.Invalidate();
@@ -481,16 +494,32 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
                 if (_ultimoResultadoDijkstra.EsAlcanzable)
                 {
+                    lblResumenRuta.ForeColor = Color.FromArgb(31, 45, 61);
+                    lblResumenRuta.BackColor = Color.Transparent;
                     lblResumenRuta.Text = $"Ruta optima: {_ultimoResultadoDijkstra.ObtenerRutaFormateada()} | Distancia: {_ultimoResultadoDijkstra.DistanciaTotalKm:F1} km | Tiempo: {_ultimoResultadoDijkstra.TiempoTotalEstimadoMin:F1} min | Calculo: {_ultimoResultadoDijkstra.TiempoCalculoMicrosegundos} us";
                 }
                 else
                 {
-                    lblResumenRuta.Text = $"Sin conexion disponible entre {origen} y {destino} (grafo no conexo).";
+                    lblResumenRuta.ForeColor = Color.FromArgb(180, 35, 24);
+                    lblResumenRuta.BackColor = Color.FromArgb(254, 242, 242);
+                    lblResumenRuta.Text = $"ALERTA [GRAFO NO CONEXO]: No existe ruta disponible entre '{origen}' y '{destino}' (destino inalcanzable, distancia = ∞).";
+
+                    int filaAlerta = dgvTrazaDijkstra.Rows.Add(
+                        "FIN",
+                        destino,
+                        "∞",
+                        "GRAFO NO CONEXO: Destino inalcanzable",
+                        $"No existe camino desde {origen} hasta {destino}.");
+                    dgvTrazaDijkstra.Rows[filaAlerta].DefaultCellStyle.BackColor = Color.FromArgb(254, 226, 226);
+                    dgvTrazaDijkstra.Rows[filaAlerta].DefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27);
+                    dgvTrazaDijkstra.Rows[filaAlerta].DefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
                 }
 
                 pbMapaGrafo.Invalidate();
                 pbMapaTransportes.Invalidate();
-                ActualizarBarraEstado($"Dijkstra ejecutado de {origen} a {destino}.");
+                ActualizarBarraEstado(_ultimoResultadoDijkstra.EsAlcanzable
+                    ? $"Dijkstra ejecutado de {origen} a {destino}."
+                    : $"GRAFO NO CONEXO: No existe ruta de {origen} a {destino}.");
             }
             catch (Exception ex)
             {
@@ -998,53 +1027,26 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
 
         private string[] ConstruirRutaVerticesCamion(VehiculoFlota vehiculo)
         {
-            List<string> rutaCompleta = new List<string> { vehiculo.IdNodoActual };
-            string cursor = vehiculo.IdNodoActual;
-
             PaqueteEnvio[] paquetes = vehiculo.ObtenerPaquetesAsignados();
-            List<string> destinosUnicos = new List<string>();
+            string[] destinos = new string[paquetes.Length];
             for (int i = 0; i < paquetes.Length; i++)
             {
-                string dest = paquetes[i].IdNodoDestino;
-                if (!string.IsNullOrWhiteSpace(dest) &&
-                    !destinosUnicos.Exists(d => string.Equals(d, dest, StringComparison.OrdinalIgnoreCase)))
-                {
-                    destinosUnicos.Add(dest);
-                }
+                destinos[i] = paquetes[i].IdNodoDestino;
             }
 
-            for (int i = 0; i < destinosUnicos.Count; i++)
-            {
-                string dest = destinosUnicos[i];
-                if (string.Equals(cursor, dest, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
+            string[] rutaCompleta = _planificadorViajes.ConstruirRutaVertices(
+                _grafoLogistico,
+                _motorDijkstra,
+                _reconstructorRuta,
+                vehiculo.IdNodoActual,
+                destinos);
 
-                try
-                {
-                    ResultadoDijkstra tramo = _motorDijkstra.CalcularRutaOptima(_grafoLogistico, cursor, dest, _reconstructorRuta);
-                    if (tramo.EsAlcanzable && tramo.RutaNodos.Length > 1)
-                    {
-                        for (int k = 1; k < tramo.RutaNodos.Length; k++)
-                        {
-                            rutaCompleta.Add(tramo.RutaNodos[k]);
-                        }
-                        cursor = dest;
-                    }
-                }
-                catch
-                {
-                    // Si un destino no existe en el grafo, continuamos con los demas
-                }
-            }
-
-            if (rutaCompleta.Count == 1 && _ultimoResultadoDijkstra != null && _ultimoResultadoDijkstra.EsAlcanzable && _ultimoResultadoDijkstra.RutaNodos.Length > 1)
+            if (rutaCompleta.Length == 1 && _ultimoResultadoDijkstra != null && _ultimoResultadoDijkstra.EsAlcanzable && _ultimoResultadoDijkstra.RutaNodos.Length > 1)
             {
                 return _ultimoResultadoDijkstra.RutaNodos;
             }
 
-            return rutaCompleta.ToArray();
+            return rutaCompleta;
         }
 
         private void btnAvanzarVertice_Click(object? sender, EventArgs e)
@@ -1126,6 +1128,12 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             RestaurarSeleccionVehiculo(dgvFlotaTransportes, idSel);
             tabPrincipal.SelectedTab = tabTransportes;
             pbMapaTransportes.Invalidate();
+        }
+
+        private void btnIrARuteoDijkstra_Click(object? sender, EventArgs e)
+        {
+            tabPrincipal.SelectedTab = tabRuteoDijkstra;
+            pbMapaGrafo.Invalidate();
         }
 
         private void dgvFlotaTransportes_SelectionChanged(object? sender, EventArgs e)
@@ -1229,20 +1237,46 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
         {
             btnEjecutarBenchmark.Enabled = false;
             btnExportarCsv.Enabled = false;
-            lblEstadoBenchmark.Text = "Ejecutando pruebas de 10k, 50k y 100k registros...";
+            btnExportarGrafica.Enabled = false;
+            pbProgresoBenchmark.Visible = true;
+            lblEstadoBenchmark.Text = "Iniciando banco de pruebas empirico...";
             Cursor = Cursors.WaitCursor;
 
             try
             {
                 CriterioOrdenamiento criterio = (CriterioOrdenamiento)(cmbCriterioOrden.SelectedItem ?? CriterioOrdenamiento.PesoKg);
+                int metodoIndex = cmbMetodoBusqueda.SelectedIndex;
                 int consultas = (int)numConsultasBusqueda.Value;
+                IProgress<string> progreso = new Progress<string>(mensaje => lblEstadoBenchmark.Text = mensaje);
 
                 (ResultadoBenchmarkOrdenamiento[] ordenamiento, ResultadoBenchmarkBusqueda[] busqueda) resultado =
                     await Task.Run(() =>
                     {
-                        ResultadoBenchmarkOrdenamiento[] ord = _bancoPruebas.EjecutarSuiteOrdenamiento(criterio);
-                        using TablaHashPaquetes tablaHash = new TablaHashPaquetes();
-                        ResultadoBenchmarkBusqueda[] bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, tablaHash);
+                        ResultadoBenchmarkOrdenamiento[] ord = _bancoPruebas.EjecutarSuiteOrdenamiento(criterio, null, progreso);
+                        ResultadoBenchmarkBusqueda[] bus;
+
+                        switch (metodoIndex)
+                        {
+                            case 1:
+                                using (TablaHashPaquetes tablaHash = new TablaHashPaquetes())
+                                {
+                                    bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, tablaHash, null, progreso);
+                                }
+                                break;
+                            case 2:
+                                bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, null, null, progreso);
+                                break;
+                            case 3:
+                                using (ArbolBinarioBusquedaPaquetes abb = new ArbolBinarioBusquedaPaquetes())
+                                {
+                                    bus = _bancoPruebas.EjecutarSuiteBusqueda(consultas, abb, null, progreso);
+                                }
+                                break;
+                            default:
+                                bus = _bancoPruebas.EjecutarSuiteBusquedaCompleta(consultas, null, progreso);
+                                break;
+                        }
+
                         return (ord, bus);
                     });
 
@@ -1253,6 +1287,7 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 for (int i = 0; i < _ultimosResultadosOrdenamiento.Length; i++)
                 {
                     ResultadoBenchmarkOrdenamiento r = _ultimosResultadosOrdenamiento[i];
+                    double ratio = r.ValorTeoricoNLogN > 0 ? r.Comparaciones / r.ValorTeoricoNLogN : 0;
                     dgvBenchmarkOrdenamiento.Rows.Add(
                         r.CantidadElementos.ToString("N0"),
                         r.Criterio.ToString(),
@@ -1261,6 +1296,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                         r.Comparaciones.ToString("N0"),
                         r.Intercambios.ToString("N0"),
                         r.ValorTeoricoNLogN.ToString("N0"),
+                        ratio.ToString("F2", CultureInfo.InvariantCulture) + "x",
+                        r.MemoriaEstimadaKb.ToString("F1", CultureInfo.InvariantCulture),
                         r.OrdenVerificado ? "Si" : "No");
                 }
 
@@ -1279,7 +1316,8 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
                 }
 
                 pbGraficaBenchmark.Invalidate();
-                lblEstadoBenchmark.Text = "Pruebas completadas correctamente.";
+                string resumen = _bancoPruebas.GenerarResumenEjecutivo(_ultimosResultadosOrdenamiento, _ultimosResultadosBusqueda);
+                lblEstadoBenchmark.Text = resumen;
                 ActualizarBarraEstado("Banco de pruebas empirico finalizado.");
             }
             catch (Exception ex)
@@ -1290,8 +1328,37 @@ namespace SISTEMA_DE_GESTIÓN_LOGÍSTICA
             finally
             {
                 Cursor = Cursors.Default;
+                pbProgresoBenchmark.Visible = false;
                 btnEjecutarBenchmark.Enabled = true;
                 btnExportarCsv.Enabled = true;
+                btnExportarGrafica.Enabled = true;
+            }
+        }
+
+        private void btnExportarGrafica_Click(object? sender, EventArgs e)
+        {
+            if (_ultimosResultadosOrdenamiento.Length == 0 && _ultimosResultadosBusqueda.Length == 0)
+            {
+                MessageBox.Show("Primero ejecute el benchmark para poder exportar la grafica.", "Exportar PNG", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using SaveFileDialog dialogo = new SaveFileDialog
+            {
+                Filter = "Imagen PNG (*.png)|*.png",
+                FileName = "grafica_benchmark_logistica.png",
+                Title = "Guardar grafica comparativa de rendimiento"
+            };
+
+            if (dialogo.ShowDialog() == DialogResult.OK)
+            {
+                using Bitmap bmp = new Bitmap(1200, 820);
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    _renderizadorBenchmark.Dibujar(g, new Rectangle(0, 0, bmp.Width, bmp.Height), _ultimosResultadosOrdenamiento, _ultimosResultadosBusqueda);
+                }
+                bmp.Save(dialogo.FileName, System.Drawing.Imaging.ImageFormat.Png);
+                ActualizarBarraEstado($"Grafica exportada a {Path.GetFileName(dialogo.FileName)}.");
             }
         }
 

@@ -19,7 +19,7 @@ Para atender la problemática de forma integral, el equipo dividió responsabili
 - **Bloque Integrante A (Arquitectura, Ruteo y Gestión):** Dirección del proyecto, modelado arquitectónico UML, contenedores dinámicos base (`ListaDinamicaEnlazada<T>`, `ArregloDinamico<T>`, `ColaMinimaInterna`), red de distribución con `GrafoPonderadoLogistico`, motor de rutas mínimas `MotorDijkstra`, gestión de flota (`GestorFlotaVehicular`, `AsignadorCargaVehicular`), ordenamiento masivo `OrdenadorQuickSort`, banco empírico 10k–100k (`BancoPruebasRendimiento`) e interfaz WinForms diseñada en `Form [Design]`.
 - **Bloque Integrante B (Datos, Despacho y Calidad):** Levantamiento IEEE 830 y casos de uso, recepción con flujo controlado (`BufferRecepcionCircular`), malla física de ubicaciones (`InventarioAlmacen`, `UbicacionAlmacen`), indexación dual por guía (`TablaHashPaquetes` FNV-1a y `ArbolBinarioBusquedaPaquetes` AVL), despacho priorizado estable (`ColaPrioridadDespacho`), auditoría y reversión LIFO (`PilaAuditoria`, `FormHistorialAuditoria`), reconstrucción recursiva de rutas (`ReconstructorRutaRecursiva`), modelo de pedidos/clientes (`Pedido`, `Cliente`, `TransicionesPedido`) y suite automatizada de **72 pruebas unitarias y de integración**.
 
-> **Estado actual verificado del sistema integrado:** Tras la fusión de ambas contribuciones en la rama principal del repositorio, la solución compila con **0 errores y 0 advertencias** en .NET 10, ejecuta sus cuatro módulos visuales de forma interactiva y aprueba **72 de 72 pruebas automatizadas** en la suite de consola `Pruebas/`.
+> **Estado actual verificado del sistema integrado (11-Dic-2026):** Tras la fusión e integración final en la rama `main` del repositorio, la solución compila con **0 errores y 0 advertencias** en .NET 10 Release, opera sus **cinco pestañas** visuales de forma interactiva y aprueba **101 de 101 pruebas automatizadas** en la suite de consola `Pruebas/`.
 
 ---
 
@@ -31,7 +31,7 @@ Para atender la problemática de forma integral, el equipo dividió responsabili
 - **Arquitectura desacoplada para integración:** La capa `Nucleo/Contratos` define ocho interfaces (`IGrafoPonderado`, `IAlgoritmoRuteo`, `IColaPrioridadDespacho`, `IPilaAuditoria`, `IIndiceBusquedaPaquetes`, `IReconstructorRuta`, `IOrdenadorPaquetes` e `IAsignadorCarga`) que permitieron integrar el reconstructor recursivo, la cola de prioridad, la pila de auditoría y la tabla hash del Integrante B sin refactorizaciones destructivas en la interfaz gráfica ni en los servicios.
 
 ### 2.2 Viabilidad Operativa
-- **Interfaz visual limpia y estructurada:** La aplicación `Form1` organiza la operación en cuatro pestañas dedicadas (*1. Red Logística y Flota*, *2. Ruteo Óptimo Dijkstra*, *3. Asignación de Carga* y *4. Ordenamiento y Benchmarks*) más una ventana modal de solo lectura (`FormHistorialAuditoria`) para inspección de auditoría.
+- **Interfaz visual limpia y estructurada:** La aplicación `Form1` organiza la operación en cinco pestañas dedicadas (*1. Red Logística y Flota*, *2. Ruteo Óptimo Dijkstra*, *3. Asignación de Carga*, *4. Transportes y Recorridos* con historiales embebidos en vivo y *5. Ordenamiento y Benchmarks*) más la ventana modal editable `FormMatrizAdyacencia`.
 - **Eliminación de errores operativos frecuentes:** El sistema valida automáticamente pesos/volúmenes máximos por vehículo (`VehiculoFlota.PuedeCargar`), controla el orden estricto Express → Prioritario → Estándar respetando FIFO dentro de cada nivel, impide transiciones ilegales de estado en pedidos (por ejemplo, revertir un pedido `Entregado`) y detecta destinos inalcanzables en grafos no conexos.
 - **Adopción y capacitación:** El tiempo de inducción requerido para operadores y despachadores es menor a 2 horas, sin necesidad de conocimientos de programación.
 
@@ -100,7 +100,7 @@ La ejecución del proyecto abarca **1 semana (7 días naturales)** dividida en l
 | Fase 4 | Índice Hash/AVL y Contraste Empírico vs. Búsqueda Secuencial | Int. B + Int. A | Día 4 | Fase 2 | Módulo de búsqueda con reporte temporal |
 | Fase 5 | Grafo Ponderado, Algoritmo de Dijkstra y Reconstructor Recursivo | Int. A + Int. B | Día 4–5 | Fase 3 | Módulo de ruteo con traza gráfica/tabular |
 | Fase 6 | QuickSort y Banco de Pruebas 10k / 50k / 100k Registros | Int. A & Int. B | Día 5–6 | Fase 5 | Submódulo de ordenamiento y CSV/gráficas |
-| Fase 7 | Suite de 72 Pruebas, Refactorización SOLID, Merge, Reporte PDF y Video | Int. A & Int. B | Día 6–7 | Fase 6 | Repositorio final en GitHub, PDF y Video |
+| Fase 7 | Suite de 101 Pruebas, UI 5 Pestañas, Refactorización SOLID, Merge, Reporte PDF y Video | Int. A & Int. B | Día 6–7 | Fase 6 | Repositorio final en GitHub, `docs/`, PDF y Video |
 
 ---
 
@@ -230,7 +230,7 @@ La ejecución del proyecto abarca **1 semana (7 días naturales)** dividida en l
 
 ## 7. Dictamen de Cierre de Fase 1 y Referencias (APA 7.ª Edición)
 
-**Conclusión de Fase 1:** Con base en la factibilidad técnica, operativa y legal comprobada, una relación Beneficio/Costo de **2.56** (VAN \$248,140 MXN, recuperación en 9.7 meses), una matriz de 9 riesgos con planes preventivos y reactivos vinculados directamente a decisiones de arquitectura, un cronograma Gantt trazable a 1 semana (7 días), y un catálogo formal IEEE 830 de 25 requerimientos y 17 casos de uso alineados al código real y sus 72 pruebas automatizadas, el **Plan de Dirección de Proyecto queda formalmente aprobado** para sustentar el desarrollo completo del sistema.
+**Conclusión de Fase 1:** Con base en la factibilidad técnica, operativa y legal comprobada, una relación Beneficio/Costo de **2.56** (VAN \$248,140 MXN, recuperación en 9.7 meses), una matriz de 9 riesgos con planes preventivos y reactivos vinculados directamente a decisiones de arquitectura, un cronograma Gantt trazable a 1 semana (7 días), y un catálogo formal IEEE 830 ampliado a 34 requerimientos y 20 casos de uso alineados al código real y sus **101 pruebas automatizadas** (`docs/Catalogo_Requerimientos_IEEE830.md`), el **Plan de Dirección de Proyecto queda formalmente aprobado** para sustentar el desarrollo completo del sistema.
 
 ### Referencias
 - Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to algorithms* (4th ed.). The MIT Press.

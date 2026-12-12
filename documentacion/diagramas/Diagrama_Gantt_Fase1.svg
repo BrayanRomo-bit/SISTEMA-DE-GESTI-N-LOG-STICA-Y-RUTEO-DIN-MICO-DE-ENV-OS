@@ -1,123 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 445" width="940" height="445">
   <style>
     .bg { fill: #ffffff; }
-    .hdr { fill: #2c3e50; }
-    .hdr-txt { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; }
-    .row-alt { fill: #f8f9fa; }
-    .grid { stroke: #dee2e6; stroke-width: 1; }
-    .lbl { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.2px; }
-    .lbl-b { fill: #212529; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.2px; font-weight: bold; }
-    .bar-a { fill: #2c3e50; rx: 3; }
-    .bar-ab { fill: #4a6572; rx: 3; }
-    .bar-b { fill: #7f8c8d; rx: 3; }
-    .bar-txt { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; font-weight: bold; }
-    .mile { fill: #212529; }
-    .dep { stroke: #6c757d; stroke-width: 1.1; fill: none; stroke-dasharray: 3,2; }
+    .hdr { fill: #1e3a5f; }
+    .hdr-txt { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 700; }
+    .row-alt { fill: #f8fafc; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; }
+    .lbl { fill: #334155; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; }
+    .lbl-b { fill: #0f172a; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: 700; }
+    .bar-a { fill: #2563eb; rx: 4; }
+    .bar-b { fill: #0d9488; rx: 4; }
+    .bar-ab { fill: #1e3a5f; rx: 4; }
+    .bar-txt { fill: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; font-weight: 700; text-anchor: middle; }
+    .mile { fill: #d97706; stroke: #92400e; stroke-width: 1; }
+    .dep { stroke: #94a3b8; stroke-width: 1.2; fill: none; stroke-dasharray: 3,2; }
   </style>
-  <rect class="bg" x="0" y="0" width="920" height="420" stroke="#ced4da" stroke-width="1"/>
-  <rect class="hdr" x="0" y="0" width="920" height="34"/>
-  <text class="hdr-txt" x="14" y="21">Fase / Paquete de Trabajo (WBS)</text>
-  <text class="hdr-txt" x="292" y="21">Resp.</text>
-  <text class="hdr-txt" x="356" y="21">Dia 1</text>
-  <text class="hdr-txt" x="436" y="21">Dia 2</text>
-  <text class="hdr-txt" x="516" y="21">Dia 3</text>
-  <text class="hdr-txt" x="596" y="21">Dia 4</text>
-  <text class="hdr-txt" x="676" y="21">Dia 5</text>
-  <text class="hdr-txt" x="756" y="21">Dia 6</text>
-  <text class="hdr-txt" x="836" y="21">Dia 7</text>
+  <rect class="bg" x="0.5" y="0.5" width="939" height="444" rx="8" stroke="#cbd5e1"/>
+  <path d="M 8 0.5 L 932 0.5 Q 939.5 0.5 939.5 8 L 939.5 36 L 0.5 36 L 0.5 8 Q 0.5 0.5 8 0.5 Z" class="hdr"/>
 
-  <line class="grid" x1="334" y1="34" x2="334" y2="376"/>
-  <line class="grid" x1="414" y1="34" x2="414" y2="376"/>
-  <line class="grid" x1="494" y1="34" x2="494" y2="376"/>
-  <line class="grid" x1="574" y1="34" x2="574" y2="376"/>
-  <line class="grid" x1="654" y1="34" x2="654" y2="376"/>
-  <line class="grid" x1="734" y1="34" x2="734" y2="376"/>
-  <line class="grid" x1="814" y1="34" x2="814" y2="376"/>
-  <line class="grid" x1="894" y1="34" x2="894" y2="376"/>
+  <text class="hdr-txt" x="16" y="23">Fase / Paquete de Trabajo (WBS)</text>
+  <text class="hdr-txt" x="308" y="23">Resp.</text>
+  <text class="hdr-txt" x="372" y="23">Dia 1</text>
+  <text class="hdr-txt" x="450" y="23">Dia 2</text>
+  <text class="hdr-txt" x="528" y="23">Dia 3</text>
+  <text class="hdr-txt" x="606" y="23">Dia 4</text>
+  <text class="hdr-txt" x="684" y="23">Dia 5</text>
+  <text class="hdr-txt" x="762" y="23">Dia 6</text>
+  <text class="hdr-txt" x="840" y="23">Dia 7</text>
 
-  <rect class="row-alt" x="1" y="65" width="918" height="31"/>
-  <rect class="row-alt" x="1" y="127" width="918" height="31"/>
-  <rect class="row-alt" x="1" y="189" width="918" height="31"/>
-  <rect class="row-alt" x="1" y="251" width="918" height="31"/>
-  <rect class="row-alt" x="1" y="313" width="918" height="31"/>
+  <!-- Vertical grid lines -->
+  <line class="grid" x1="352" y1="36" x2="352" y2="399"/>
+  <line class="grid" x1="430" y1="36" x2="430" y2="399"/>
+  <line class="grid" x1="508" y1="36" x2="508" y2="399"/>
+  <line class="grid" x1="586" y1="36" x2="586" y2="399"/>
+  <line class="grid" x1="664" y1="36" x2="664" y2="399"/>
+  <line class="grid" x1="742" y1="36" x2="742" y2="399"/>
+  <line class="grid" x1="820" y1="36" x2="820" y2="399"/>
+  <line class="grid" x1="898" y1="36" x2="898" y2="399"/>
 
-  <line class="grid" x1="0" y1="65" x2="920" y2="65"/>
-  <line class="grid" x1="0" y1="96" x2="920" y2="96"/>
-  <line class="grid" x1="0" y1="127" x2="920" y2="127"/>
-  <line class="grid" x1="0" y1="158" x2="920" y2="158"/>
-  <line class="grid" x1="0" y1="189" x2="920" y2="189"/>
-  <line class="grid" x1="0" y1="220" x2="920" y2="220"/>
-  <line class="grid" x1="0" y1="251" x2="920" y2="251"/>
-  <line class="grid" x1="0" y1="282" x2="920" y2="282"/>
-  <line class="grid" x1="0" y1="313" x2="920" y2="313"/>
-  <line class="grid" x1="0" y1="344" x2="920" y2="344"/>
-  <line class="grid" x1="0" y1="376" x2="920" y2="376"/>
+  <!-- Alternating rows (11 rows, height 33px each, y=36..399) -->
+  <rect class="row-alt" x="1" y="69" width="938" height="33"/>
+  <rect class="row-alt" x="1" y="135" width="938" height="33"/>
+  <rect class="row-alt" x="1" y="201" width="938" height="33"/>
+  <rect class="row-alt" x="1" y="267" width="938" height="33"/>
+  <rect class="row-alt" x="1" y="333" width="938" height="33"/>
 
-  <!-- 11 rows (31px each) -->
-  <text class="lbl-b" x="12" y="53">1.1 Viabilidad, Costo/Beneficio, Riesgos, Gantt</text>
-  <text class="lbl" x="296" y="53">Int. A</text>
-  <rect class="bar-a" x="338" y="40" width="72" height="18"/>
-  <text class="bar-txt" x="362" y="52">1 dia</text>
+  <line class="grid" x1="1" y1="69" x2="939" y2="69"/>
+  <line class="grid" x1="1" y1="102" x2="939" y2="102"/>
+  <line class="grid" x1="1" y1="135" x2="939" y2="135"/>
+  <line class="grid" x1="1" y1="168" x2="939" y2="168"/>
+  <line class="grid" x1="1" y1="201" x2="939" y2="201"/>
+  <line class="grid" x1="1" y1="234" x2="939" y2="234"/>
+  <line class="grid" x1="1" y1="267" x2="939" y2="267"/>
+  <line class="grid" x1="1" y1="300" x2="939" y2="300"/>
+  <line class="grid" x1="1" y1="333" x2="939" y2="333"/>
+  <line class="grid" x1="1" y1="366" x2="939" y2="366"/>
+  <line class="grid" x1="1" y1="399" x2="939" y2="399"/>
 
-  <text class="lbl-b" x="12" y="84">1.2 Catalogo IEEE 830 y Casos de Uso</text>
-  <text class="lbl" x="296" y="84">Int. B</text>
-  <rect class="bar-b" x="346" y="71" width="66" height="18"/>
-  <text class="bar-txt" x="366" y="83">1 dia</text>
+  <!-- Row 1 -->
+  <text class="lbl-b" x="14" y="56">1.1 Viabilidad, Costo/Beneficio, Riesgos y Gantt</text>
+  <text class="lbl" x="309" y="56">Int. A</text>
+  <rect class="bar-a" x="356" y="43" width="70" height="19"/>
+  <text class="bar-txt" x="391" y="56">1 dia</text>
 
-  <text class="lbl-b" x="12" y="115">2.1 UML, Contratos SOLID y TDAs Dinamicos</text>
-  <text class="lbl" x="296" y="115">Int. A</text>
-  <rect class="bar-a" x="414" y="102" width="76" height="18"/>
-  <text class="bar-txt" x="440" y="114">1 dia</text>
-  <path class="dep" d="M 410 49 L 414 49 L 414 102"/>
+  <!-- Row 2 -->
+  <text class="lbl-b" x="14" y="89">1.2 Catalogo IEEE 830 (34 RF) y Casos de Uso</text>
+  <text class="lbl" x="309" y="89">Int. B</text>
+  <rect class="bar-b" x="364" y="76" width="64" height="19"/>
+  <text class="bar-txt" x="396" y="89">1 dia</text>
 
-  <text class="lbl" x="12" y="146">2.2 Buffer Circular, Almacen, Pedido y Cliente</text>
-  <text class="lbl" x="296" y="146">Int. B</text>
-  <rect class="bar-b" x="424" y="133" width="68" height="18"/>
-  <text class="bar-txt" x="446" y="145">1 dia</text>
+  <!-- Row 3 -->
+  <text class="lbl-b" x="14" y="122">2.1 UML, 8 Contratos SOLID y TDAs Dinamicos</text>
+  <text class="lbl" x="309" y="122">Int. A</text>
+  <rect class="bar-a" x="430" y="109" width="74" height="19"/>
+  <text class="bar-txt" x="467" y="122">1 dia</text>
+  <path class="dep" d="M 426 52 L 430 52 L 430 109"/>
 
-  <text class="lbl" x="12" y="177">3.1 Cola Prioridad (Heap) y Pila Auditoria</text>
-  <text class="lbl" x="296" y="177">Int. B</text>
-  <rect class="bar-b" x="494" y="164" width="66" height="18"/>
-  <text class="bar-txt" x="516" y="176">1 dia</text>
+  <!-- Row 4 -->
+  <text class="lbl" x="14" y="155">2.2 Buffer Circular, Almacen 3D, Pedido y Cliente</text>
+  <text class="lbl" x="309" y="155">Int. B</text>
+  <rect class="bar-b" x="438" y="142" width="68" height="19"/>
+  <text class="bar-txt" x="472" y="155">1 dia</text>
 
-  <text class="lbl-b" x="12" y="208">3.2 Asignacion Carga Vehicular e Integracion</text>
-  <text class="lbl" x="296" y="208">Int. A</text>
-  <rect class="bar-a" x="524" y="195" width="60" height="18"/>
-  <text class="bar-txt" x="545" y="207">8 h</text>
-  <path class="dep" d="M 490 111 L 524 111 L 524 195"/>
+  <!-- Row 5 -->
+  <text class="lbl" x="14" y="188">3.1 Cola Prioridad (Heap) y Pila Auditoria LIFO</text>
+  <text class="lbl" x="309" y="188">Int. B</text>
+  <rect class="bar-b" x="508" y="175" width="70" height="19"/>
+  <text class="bar-txt" x="543" y="188">1 dia</text>
 
-  <text class="lbl-b" x="12" y="239">4.1 Indice Hash/AVL y Contraste O(n) vs O(1)</text>
-  <text class="lbl" x="291" y="239">A &amp; B</text>
-  <rect class="bar-ab" x="578" y="226" width="76" height="18"/>
-  <text class="bar-txt" x="604" y="238">1 dia</text>
+  <!-- Row 6 -->
+  <text class="lbl-b" x="14" y="221">3.2 Volumetria, JSON DRY y Asignacion Best-Fit</text>
+  <text class="lbl" x="309" y="221">Int. A</text>
+  <rect class="bar-a" x="536" y="208" width="66" height="19"/>
+  <text class="bar-txt" x="569" y="221">0.8 d</text>
+  <path class="dep" d="M 504 118 L 536 118 L 536 208"/>
 
-  <text class="lbl-b" x="12" y="270">5.1 Grafo, Dijkstra y Reconstructor Recursivo</text>
-  <text class="lbl" x="291" y="270">A &amp; B</text>
-  <rect class="bar-a" x="622" y="257" width="96" height="18"/>
-  <text class="bar-txt" x="656" y="269">1.2 d</text>
+  <!-- Row 7 -->
+  <text class="lbl-b" x="14" y="254">4.1 Indices Hash FNV-1a / AVL y Contraste O(1)</text>
+  <text class="lbl" x="306" y="254">A &amp; B</text>
+  <rect class="bar-ab" x="590" y="241" width="76" height="19"/>
+  <text class="bar-txt" x="628" y="254">1 dia</text>
 
-  <text class="lbl-b" x="12" y="301">6.1 QuickSort y Banco Pruebas 10k-100k</text>
-  <text class="lbl" x="291" y="301">A &amp; B</text>
-  <rect class="bar-a" x="718" y="288" width="84" height="18"/>
-  <text class="bar-txt" x="748" y="300">1 dia</text>
-  <path class="dep" d="M 718 266 L 718 288"/>
+  <!-- Row 8 -->
+  <text class="lbl-b" x="14" y="287">5.1 Grafo, Matriz Editable, Dijkstra y Recorridos</text>
+  <text class="lbl" x="306" y="287">A &amp; B</text>
+  <rect class="bar-a" x="632" y="274" width="106" height="19"/>
+  <text class="bar-txt" x="685" y="287">1.3 d</text>
 
-  <text class="lbl-b" x="12" y="332">7.1 Suite 98 Pruebas, SOLID y Refactorizacion</text>
-  <text class="lbl" x="291" y="332">A &amp; B</text>
-  <rect class="bar-ab" x="780" y="319" width="76" height="18"/>
-  <text class="bar-txt" x="806" y="331">1 dia</text>
+  <!-- Row 9 -->
+  <text class="lbl-b" x="14" y="320">6.1 QuickSort, Benchmark 4 Metodos y PNG/CSV</text>
+  <text class="lbl" x="306" y="320">A &amp; B</text>
+  <rect class="bar-a" x="726" y="307" width="84" height="19"/>
+  <text class="bar-txt" x="768" y="320">1 dia</text>
+  <path class="dep" d="M 726 293 L 726 307"/>
 
-  <text class="lbl-b" x="12" y="363">7.2 Merge Final, Reporte PDF y Video YouTube</text>
-  <text class="lbl" x="291" y="363">A &amp; B</text>
-  <rect class="bar-ab" x="846" y="350" width="44" height="18"/>
-  <polygon class="mile" points="898,352 905,359 898,366 891,359"/>
+  <!-- Row 10 -->
+  <text class="lbl-b" x="14" y="353">7.1 Suite 101/101 Pruebas, UI 5 Pestanas y SOLID</text>
+  <text class="lbl" x="306" y="353">A &amp; B</text>
+  <rect class="bar-ab" x="786" y="340" width="80" height="19"/>
+  <text class="bar-txt" x="826" y="353">1 dia</text>
 
-  <rect class="bar-a" x="14" y="391" width="16" height="11"/>
-  <text class="lbl" x="36" y="400">Integrante A (Lead Arquitectura y Ruteo)</text>
-  <rect class="bar-b" x="255" y="391" width="16" height="11"/>
-  <text class="lbl" x="277" y="400">Integrante B (Lead Datos, Despacho y QA)</text>
-  <rect class="bar-ab" x="510" y="391" width="16" height="11"/>
-  <text class="lbl" x="532" y="400">Integracion Conjunta (A &amp; B)</text>
-  <polygon class="mile" points="722,391 728,397 722,403 716,397"/>
-  <text class="lbl" x="736" y="400">Hito de Cierre</text>
+  <!-- Row 11 -->
+  <text class="lbl-b" x="14" y="386">7.2 Merge Final (28+ Commits), Docs, PDF y Video</text>
+  <text class="lbl" x="306" y="386">A &amp; B</text>
+  <rect class="bar-ab" x="854" y="373" width="42" height="19"/>
+  <polygon class="mile" points="914,374 922,382 914,390 906,382"/>
+
+  <!-- Legend -->
+  <rect class="bar-a" x="16" y="415" width="16" height="12"/>
+  <text class="lbl" x="38" y="425">Integrante A (Arquitectura, Ruteo, Benchmarks)</text>
+  <rect class="bar-b" x="298" y="415" width="16" height="12"/>
+  <text class="lbl" x="320" y="425">Integrante B (Datos, Despacho, QA)</text>
+  <rect class="bar-ab" x="528" y="415" width="16" height="12"/>
+  <text class="lbl" x="550" y="425">Integracion Conjunta (A &amp; B)</text>
+  <polygon class="mile" points="736,415 743,421 736,427 729,421"/>
+  <text class="lbl" x="750" y="425">Hito de Entrega Final</text>
 </svg>
